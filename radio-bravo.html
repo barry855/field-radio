@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-10-04 00:00 UTC | BRAVO V.108 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-20 16:12 UTC | BRAVO V.109 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
@@ -2915,7 +2915,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '108'; // login screen shows generated version beside station label
+const VERSION = '109'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3716,7 +3716,17 @@ function _startVmCountdown(seconds, showCallerNotice) {
     if (_vmCountdownNoticeEl) {
       _vmCountdownNoticeEl.textContent = 'VOICEMAIL RECORDING WILL START IN ' + left + (left === 1 ? ' SECOND' : ' SECONDS');
     }
-    if (left <= 0) _stopVmCountdown();
+    if (left <= 0) {
+      statusEl.textContent = 'STARTING VOICEMAIL';
+      document.title = statusEl.textContent + ' - BRAVO';
+      if (_vmCountdownNoticeEl) _vmCountdownNoticeEl.textContent = 'WAIT FOR THE RECORDING TONE';
+      if (Date.now() - _vmCountdownEndsAt >= 10000) {
+        _stopVmCountdown();
+        statusEl.textContent = 'RECORDING UNCONFIRMED';
+        document.title = statusEl.textContent;
+        _vmNotice('No recording confirmation. Hang up and try again.');
+      }
+    }
   };
   render();
   _vmCountdownTicker = setInterval(render, 250);
@@ -3725,6 +3735,7 @@ function _stopVmCountdown() {
   clearInterval(_vmCountdownTicker);
   _vmCountdownTicker = null;
   _vmCountdownEndsAt = 0;
+  if (_vmCountdownNoticeEl) _vmCountdownNoticeEl.remove();
   _vmCountdownNoticeEl = null;
 }
 
@@ -7204,6 +7215,10 @@ function attachDataConn(dc) {
         } else _stopVmCountdown();
         return;
       }
+      if (f.__control === 'voicemailFailed') {
+        if (_vmCountdownEndsAt) _showVmFailure();
+        return;
+      }
       if (f.__control === 'voicemail') {
         if (_answeringCallReceiver) {
           entry('Ignored caller-side voicemail packet while Bravo is answering Alpha', 'sys');
@@ -8773,16 +8788,29 @@ function _armVmTimeout() {
   _vmCapturedStream = (remoteAudio && remoteAudio.srcObject)
                    || (remoteVideo && remoteVideo.srcObject)
                    || null;
-  _stopRing();
-  _startVoicemail();
+  _stopRing(true);
+  _startVoicemail().catch(error => {
+    if (_vmActive) return;
+    _vmRec = null;
+    if (typeof _vmFinalizeResolve === 'function') { _vmFinalizeResolve(); _vmFinalizeResolve = null; }
+    entry('Voicemail startup failed: ' + error.message, 'err');
+    try { dcSend({ __control: 'voicemailFailed' }); } catch(e) {}
+    _showVmFailure();
+  });
 }
-function _stopRing() {
+function _showVmFailure() {
+  _stopVmCountdown();
+  statusEl.textContent = 'VOICEMAIL UNAVAILABLE';
+  document.title = statusEl.textContent + ' - BRAVO';
+  _vmNotice('Recording could not start. Hang up and try again.');
+}
+function _stopRing(startingVoicemail = false) {
   _ringStartPending = false;
   _stopVmCountdown();
   clearTimeout(_ringTimer);   _ringTimer = null;
   clearTimeout(_ringTimeoutTimer); _ringTimeoutTimer = null;
-  if (_ringing) { try { dcSend({ __control: 'ring', active: false }); } catch(e) {} }
-  try { dcSend({ __control: 'voicemailCountdown', active: false }); } catch(e) {}
+  if (_ringing && !startingVoicemail) { try { dcSend({ __control: 'ring', active: false }); } catch(e) {} }
+  if (!startingVoicemail) try { dcSend({ __control: 'voicemailCountdown', active: false }); } catch(e) {}
   _ringing = false;
 }
 function _playRingTone() {
@@ -8897,7 +8925,7 @@ function _markAttended(event, suppressCamera) {
 
 async function _startVoicemail() {
   if (_vmActive || _attended) return;
-  if (localStream) await _setCameraActive(false, 'voicemail recording', true);
+  if (localStream) _setCameraActive(false, 'voicemail recording', true).catch(e => entry(e.message, 'err'));
   _setOwnerLiveAvailable(true);
   // Play the caller's live incoming audio locally while it is recorded.
   const monitorAudio = document.getElementById('remoteAudio');
@@ -8928,41 +8956,18 @@ async function _startVoicemail() {
   }
   entry('DIAG: _startVoicemail — audioTracks=' + audioTracks.length + ' (via receivers+fallback)', 'sys');
   if (!audioTracks.length) {
-    entry('Voicemail: no remote audio track — cannot record', 'err');
-    return;
+    throw new Error('No remote audio track');
   }
   // Audio-only voicemail: record the caller's remote track only.
   // Do not mix the local microphone; on Android speakerphone it can capture
   // the monitored caller audio a moment later and create an echo in the MP3.
-  const remoteTracksStream = new MediaStream(audioTracks.map(t => t.clone()));
-  let _vmACtx = null;
-  let _vmRecStream;
-  try {
-    const mix = await (async () => {
-      const ctx  = new (window.AudioContext || window.webkitAudioContext)();
-      await ctx.resume();
-      const dest = ctx.createMediaStreamDestination();
-      [remoteTracksStream].forEach(s => {
-        if (!s) return;
-        try {
-          const src  = ctx.createMediaStreamSource(s);
-          const gain = ctx.createGain();
-          gain.gain.value = 1.0;
-          src.connect(gain); gain.connect(dest);
-        } catch(e) { entry('VM mix warn: ' + e.message, 'sys'); }
-      });
-      return { ctx, dest };
-    })();
-    _vmACtx = mix.ctx;
-    _vmRecStream = mix.dest.stream;
-  } catch(e) {
-    entry('VM audio mix failed, using raw tracks: ' + e.message, 'sys');
-    _vmRecStream = new MediaStream(audioTracks.map(t => t.clone()));
-  }
+  // Record caller audio directly, independent of Web Audio autoplay restrictions.
+  const incoming = audioTracks.find(t => !t.muted && t.enabled) || audioTracks[0];
+  const recordStream = new MediaStream([incoming]);
   const mimeType = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
     .find(t => MediaRecorder.isTypeSupported(t)) || 'audio/webm';
   _vmChunks = [];
-  _vmRec = new MediaRecorder(_vmRecStream, { mimeType });
+  _vmRec = new MediaRecorder(recordStream, { mimeType });
   _vmRec.ondataavailable = e => { if (e.data.size > 0) _vmChunks.push(e.data); };
   _vmRec.onstop = async () => {
     _vmActive = false;
@@ -8970,7 +8975,7 @@ async function _startVoicemail() {
     // both machines confirm that voicemail recording has finished.
     playTone('vm_end');
     setTimeout(() => playTone('vm_end'), 450);
-    if (_vmACtx) { try { _vmACtx.close(); } catch(e) {} _vmACtx = null; }
+
     if (!_vmChunks.length) {
       entry('Voicemail empty — nothing saved', 'sys');
       try { dcSend({ __control: 'voicemail', active: false }); } catch(e) {}
