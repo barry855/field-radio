@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-20 18:05 UTC | BRAVO V.110 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-20 18:19 UTC | BRAVO V.111 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
@@ -2915,7 +2915,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '110'; // login screen shows generated version beside station label
+const VERSION = '111'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3737,6 +3737,14 @@ function _stopVmCountdown() {
   _vmCountdownEndsAt = 0;
   if (_vmCountdownNoticeEl) _vmCountdownNoticeEl.remove();
   _vmCountdownNoticeEl = null;
+}
+
+function _stopVoicemailPrompt() {
+  const intro = document.getElementById('answeringMachineIntro');
+  if (!intro) return;
+  intro.onended = intro.onerror = null;
+  intro.pause();
+  try { intro.currentTime = 0; } catch(e) {}
 }
 
 function _playVoicemailPromptLocally() {
@@ -7195,6 +7203,10 @@ function attachDataConn(dc) {
           return;
         }
         if (f.active) _playVoicemailPromptLocally();
+        else {
+          _stopVoicemailPrompt();
+          _setCallerGreetingMicSuppressed(false);
+        }
         return;
       }
       if (f.__control === 'voicemailCountdown') {
@@ -8753,6 +8765,7 @@ function _fireLocalRing() {
         if (countdownStarted) return;
         countdownStarted = true;
         if (!linked || !_ringing || _attended) return;
+        _stopVoicemailPrompt();
         try { dcSend({ __control: 'voicemailGreeting', active: false }); } catch(e) {}
         try { dcSend({ __control: 'voicemailCountdown', active: true, seconds: 2 }); } catch(e) {}
         setTimeout(() => {
@@ -8770,9 +8783,15 @@ function _fireLocalRing() {
           startCountdown();
         };
         attachMediaToCallAudio(intro, false)
-          .then(() => intro.play())
-          .catch(e => { entry('Answering intro could not play: ' + e.message, 'err'); startCountdown(); });
-        setTimeout(startCountdown, 20000);
+          .then(() => {
+            if (intro.onended === startCountdown && !countdownStarted && linked && _ringing && !_attended) return intro.play();
+          })
+          .catch(e => {
+            if (intro.onended !== startCountdown) return;
+            entry('Answering intro could not play: ' + e.message, 'err');
+            startCountdown();
+          });
+        setTimeout(() => { if (intro.onended === startCountdown) startCountdown(); }, 20000);
       } else startCountdown();
     }, 600);
   }
@@ -8805,11 +8824,12 @@ function _showVmFailure() {
   _vmNotice('Recording could not start. Hang up and try again.');
 }
 function _stopRing(startingVoicemail = false) {
+  _stopVoicemailPrompt();
   _ringStartPending = false;
   _stopVmCountdown();
   clearTimeout(_ringTimer);   _ringTimer = null;
   clearTimeout(_ringTimeoutTimer); _ringTimeoutTimer = null;
-  if (_ringing && !startingVoicemail) { try { dcSend({ __control: 'ring', active: false }); } catch(e) {} }
+  if (_ringing && !_attended && !startingVoicemail) { try { dcSend({ __control: 'ring', active: false }); } catch(e) {} }
   if (!startingVoicemail) try { dcSend({ __control: 'voicemailCountdown', active: false }); } catch(e) {}
   _ringing = false;
 }
@@ -8866,6 +8886,9 @@ function _finishOwnerLiveTakeover() {
 
 function answerOwnVoicemailLive() {
   if (!linked || !_answeringCallReceiver || _attended) return;
+  // Interrupt both copies before starting live media or finalizing the message.
+  try { dcSend({ __control: 'voicemailGreeting', active: false }); } catch(e) {}
+  _stopVoicemailPrompt();
   const wasRecording = _vmActive;
   _ownerTakeoverPending = true;
   if (wasRecording) {
@@ -11719,4 +11742,3 @@ function ttsSpeak(text, lang) {
 
 <div id="helpPanel" role="dialog" aria-modal="true" onclick="if(event.target===this)closeHelpPanel()"><div id="helpPanelInner"><div class="help-btn-bar"><button onclick="closeHelpPanel()">✕ Close</button><button onclick="window.print()">⎙ Print</button></div><h3>? Button Guide</h3><div id="helpPanelRows"></div><button id="helpCloseBtn" onclick="closeHelpPanel()">✕ Close</button></div></div></div>
 </div></body></html>
-
