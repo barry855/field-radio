@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-20 20:27 UTC | ALPHA V.114 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-20 21:18 UTC | ALPHA V.115 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
@@ -2215,6 +2215,30 @@
     }
     body:not(.app-fullscreen) .header-action-btn { min-height: 32px; }
   }
+
+  /* Tall phone with a desktop-width layout viewport. Keep scaling local to login. */
+  @media screen and (min-width: 600px) and (max-aspect-ratio: 10/17),
+         screen and (min-width: 600px) and (max-device-aspect-ratio: 10/17) and (orientation: portrait) {
+    .session-overlay { overflow-y: auto; padding: 12px; }
+    .session-box { width: min(100%, 420px); margin: auto; padding: 20px clamp(16px, 5vw, 26px); }
+    .session-title { font-size: 22px; letter-spacing: 3px; }
+    .session-version { font-size: 15px; }
+    .session-box label { font-size: 14px; letter-spacing: 1px; }
+    .session-box input[type=text] { font-size: 18px; min-height: 48px; letter-spacing: 2px; }
+    .code-strength { font-size: 12px; }
+    .session-checks { flex-direction: column; gap: 0; }
+    .session-box .session-check-item { display: flex; min-height: 44px; margin: 0; gap: 12px; }
+    .session-check-item input[type=checkbox] { width: 21px; height: 21px; }
+    .session-go { min-height: 48px; font-size: 16px; }
+
+    .session-box {
+      width: 380px;
+      padding: 20px;
+      zoom: 1.5;
+      zoom: clamp(1, tan(atan2(86vw, 380px)), 3);
+    }
+    .session-overlay { align-items: flex-start; }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -2982,7 +3006,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '114'; // login screen shows generated version beside station label
+const VERSION = '115'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
