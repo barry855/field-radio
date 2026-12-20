@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-20 18:19 UTC | BRAVO V.111 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-20 18:28 UTC | BRAVO V.112 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
@@ -2915,7 +2915,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '111'; // login screen shows generated version beside station label
+const VERSION = '112'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3128,11 +3128,8 @@ function startSession() {
   // Start every login with a clean visible chat. Stored sessions remain
   // available through RESTORE and EXPORT.
   document.getElementById('chat').innerHTML = '';
-  // Full screen is the default on entry. This runs inside the CONNECT
-  // button's click handler so the user-gesture context is preserved for the
-  // real Fullscreen API request. The top bar stays visible regardless (see
-  // app-fullscreen CSS) so GO LIVE / SHOW CONTROLS stay reachable.
-  if (!_fsIsActive()) toggleFullScreen();
+  // Start each login in normal view. Full screen is opt-in.
+  if (_fsIsActive()) toggleFullScreen();
 }
 
 // ── Pre-fill last used code + checkbox states on load ────────
