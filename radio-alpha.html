@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-20 19:21 UTC | ALPHA V.113 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-20 20:27 UTC | ALPHA V.114 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
@@ -2196,6 +2196,25 @@
   .tab-btn:hover { color: #ffe600; }
   /* Record buttons keep their original (non-yellow) label color — already
      styled separately above (#recBtn/#recBtn2 orange, #recChatBtn white-on-black) */
+
+  @media screen and (max-width: 599px), screen and (pointer: coarse) and (orientation: landscape) and (max-height: 499px) and (max-width: 999px) {
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .session-overlay { overflow-y: auto; padding: 12px; }
+    .session-box { width: min(100%, 420px); margin: auto; padding: 20px clamp(16px, 5vw, 26px); }
+    .session-title { font-size: 22px; letter-spacing: 3px; }
+    .session-version { font-size: 15px; }
+    .session-box label { font-size: 14px; letter-spacing: 1px; }
+    .session-box input[type=text] { font-size: 18px; min-height: 48px; letter-spacing: 2px; }
+    .code-strength { font-size: 12px; }
+    .session-checks { flex-direction: column; gap: 0; }
+    .session-box .session-check-item { display: flex; min-height: 44px; margin: 0; gap: 12px; }
+    .session-check-item input[type=checkbox] { width: 21px; height: 21px; }
+    .session-go { min-height: 48px; font-size: 16px; }
+    html:not(.is-pi) body:not(.app-fullscreen) .shell {
+      padding: 4px; gap: 5px; min-height: 0; zoom: 0.92;
+    }
+    body:not(.app-fullscreen) .header-action-btn { min-height: 32px; }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -2963,7 +2982,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '113'; // login screen shows generated version beside station label
+const VERSION = '114'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
