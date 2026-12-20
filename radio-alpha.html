@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-20 18:28 UTC | ALPHA V.112 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-20 19:21 UTC | ALPHA V.113 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
@@ -2953,7 +2953,7 @@ function unlockRemoteAudio() {
 let _ttsUnlocked = false;
 document.addEventListener('click', function() {
   if (_actx && _actx.state === 'suspended') _actx.resume();
-  ensureRemoteAudioPlaying();
+  if (document.getElementById('remoteAudio')?.srcObject) ensureRemoteAudioPlaying();
   // Prime Android's TTS engine on first user gesture so later async calls work
   if (!_ttsUnlocked && window.speechSynthesis) {
     _ttsUnlocked = true;
@@ -2963,7 +2963,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '112'; // login screen shows generated version beside station label
+const VERSION = '113'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3171,12 +3171,17 @@ function startSession() {
   document.getElementById('qualityDisplay').style.display = 'flex';
   duplexBar.textContent = 'ANSWERING MACHINE — WAITING FOR BRAVO';
   duplexBar.className = 'duplex-overlay';
-  entry('Alpha receiver ready — waiting for Bravo to call', 'ok');
-  setStatus('calling');
-  duplexBar.textContent = 'CALLING BRAVO';
-  duplexBar.className = 'duplex-overlay waiting';
-  entry('Alpha caller ready - looking for Bravo', 'ok');
-  _armAnsweringModeTimer();
+  if (_refreshResumeRole === 'answerer') {
+    setStatus('reachable');
+    duplexBar.textContent = 'WAITING FOR BRAVO';
+    duplexBar.className = 'duplex-overlay waiting';
+  } else {
+    setStatus('calling');
+    duplexBar.textContent = 'CALLING BRAVO';
+    duplexBar.className = 'duplex-overlay waiting';
+    entry('Alpha caller ready - looking for Bravo', 'ok');
+    _armAnsweringModeTimer();
+  }
   if (usingPreReg) {
     entry('Using pre-registered peer — acquiring media only', 'sys');
     initMediaOnly();
@@ -3252,6 +3257,7 @@ async function presenceWrite(myKey) {
       ts: Date.now(),
       peerId: MY_ID,
       role: 'alpha',
+      receiverReady: !!(_answeringMachineMode && peer && peer.open && !linked && !call),
       answering: _answeringMachineMode === true || _waitingAfterRemoteLeave === true
     });
     await fetch(FB_URL + '/presence/' + myKey + '.json', {
@@ -6736,7 +6742,7 @@ function _armAnsweringModeTimer() {
   if (_answeringMachineMode || linked || leftPermanently) return;
   if (!_answeringDeadlineAt) {
     _answeringDeadlineAt = Date.now() + ANSWERING_MODE_DELAY_MS;
-    entry('TEST: answering machine will arm in 30 seconds if BRAVO remains offline', 'sys');
+    entry('Answering machine will arm in 30 seconds if BRAVO remains offline', 'sys');
   }
   if (!_answeringModeWatchdog) {
     _answeringModeWatchdog = setInterval(_checkAnsweringModeDeadline, 5000);
@@ -6805,7 +6811,7 @@ function _enterAnsweringMachineMode(force = false) {
   duplexBar.textContent = 'WAITING FOR BRAVO';
   duplexBar.className = 'duplex-overlay waiting';
   syncControls();
-  entry('TEST: no BRAVO after 30 seconds — answering machine ready', 'ok');
+  entry('Alpha answering machine ready', 'ok');
   _vmNotice('— 📼 ANSWERING MACHINE READY —');
   entry('Alpha waiting for Bravo to call', 'ok');
   _vmNotice('WAITING FOR BRAVO');
