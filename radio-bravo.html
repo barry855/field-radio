@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-20 16:12 UTC | BRAVO V.109 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-20 18:05 UTC | BRAVO V.110 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
@@ -2354,7 +2354,7 @@ window.addEventListener('orientationchange', function() {
       </div>
     </div>
     <div class="header-right-btns">
-      <button class="header-action-btn go-live-style caller-live-disabled" id="ownerLiveBtn" onclick="answerOwnVoicemailLive()" title="Caller cannot take a call live" style="display:none;" hidden aria-hidden="true">GO LIVE</button>
+      <button class="header-action-btn go-live-style" id="ownerLiveBtn" onclick="answerOwnVoicemailLive()" title="Take this call live now" style="display:none;" hidden aria-hidden="true">GO LIVE</button>
       <button class="header-action-btn go-live-style" id="answerLiveBtn" onclick="requestLiveSession()" title="Receiver controls live switching" style="display:none;">GO LIVE</button>
       <button class="header-action-btn" id="fsControlsBtn" onclick="toggleFsControlsView()" title="Show/hide on-screen controls" style="display:none;">SHOW CONTROLS</button>
       <button class="header-action-btn" id="headerRefreshBtn" onclick="refreshScreen()" title="Refresh / Reconnect">↺ Refresh</button>
@@ -2915,7 +2915,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '109'; // login screen shows generated version beside station label
+const VERSION = '110'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -8845,11 +8845,11 @@ function _playRingTone() {
 
 function _setOwnerLiveAvailable(available) {
   const button = document.getElementById('ownerLiveBtn');
-  if (button) {
-    button.style.display = 'none';
-    button.hidden = true;
-    button.setAttribute('aria-hidden', 'true');
-  }
+  if (!button) return;
+  const show = available && _answeringCallReceiver && !_attended;
+  button.hidden = !show;
+  button.style.display = show ? 'inline-flex' : 'none';
+  button.setAttribute('aria-hidden', String(!show));
 }
 
 function _finishOwnerLiveTakeover() {
@@ -8865,7 +8865,7 @@ function _finishOwnerLiveTakeover() {
 }
 
 function answerOwnVoicemailLive() {
-  if (!linked) return;
+  if (!linked || !_answeringCallReceiver || _attended) return;
   const wasRecording = _vmActive;
   _ownerTakeoverPending = true;
   if (wasRecording) {
@@ -9104,11 +9104,11 @@ function _onCallEnded() {
   _alphaLiveTakeoverRequested = false;
   _liveCuePlayed = false;
   _answeringCallReceiver = false;
+  _setOwnerLiveAvailable(false);
   // If voicemail onstop is pending, it owns the remaining reset
   if (_vmResetPending) { _attended = false; _vmCallStart = 0; return; }
   _attended = false;
   _ownerTakeoverPending = false;
-  _setOwnerLiveAvailable(false);
   _vmCallStart = 0;
 }
 
@@ -11719,3 +11719,4 @@ function ttsSpeak(text, lang) {
 
 <div id="helpPanel" role="dialog" aria-modal="true" onclick="if(event.target===this)closeHelpPanel()"><div id="helpPanelInner"><div class="help-btn-bar"><button onclick="closeHelpPanel()">✕ Close</button><button onclick="window.print()">⎙ Print</button></div><h3>? Button Guide</h3><div id="helpPanelRows"></div><button id="helpCloseBtn" onclick="closeHelpPanel()">✕ Close</button></div></div></div>
 </div></body></html>
+
