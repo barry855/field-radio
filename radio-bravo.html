@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-21 14:25 UTC | BRAVO V.119 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-21 14:46 UTC | BRAVO V.120 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
@@ -2634,7 +2634,7 @@ window.addEventListener('orientationchange', function() {
         <button class="speech-top-btn" id="ttsChatBtn" onclick="toggleTts()" title="Toggle auto-speak for incoming messages" style="flex-shrink:0;">TTS Off</button>
         <span id="flipWrapChat"><button class="speech-top-btn" id="flipChatBtn" onclick="flipCamera()" title="Flip camera" style="flex-shrink:0;">⟳ Flip Cam</button></span>
         <button class="speech-top-btn" id="fsChatBtn" onclick="toggleFullScreen()" title="Full Screen Toggle" style="flex-shrink:0;">FS OFF</button>
-        <button class="speech-top-btn" id="miniChatBtn" onclick="toggleMiniChat()" title="Toggle mini video in chat" style="flex-shrink:0;">MINI CAM OFF</button>
+        <button class="speech-top-btn active" id="miniChatBtn" onclick="toggleMiniChat()" title="Toggle mini video in chat" style="flex-shrink:0;">MINI CAM ON</button>
       </div>
       <div class="chat-btn-bar-row" style="flex-shrink:0;">
         <button class="speech-top-btn" id="chatVideoViewBtn" onclick="toggleChatVideoView()" title="Toggle chat video view">See Remote</button>
@@ -2816,7 +2816,7 @@ window.addEventListener('orientationchange', function() {
       <div class="chat-panel" style="flex:1" id="chatPanel">
         <div class="panel-label">COMMS</div>
         <video id="chatUnderlay" class="no-stream" autoplay playsinline webkit-playsinline muted></video>
-        <div class="mini-video-overlay hidden" id="miniChatOverlay">
+        <div class="mini-video-overlay no-video" id="miniChatOverlay">
           <video id="miniChatVideo" autoplay playsinline webkit-playsinline muted></video>
           <span class="video-label">REMOTE</span>
           <button class="mini-toggle-btn" title="Hide mini" onclick="toggleMiniChat();event.stopPropagation()">✕</button>
@@ -3077,7 +3077,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '119'; // login screen shows generated version beside station label
+const VERSION = '120'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4236,7 +4236,7 @@ function toggleMiniVideo() {
 }
 updateMiniVideoVisibility();
 
-let miniChatVisible = false;
+let miniChatVisible = true;
 let _cameraForcedForOfflineMini = false;
 async function toggleMiniChat() {
   miniChatVisible = !miniChatVisible;
