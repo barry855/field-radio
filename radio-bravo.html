@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-20 21:18 UTC | BRAVO V.115 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-21 10:49 UTC | BRAVO V.116 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
@@ -2191,6 +2191,22 @@
     }
     .session-overlay { align-items: flex-start; }
   }
+
+  /* Match the wide portrait phone view used by the login panel. */
+  @media screen and (min-width: 600px) and (max-aspect-ratio: 10/17),
+         screen and (min-width: 600px) and (max-device-aspect-ratio: 10/17) and (orientation: portrait) {
+    html:not(.is-pi) .shell {
+      max-width: none; min-height: 0;
+      zoom: 2;
+      zoom: clamp(1, tan(atan2(100vw, 410px)), 3);
+    }
+    body:not(.app-fullscreen) .shell { padding: 4px; gap: 5px; }
+    .shell header, .shell .header-right-btns, #paneChat .chat-btn-bar-row { flex-wrap: wrap !important; }
+    .shell .header-action-btn { min-height: 34px; font-size: 13px; padding: 5px 7px; }
+    #paneChat .speech-top-btn, #paneChat .flip-cam-select { font-size: 13px; min-height: 30px; }
+    #paneChat .gain-row input[type=range] { min-width: 40px; }
+    #paneChat .mic-input-select { min-width: 0; max-width: 26%; }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -2958,7 +2974,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '115'; // login screen shows generated version beside station label
+const VERSION = '116'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
