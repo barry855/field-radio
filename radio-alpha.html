@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-21 10:49 UTC | ALPHA V.116 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-21 12:15 UTC | ALPHA V.117 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
@@ -2255,6 +2255,29 @@
     #paneChat .gain-row input[type=range] { min-width: 40px; }
     #paneChat .mic-input-select { min-width: 0; max-width: 26%; }
   }
+
+  @media screen and (max-width: 599px), screen and (max-aspect-ratio: 10/17),
+         screen and (max-device-aspect-ratio: 10/17) and (orientation: portrait),
+         screen and (pointer: coarse) and (max-height: 499px) and (orientation: landscape) {
+    .session-ended {
+      height: 100dvh !important;
+      padding: 4vmin !important;
+      gap: clamp(16px, 5vmin, 64px) !important;
+      overflow: auto;
+      justify-content: safe center !important;
+    }
+    .session-ended > div {
+      font-size: clamp(16px, 4.7vmin, 58px) !important;
+      letter-spacing: .02em !important;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+    }
+    .session-ended > div:first-child {
+      font-size: clamp(26px, 7.5vmin, 92px) !important;
+      letter-spacing: .06em !important;
+    }
+  }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -3022,7 +3045,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '116'; // login screen shows generated version beside station label
+const VERSION = '117'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -8565,7 +8588,7 @@ function _doLeave() {
   document.body.classList.remove('app-fullscreen', 'fs-controls-hidden', 'fs-controls-visible');
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch(e){} }
   document.title = 'ALPHA — Field Radio';
-  document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;height:100vh;background:#0a1520;color:#f1f5f9;font-family:monospace;text-align:center;padding:20px;">'
+  document.body.innerHTML = '<div class="session-ended" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;height:100vh;background:#0a1520;color:#f1f5f9;font-family:monospace;text-align:center;padding:20px;">'
     + '<div style="font-size:22px;letter-spacing:2px;font-weight:bold;">SESSION ENDED</div>'
     + '<div style="font-size:14px;color:#ffcc44;letter-spacing:1px;">' + recordStatus + '</div>'
     + '<div style="font-size:15px;color:#94a3b8;letter-spacing:1px;">You may now close this tab.</div>'
