@@ -1,36 +1,121 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-22 15:17 UTC | ALPHA V.123 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-22 18:11 UTC | ALPHA V.124 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <script>
-// GREETING SETTINGS — keep this block the same in both HTML files.
-// Replace answering-machine-intro.mp3 beside the pages and reload to change both greetings.
-// For different greetings, edit the paths below. The caller plays the answering station's file.
-// Use a relative path such as "./audio/alpha.mp3" or an HTTPS URL allowing cross-origin audio.
-// Keep greetings under 25 seconds to allow for loading before the 30-second timeout.
-const RADIO_GREETINGS = {
-  ALPHA: './answering-machine-intro.mp3',
-  BRAVO: './answering-machine-intro.mp3'
-};
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="theme-color" content="#4b5563">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="screen-orientation" content="any">
-<meta name="google" content="notranslate">
-<script>try{if(localStorage.getItem('alpha_pi_mode')==='1')document.documentElement.classList.add('is-pi');}catch(e){}</script>
-<title>ALPHA — Field Radio v6</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono:display=swap&family=Orbitron:wght@400;700;900&display=swap');
+/* ================= FIELD RADIO • USER SETTINGS =================
+   Edit the values below in a plain-text editor. Keep quotes and commas.
+   Copy the section from the opening script tag through END USER SETTINGS to BOTH pages.
+   Save as UTF-8 and reload. Leave library paths unchanged unless hosting your own copies.
+   The ALPHA and BRAVO keys identify fixed roles. Change the names on the right.
+   These files are public. Never include a private key, password or shared code.
+   Enter the shared code on the login screen. */
+const RADIO = {
+  // Short labels fit phone headers best. Spaces, numbers and call signs are OK.
+  names: { ALPHA: 'ALPHA', BRAVO: 'BRAVO' },
+  appName: 'Field Radio',                 // browser title and exported chat headings
+  colors: { ALPHA: '#00ff9f', BRAVO: '#00d4ff' }, // login and station heading colors
 
+  // Use the same Firebase Realtime Database root on both pages. Paste the HTTPS
+  // database URL only, without /presence, .json, query parameters or credentials.
+  // The database must already be set up to allow the app's presence reads/writes.
+  firebaseURL: 'https://alpha-bravo-chat-default-rtdb.firebaseio.com',
+
+  // Paths are relative to the page making the call. The caller plays the
+  // answering station's greeting. Replace the supplied MP3 or edit each path.
+  // An external HTTPS host must allow cross-origin audio requests.
+  // Example for separate files: ALPHA: './north.mp3', BRAVO: './south.mp3'
+  greetings: {
+    ALPHA: './answering-machine-intro.mp3',
+    BRAVO: './answering-machine-intro.mp3'
+  },
+
+  // Login and media. Saved device choices override the checkbox, gain, language,
+  // voice and device defaults. Use true or false without quotes for switches.
+  loginSeconds: 60,          // auto-login countdown where enabled, 0 disables the timer
+  rememberCode: true,        // false clears the stored code and requires manual login on refresh
+  disableVideo: false,       // initial Disable Video checkbox
+  disableAudio: false,       // initial Disable Mike checkbox
+  compactMode: false,        // initial Pi Mode checkbox
+  fullScreen: false,         // request full screen when connecting
+  miniCam: true,             // mini camera on chat, Local and Remote screens
+  mainVideo: 'remote',       // 'local' or 'remote' on the chat screen
+  facingMode: 'user',        // 'user' for front, 'environment' for rear
+  cameraLabel: '',           // preferred camera name or empty for automatic
+  microphoneLabel: '',       // preferred microphone name or empty for automatic
+  micGain: 3,                // 0 to 3 in steps of 0.05
+  speakerPercent: 75,        // 0 to 100
+  language: '',              // empty follows the browser, or use a code such as 'en-US'
+  speechLanguage: '',        // optional separate voice input language, e.g. 'es-ES'
+  textToSpeech: false,       // read incoming messages aloud by default
+  voiceName: '',             // exact device speech voice name or empty for automatic
+  morseWPM: 20,              // positive Morse sending speed in words per minute
+  morseHz: 600,              // Morse tone frequency in hertz
+
+  // Call timing. Use positive whole numbers. Keep ring settings identical.
+  answerAfterSeconds: 30,    // Alpha waits this long before arming if Bravo is offline
+  ringCount: 5,              // rings before the greeting
+  ringGapMs: 2000,           // milliseconds between ring starts, longer than the ring sound
+  greetingLoadSeconds: 8,    // wait for the MP3 download
+  greetingTimeoutSeconds: 30,// allow more than the longest greeting plus download time
+  countdownSeconds: 2,       // delay from greeting completion to recording
+  voicemailSeconds: 120,     // max length of one voicemail
+  reconnectSeconds: 30,     // Alpha reconnect countdown after losing a live link
+  refreshLockSeconds: 120,   // preserve the calling roles after refresh
+
+  // Chat and recording. Use positive integers for limits. Match transfer limits on both pages.
+  logEnabled: true,          // false starts the system log paused
+  logAutoScroll: true,       // false keeps the log at the current scroll position
+  savedSessions: 5,          // recent chat sessions kept per code
+  historyMessages: 200,      // maximum messages in chat history
+  attachmentMB: 20,          // maximum attachment size in MiB
+  incomingTransfers: 4,      // maximum simultaneous incoming attachments
+  videoWidth: 1280,          // requested camera resolution, use a 16:9 pair
+  videoHeight: 720,
+  recordingFPS: 30,          // canvas recording frames per second
+  mp3Kbps: 64,               // mono MP3 encoder bitrate, e.g. 64, 96 or 128
+
+  // Advanced network settings. Leave these as supplied for the public PeerJS service.
+  // For your own PeerServer, use the host name without https:// and its TLS port/path.
+  peer: { host: '0.peerjs.com', port: 443, path: '/', secure: true, pingInterval: 5000 },
+  presenceSeconds: 5,        // publish the station heartbeat
+  staleSeconds: 15,          // allow at least three heartbeat intervals
+  dialSeconds: 90,           // maximum outgoing connection attempt
+  probeSeconds: { ALPHA: 6, BRAVO: 20 }, // initial call checks
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun3.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' }
+  ],
+  // Optional service addresses. Keep API paths and parameter formats compatible.
+  translationURL: 'https://translate.googleapis.com/translate_a/single',
+  backupTranslationURL: 'https://api.mymemory.translated.net/get',
+  libraryRoot: 'https://cdn.jsdelivr.net/npm/', // include trailing slash for PeerJS and encoders
+  fontURL: 'https://fonts.googleapis.com/css2?family=Share+Tech+Mono:display=swap&family=Orbitron:wght@400;700;900&display=swap',
+
+  // Sound cues. Each frequency (Hz) needs a matching duration (seconds).
+  // Use sine, triangle, square or sawtooth for wave. Volume runs from 0 to 1.
+  tones: {
+    msg_in:       { freqs:[880,1100],       durs:[0.07,0.09],       wave:'sine',     vol:0.22 },
+    connected:    { freqs:[660,880,1046],   durs:[0.07,0.07,0.10],  wave:'sine',     vol:0.16 },
+    linked:       { freqs:[523,659,784],    durs:[0.10,0.10,0.18],  wave:'triangle', vol:0.18 },
+    dropped:      { freqs:[660,440,330],    durs:[0.10,0.10,0.18],  wave:'sine',     vol:0.16 },
+    radio_online: { freqs:[440,550],        durs:[0.06,0.10],       wave:'sine',     vol:0.13 },
+    call_in:      { freqs:[440,480],durs:[0.22,0.30],wave:'triangle',vol:0.16 },
+    file_in:      { freqs:[660,880],        durs:[0.08,0.14],       wave:'triangle', vol:0.14 },
+    error:        { freqs:[300,250],        durs:[0.12,0.18],       wave:'sawtooth', vol:0.14 },
+    vm_end:       { freqs:[660,660],        durs:[0.14,0.14],       wave:'sine',     vol:0.30 },
+    vm_start:     { freqs:[1000],           durs:[0.55],             wave:'sine',     vol:0.65 },
+  }
+};
+
+</script>
+<style>
+/* Theme settings. Change the hex colors after the colons. */
   :root {
     --bg:         #000000;
     --panel:      #4b5563;
@@ -47,6 +132,50 @@ const RADIO_GREETINGS = {
     --text:       #f1f5f9;
     --text-dim:   #ffffff;
   }
+</style>
+<!-- ================= END USER SETTINGS ================= -->
+<script>
+const radioFileLabel = RADIO.names.ALPHA.trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'-') || 'alpha';
+function radioText(value) {
+  return String(value).replace(/\b(ALPHA|BRAVO|Alpha|Bravo|Field Radio)\b/g, m =>
+    m === 'Field Radio' ? RADIO.appName : RADIO.names[m.toUpperCase()]);
+}
+function radioHTML(value) {
+  const span = document.createElement('span');
+  span.textContent = value;
+  return span.innerHTML;
+}
+function radioFlag(key, fallback) {
+  const saved = localStorage.getItem(key);
+  return saved === null ? fallback : saved === '1';
+}
+function loadRadioLibrary(path) {
+  const tag = document.createElement('script');
+  tag.src = RADIO.libraryRoot + path;
+  tag.async = false;
+  document.head.appendChild(tag);
+}
+if (RADIO.fontURL) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = RADIO.fontURL;
+  document.head.appendChild(link);
+}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#4b5563">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="screen-orientation" content="any">
+<meta name="google" content="notranslate">
+<script>try{if(radioFlag('alpha_pi_mode', RADIO.compactMode))document.documentElement.classList.add('is-pi');}catch(e){}</script>
+<title>ALPHA — Field Radio v6</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+<style>
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -2369,7 +2498,7 @@ const RADIO_GREETINGS = {
     html:not(.is-pi) body .shell { zoom: clamp(1, tan(atan2(100vh, 410px)), 3); max-width: none; }
   }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>loadRadioLibrary('peerjs@1.5.5/dist/peerjs.min.js');</script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════
    Cross-browser compatibility shims — inserted for broad support
@@ -2942,7 +3071,7 @@ window.addEventListener('orientationchange', function() {
           <button class="log-action-btn" id="logStopBtn" onclick="event.stopPropagation();toggleLogStop()" title="Pause/resume log">PAUSE</button>
           <button class="log-action-btn" id="logExitBtn" onclick="event.stopPropagation();exitSysLogView()" title="Exit SYS LOG">EXIT</button>
         </div>
-        <div class="log" id="log"><span class="log-entry sys">15:59:51  PREFILL: code=123 vid=false aud=false</span></div>
+        <div class="log" id="log"></div>
       </div>
       </div><!-- /chatPanel -->
     </div>
@@ -2993,18 +3122,7 @@ window.addEventListener('orientationchange', function() {
   try { Object.defineProperty(window, 'localStorage', { value: _shim, configurable: true }); } catch(e) {}
 })();
 // ── Audio tone engine (defined first so all code can call playTone) ──────────
-const _tones = {
-  msg_in:       { freqs:[880,1100],       durs:[0.07,0.09],       wave:'sine',     vol:0.22 },
-  connected:    { freqs:[660,880,1046],   durs:[0.07,0.07,0.10],  wave:'sine',     vol:0.16 },
-  linked:       { freqs:[523,659,784],    durs:[0.10,0.10,0.18],  wave:'triangle', vol:0.18 },
-  dropped:      { freqs:[660,440,330],    durs:[0.10,0.10,0.18],  wave:'sine',     vol:0.16 },
-  radio_online: { freqs:[440,550],        durs:[0.06,0.10],       wave:'sine',     vol:0.13 },
-  call_in:      { freqs:[440,480],durs:[0.22,0.30],wave:'triangle',vol:0.16 },
-  file_in:      { freqs:[660,880],        durs:[0.08,0.14],       wave:'triangle', vol:0.14 },
-  error:        { freqs:[300,250],        durs:[0.12,0.18],       wave:'sawtooth', vol:0.14 },
-  vm_end:       { freqs:[660,660],        durs:[0.14,0.14],       wave:'sine',     vol:0.30 },
-  vm_start:     { freqs:[1000],           durs:[0.55],             wave:'sine',     vol:0.65 },
-};
+const _tones = RADIO.tones;
 var _actx = null;
 function playTone(name) {
   var t = _tones[name]; if (!t) return;
@@ -3045,10 +3163,10 @@ function _startRemoteRingTone() {
   let count = 1;
   playTone('call_in');
   _remoteRingTimer = setInterval(() => {
-    if (count >= 5) { _stopRemoteRingTone(); return; }
+    if (count >= RADIO.ringCount) { _stopRemoteRingTone(); return; }
     playTone('call_in');
     count++;
-  }, 2000);
+  }, RADIO.ringGapMs);
 }
 function _stopRemoteRingTone() {
   if (_pendingCue?.name === 'call_in') _pendingCue = null;
@@ -3143,7 +3261,24 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '123'; // login screen shows generated version beside station label
+document.title = radioText(document.title);
+for (const el of document.querySelectorAll('.session-title, header .logo, .panel-label, .video-label')) {
+  for (const node of el.childNodes) {
+    if (node.nodeType === 3) node.textContent = radioText(node.textContent);
+  }
+  if (el.matches('.session-title, header .logo')) {
+    el.style.color = RADIO.colors.ALPHA;
+    el.style.textShadow = '0 0 18px ' + RADIO.colors.ALPHA;
+    el.style.overflowWrap = 'anywhere';
+  }
+}
+for (const suffix of ['', 'Chat']) {
+  const slider = document.getElementById('remoteGainSlider' + suffix);
+  const value = document.getElementById('remoteGainVal' + suffix);
+  if (slider) slider.value = RADIO.speakerPercent * 0.03;
+  if (value) value.textContent = RADIO.speakerPercent + '%';
+}
+const VERSION = '124'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3160,29 +3295,7 @@ function _loginVersionLabel() {
   else apply();
 })();
 
-// ICE servers — STUN (no auth) + TURN relay (essential for mobile/carrier-NAT).
-// turns: (TLS/443) entries are critical for Android on mobile networks that block plain UDP.
-const ICE_SERVERS = [
-  { urls: 'stun:stun.l.google.com:19302' },
-  { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:stun2.l.google.com:19302' },
-  { urls: 'stun:stun3.l.google.com:19302' },
-  { urls: 'stun:stun.cloudflare.com:3478' },
-  // Metered.ca disabled while the monthly limit is reached. Restore after reset if needed.
-  // { urls: 'stun:openrelay.metered.ca:80' },
-  // { urls: 'turn:openrelay.metered.ca:80',              username: 'openrelayproject', credential: 'openrelayproject' },
-  // { urls: 'turn:openrelay.metered.ca:443',             username: 'openrelayproject', credential: 'openrelayproject' },
-  // { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
-  // { urls: 'turns:openrelay.metered.ca:443',            username: 'openrelayproject', credential: 'openrelayproject' },
-  // { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
-  // Personal Metered.ca TURN credentials — independent fallback in case the
-  // shared Open Relay demo credentials above are rate-limited or rejected.
-  // { urls: 'stun:stun.relay.metered.ca:80' },
-  // { urls: 'turn:global.relay.metered.ca:80',                username: '554e937371f5aaea2f60db1f', credential: 'iz048pNn3xMiESzK' },
-  // { urls: 'turn:global.relay.metered.ca:80?transport=tcp',  username: '554e937371f5aaea2f60db1f', credential: 'iz048pNn3xMiESzK' },
-  // { urls: 'turn:global.relay.metered.ca:443',               username: '554e937371f5aaea2f60db1f', credential: 'iz048pNn3xMiESzK' },
-  // { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '554e937371f5aaea2f60db1f', credential: 'iz048pNn3xMiESzK' }
-];
+const ICE_SERVERS = RADIO.iceServers;
 
 let MY_ID, REMOTE_ID;
 let loginDisableVideoFlag = false;
@@ -3195,7 +3308,7 @@ let silentTrack = null;
 let peer, call, dataConn, localStream, linked = false, retryTimer;
 let _dialWatchdogTimer = null; // separate from short retry timers; prevents orphaned 90s callbacks
 let _callProbeTimer = null;    // short visible CALLING window before falling back to WAITING
-const CALL_PROBE_MS = 6000;
+const CALL_PROBE_MS = RADIO.probeSeconds.ALPHA * 1000;
 const _failedRemoteIds = Object.create(null);
 let _iceReady = false;   // ICE connected but stream not yet confirmed — not truly LIVE yet
 let _streamArrived = false; // at least one remote track/stream has arrived
@@ -3308,14 +3421,14 @@ function startSession() {
   // Keep writing our heartbeat for the whole session so Firebase shows us as online
   const myKey = 'alpha-' + code;
   presenceWrite(myKey); // immediate write
-  presenceWriteTimer = setInterval(() => presenceWrite(myKey), 5000);
+  presenceWriteTimer = setInterval(() => presenceWrite(myKey), RADIO.presenceSeconds * 1000);
   // Poll Firebase for BRAVO's actual peer ID (may have suffix) and keep REMOTE_ID current.
   _setupRemoteIdPoll('bravo-' + code);
   // Persist code and checkbox states for next load
   const disVidChecked = document.getElementById('loginDisableVideo').checked;
   const disAudChecked = document.getElementById('loginDisableAudio').checked;
   try {
-    localStorage.setItem('alpha_last_code', code);
+    if (RADIO.rememberCode) localStorage.setItem('alpha_last_code', code); else localStorage.removeItem('alpha_last_code');
     localStorage.setItem('alpha_disable_video', disVidChecked ? '1' : '0');
     localStorage.setItem('alpha_disable_audio', disAudChecked ? '1' : '0');
   } catch(e) {}
@@ -3346,15 +3459,15 @@ function startSession() {
   _bravoAnsweringAvailable = false;
   _liveTakeoverRequested = false;
   document.getElementById('qualityDisplay').style.display = 'flex';
-  duplexBar.textContent = 'ANSWERING MACHINE — WAITING FOR BRAVO';
+  duplexBar.textContent = radioText('ANSWERING MACHINE — WAITING FOR BRAVO');
   duplexBar.className = 'duplex-overlay';
   if (_refreshResumeRole === 'answerer') {
     setStatus('reachable');
-    duplexBar.textContent = 'WAITING FOR BRAVO';
+    duplexBar.textContent = radioText('WAITING FOR BRAVO');
     duplexBar.className = 'duplex-overlay waiting';
   } else {
     setStatus('calling');
-    duplexBar.textContent = 'CALLING BRAVO';
+    duplexBar.textContent = radioText('CALLING BRAVO');
     duplexBar.className = 'duplex-overlay waiting';
     entry('Alpha caller ready - looking for Bravo', 'ok');
     _armAnsweringModeTimer();
@@ -3368,15 +3481,15 @@ function startSession() {
   // Start every login with a clean visible chat. Stored sessions remain
   // available through RESTORE and EXPORT.
   document.getElementById('chat').innerHTML = '';
-  // Start each login in normal view. Full screen is opt-in.
-  if (_fsIsActive()) toggleFullScreen();
+  // Apply the configured full-screen preference.
+  if (_fsIsActive() !== RADIO.fullScreen) toggleFullScreen();
 }
 
 // ── Pre-fill last used code + checkbox states on load ────────
 
 // ── Login-screen presence heartbeat (Firebase) ───────────────
-const FB_URL = 'https://alpha-bravo-chat-default-rtdb.firebaseio.com';
-const PRESENCE_STALE_MS = 15000;  // 15s — if partner's heartbeat older than this, show offline
+const FB_URL = RADIO.firebaseURL.trim().replace(/\/+$/, '');
+const PRESENCE_STALE_MS = RADIO.staleSeconds * 1000;
 let presencePollTimer = null;
 let presenceWriteTimer = null;
 let presenceCode = '';
@@ -3473,9 +3586,9 @@ async function presencePoll(partnerKey, myKey) {
           entry('DIAG: Bravo published new peer ID (' + data.peerId + ') but call is live — not updating REMOTE_ID', 'sys');
         }
       }
-      loginPresenceSetState('reachable', 'BRAVO REACHABLE');
+      loginPresenceSetState('reachable', radioText('BRAVO REACHABLE'));
     } else {
-      loginPresenceSetState('offline', 'BRAVO OFFLINE');
+      loginPresenceSetState('offline', radioText('BRAVO OFFLINE'));
     }
   } catch(e) {
     loginPresenceSetState('offline', 'NO NETWORK');
@@ -3496,7 +3609,7 @@ function startPresencePolling(code) {
   const partnerKey = 'bravo-' + code;
   loginPresenceSetState('searching', 'CHECKING…');
   presencePoll(partnerKey, myKey); // immediate first poll
-  presencePollTimer = setInterval(() => presencePoll(partnerKey, myKey), 5000);
+  presencePollTimer = setInterval(() => presencePoll(partnerKey, myKey), RADIO.presenceSeconds * 1000);
 }
 
 function stopPresencePolling() {
@@ -3516,7 +3629,7 @@ function stopPresencePolling() {
 let _translateLang = null;  // kept for compat; mirrors _myLang
 let _translateName = null;
 let _myLang = null;   // BCP-47 code of THIS user's language
-let _systemTranslateCode = null; // resolved at startup from navigator.language
+let _systemTranslateCode = null; // resolved at startup from (RADIO.language || navigator.language)
 let _systemTranslateName = null; // display name for the system language
 
 function toggleTranslateDrop(e) {
@@ -3547,7 +3660,7 @@ async function translateText(text, targetLang) {
   if (!text || !text.trim()) return null;
   // Primary: Google Translate unofficial free endpoint (no key, CORS-safe)
   try {
-    const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='
+    const url = RADIO.translationURL + '?client=gtx&sl=auto&tl='
       + encodeURIComponent(targetLang) + '&dt=t&q=' + encodeURIComponent(text);
     const res = await fetch(url);
     const data = await res.json();
@@ -3562,7 +3675,7 @@ async function translateText(text, targetLang) {
   try {
     const CHUNK = 490;
     if (text.length <= CHUNK) {
-      const url2 = 'https://api.mymemory.translated.net/get?q='
+      const url2 = RADIO.backupTranslationURL + '?q='
         + encodeURIComponent(text) + '&langpair=auto|' + encodeURIComponent(targetLang);
       const res2 = await fetch(url2);
       const data2 = await res2.json();
@@ -3587,7 +3700,7 @@ async function translateText(text, targetLang) {
       if (current) chunks.push(current);
       const parts = [];
       for (const chunk of chunks) {
-        const url2 = 'https://api.mymemory.translated.net/get?q='
+        const url2 = RADIO.backupTranslationURL + '?q='
           + encodeURIComponent(chunk) + '&langpair=auto|' + encodeURIComponent(targetLang);
         const res2 = await fetch(url2);
         const data2 = await res2.json();
@@ -3686,12 +3799,13 @@ function updateSpeechPlaceholder() {
 
 function prefillLogin() {
   try {
-    const disVid = localStorage.getItem('alpha_disable_video') === '1';
-    const disAud = localStorage.getItem('alpha_disable_audio') === '1';
-    const last   = localStorage.getItem('alpha_last_code');
+    const disVid = radioFlag('alpha_disable_video', RADIO.disableVideo);
+    const disAud = radioFlag('alpha_disable_audio', RADIO.disableAudio);
+    if (!RADIO.rememberCode) localStorage.removeItem('alpha_last_code');
+    const last = localStorage.getItem('alpha_last_code');
     document.getElementById('loginDisableVideo').checked = disVid;
     document.getElementById('loginDisableAudio').checked = disAud;
-    document.getElementById('loginPiMode').checked = localStorage.getItem('alpha_pi_mode') === '1';
+    document.getElementById('loginPiMode').checked = radioFlag('alpha_pi_mode', RADIO.compactMode);
     if (last) {
       document.getElementById('sessionCode').value = last;
       setTimeout(() => {
@@ -3699,17 +3813,12 @@ function prefillLogin() {
         if (btn) btn.focus();
       }, 0);
     }
-    setTimeout(() => entry('PREFILL: code=' + last + ' vid=' + disVid + ' aud=' + disAud, 'sys'), 500);
+    setTimeout(() => entry('PREFILL: saved code=' + (last ? 'yes' : 'no') + ' vid=' + disVid + ' aud=' + disAud, 'sys'), 500);
     // Connection work starts only after login. Pre-registering here used to
     // overlap PeerJS startup with media acquisition and could freeze the page.
     // Prefill mic gain slider from saved value
     const _rawGain = localStorage.getItem('alpha_mic_gain');
-    let savedGain = _rawGain !== null ? parseFloat(_rawGain) : 3;
-    if (isFinite(savedGain) && savedGain < 3 && localStorage.getItem('alpha_gain_300_migrated') !== '1') {
-      savedGain = 3;
-      localStorage.setItem('alpha_mic_gain', '3');
-      localStorage.setItem('alpha_gain_300_migrated', '1');
-    }
+    let savedGain = _rawGain !== null ? parseFloat(_rawGain) : RADIO.micGain;
     const gSlider = document.getElementById('micGainSlider');
     const gLabel  = document.getElementById('micGainVal');
     if (gSlider && isFinite(savedGain)) { gSlider.value = savedGain; }
@@ -3742,8 +3851,8 @@ prefillLogin();
 (function() {
   const origItem = document.getElementById('origLangItem');
   const trigger  = document.getElementById('translateTrigger');
-  const browserLangCode = (navigator.language || 'en').split('-')[0].toLowerCase();
-  const browserLangFull = (navigator.language || 'en').toLowerCase();
+  const browserLangCode = ((RADIO.language || navigator.language) || 'en').split('-')[0].toLowerCase();
+  const browserLangFull = ((RADIO.language || navigator.language) || 'en').toLowerCase();
   let sysCode = null, sysName = null;
   document.querySelectorAll('#translateDropdown li').forEach(li => {
     const liCode = (li.dataset.lang || '').toLowerCase();
@@ -3753,8 +3862,8 @@ prefillLogin();
     }
   });
   if (!sysName) {
-    try { sysName = new Intl.DisplayNames([navigator.language], { type: 'language' }).of(navigator.language); } catch(e) {}
-    sysName = sysName || navigator.language || 'System Language';
+    try { sysName = new Intl.DisplayNames([(RADIO.language || navigator.language)], { type: 'language' }).of((RADIO.language || navigator.language)); } catch(e) {}
+    sysName = sysName || (RADIO.language || navigator.language) || 'System Language';
     sysCode = sysCode || browserLangCode;
   }
   // Store for use by ORIGINAL button
@@ -3773,7 +3882,7 @@ prefillLogin();
 
 let _reconnectCountdownTimer = null;
 function showReconnecting(secs) {
-  const total = (secs != null) ? secs : 10;
+  const total = (secs != null) ? secs : RADIO.reconnectSeconds;
   const el = document.getElementById('reconnectOverlay');
   const secsEl = document.getElementById('reconnectSecs');
   const slider = document.getElementById('reconnectSlider');
@@ -3813,12 +3922,12 @@ function showLoginBox() {
 
 // ── 3-second auto-login countdown ────────────────────────────
 let loginTimeoutInterval;
-let loginSecsLeft = 60;
+let loginSecsLeft = RADIO.loginSeconds;
 function startLoginTimeout() {
   clearInterval(loginTimeoutInterval);  // prevent double-interval from stale saved HTML
   const login = document.getElementById('sessionOverlay');
-  if (!login || login.style.display === 'none') return;
-  loginSecsLeft = 60;
+  if (RADIO.loginSeconds <= 0 || !login || login.style.display === 'none') return;
+  loginSecsLeft = RADIO.loginSeconds;
   loginTimeoutInterval = setInterval(() => {
     if (login.style.display === 'none') { clearInterval(loginTimeoutInterval); return; }
     loginSecsLeft--;
@@ -3848,9 +3957,10 @@ let _loginTimeoutStarted = false;
   try {
     if (sessionStorage.getItem('fieldRadioRefreshing') === '1') {
       sessionStorage.removeItem('fieldRadioRefreshing');
+      if (!RADIO.rememberCode) { sessionStorage.removeItem('fieldRadioRefreshRole'); return; }
       _refreshResumeRole = sessionStorage.getItem('fieldRadioRefreshRole') || null;
       sessionStorage.removeItem('fieldRadioRefreshRole');
-      if (_refreshResumeRole === 'caller') _refreshRoleLockUntil = Date.now() + 120000;
+      if (_refreshResumeRole === 'caller') _refreshRoleLockUntil = Date.now() + RADIO.refreshLockSeconds * 1000;
       _loginTimeoutStarted = true;
       // Hide login overlay — don't show it at all during a refresh reload
       const overlay = document.getElementById('sessionOverlay');
@@ -3905,7 +4015,10 @@ document.getElementById('sessionCode').addEventListener('keydown', e => {
 
 let _logStopped = false;
 let _logAutoScroll = true;
+if (!RADIO.logEnabled) toggleLogStop();
+if (!RADIO.logAutoScroll) toggleLogAutoScroll();
 function entry(msg, cls='sys') {
+  msg = radioText(msg);
   if (_logStopped) return;
   const ts = new Date().toTimeString().slice(0,8);
   const d = document.createElement('span');
@@ -3952,13 +4065,13 @@ function setStatus(state) {
   entry('STATUS: ' + state, 'sys');
   linkLed.className = 'led';
   if (state !== 'linked' && state !== 'voicemail') updateRouteLabel('--', 'Not connected');
-  if (state === 'answering')      { linkLed.classList.add('on-cyan');   statusEl.textContent = 'ANSWERING';     document.title = 'ANSWERING - ALPHA - Field Radio v6'; }
-  else if (state === 'calling')   { linkLed.classList.add('on-yellow'); statusEl.textContent = 'CALLING...';    document.title = 'CALLING... - ALPHA - Field Radio v6'; }
-  else if (state === 'connecting'){ linkLed.classList.add('on-blue');   statusEl.textContent = 'CONNECTING...'; document.title = 'CONNECTING... - ALPHA - Field Radio v6'; }
-  else if (state === 'reachable') { linkLed.classList.add('on-amber-flash'); statusEl.textContent = 'WAITING';  document.title = 'WAITING - ALPHA - Field Radio v6'; }
-  else if (state === 'linked')    { linkLed.classList.add('on-green');  statusEl.textContent = 'LIVE';          document.title = 'LIVE - ALPHA - Field Radio v6'; }
-  else if (state === 'voicemail') { linkLed.classList.add('on-amber');  statusEl.textContent = 'VOICEMAIL';     document.title = 'VOICEMAIL - ALPHA - Field Radio v6'; }
-  else                            { statusEl.textContent = ''; document.title = 'ALPHA - Field Radio v6'; }
+  if (state === 'answering')      { linkLed.classList.add('on-cyan');   statusEl.textContent = 'ANSWERING';     document.title = radioText('ANSWERING - ALPHA - Field Radio v6'); }
+  else if (state === 'calling')   { linkLed.classList.add('on-yellow'); statusEl.textContent = 'CALLING...';    document.title = radioText('CALLING... - ALPHA - Field Radio v6'); }
+  else if (state === 'connecting'){ linkLed.classList.add('on-blue');   statusEl.textContent = 'CONNECTING...'; document.title = radioText('CONNECTING... - ALPHA - Field Radio v6'); }
+  else if (state === 'reachable') { linkLed.classList.add('on-amber-flash'); statusEl.textContent = 'WAITING';  document.title = radioText('WAITING - ALPHA - Field Radio v6'); }
+  else if (state === 'linked')    { linkLed.classList.add('on-green');  statusEl.textContent = 'LIVE';          document.title = radioText('LIVE - ALPHA - Field Radio v6'); }
+  else if (state === 'voicemail') { linkLed.classList.add('on-amber');  statusEl.textContent = 'VOICEMAIL';     document.title = radioText('VOICEMAIL - ALPHA - Field Radio v6'); }
+  else                            { statusEl.textContent = ''; document.title = radioText('ALPHA - Field Radio v6'); }
 }
 
 let _vmCountdownTicker = null;
@@ -3966,22 +4079,22 @@ let _vmCountdownEndsAt = 0;
 let _vmCountdownNoticeEl = null;
 function _startVmCountdown(seconds, showCallerNotice) {
   _stopVmCountdown();
-  _vmCountdownEndsAt = Date.now() + Math.max(1, Number(seconds) || 30) * 1000;
+  _vmCountdownEndsAt = Date.now() + Math.max(1, Number(seconds) || RADIO.countdownSeconds) * 1000;
   if (showCallerNotice) {
-    _vmCountdownNoticeEl = _vmNotice('VOICEMAIL RECORDING WILL START IN ' + (Number(seconds) || 30) + ' SECONDS');
+    _vmCountdownNoticeEl = _vmNotice('VOICEMAIL RECORDING WILL START IN ' + (Number(seconds) || RADIO.countdownSeconds) + ' SECONDS');
   }
   const render = () => {
     const left = Math.max(0, Math.ceil((_vmCountdownEndsAt - Date.now()) / 1000));
     const clock = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
     linkLed.className = 'led on-amber-flash';
     statusEl.textContent = 'WAITING ' + clock;
-    document.title = 'WAITING ' + clock + ' - ALPHA - Field Radio';
+    document.title = 'WAITING ' + clock + radioText(' - ALPHA - Field Radio');
     if (_vmCountdownNoticeEl) {
       _vmCountdownNoticeEl.textContent = 'VOICEMAIL RECORDING WILL START IN ' + left + (left === 1 ? ' SECOND' : ' SECONDS');
     }
     if (left <= 0) {
       statusEl.textContent = 'STARTING VOICEMAIL';
-      document.title = statusEl.textContent + ' - ALPHA';
+      document.title = statusEl.textContent + radioText(' - ALPHA');
       if (_vmCountdownNoticeEl) _vmCountdownNoticeEl.textContent = 'WAIT FOR THE RECORDING TONE';
       if (Date.now() - _vmCountdownEndsAt >= 10000) {
         _stopVmCountdown();
@@ -4032,7 +4145,7 @@ function _needCallAudio() {
 }
 async function _loadStationGreeting(ctx, path) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), RADIO.greetingLoadSeconds * 1000);
   try {
     const response = await fetch(new URL(path, document.baseURI), {
       cache: 'no-store', signal: controller.signal
@@ -4048,7 +4161,7 @@ function _primeCallAudio() {
     const ctx = _callAudioContext();
     _resumeCallAudio().catch(_needCallAudio);
     if (!_greetingBuffer) {
-      const path = RADIO_GREETINGS.BRAVO;
+      const path = RADIO.greetings.BRAVO;
       _greetingBuffer = _loadStationGreeting(ctx, path).catch(e => {
         _greetingBuffer = null;
         entry('Greeting unavailable (' + path + '): ' + e.message, 'err');
@@ -4104,7 +4217,7 @@ async function _playVoicemailPromptLocally(id) {
 
 let activeTab = 'chat';
 let unreadCount = 0;
-let miniVideoVisible = true;
+let miniVideoVisible = RADIO.miniCam;
 const msgBadge = document.getElementById('msgBadge');
 
 function syncControls() {
@@ -4152,8 +4265,8 @@ function syncMiniVideos() {
 // ── Chat video underlay ───────────────────────────────────────
 // 'remote' = remote main / local mini  (default)
 // 'local'  = local main  / remote mini
-let chatUnderlayMode = 'remote'; // always start with remote as main
-try { localStorage.setItem('alpha_underlay_mode', 'remote'); } catch(e) {}
+let chatUnderlayMode = RADIO.mainVideo;
+try { localStorage.setItem('alpha_underlay_mode', chatUnderlayMode); } catch(e) {}
 
 function _streamHasLiveVideo(stream) {
   if (!stream) return false;
@@ -4286,7 +4399,10 @@ function toggleMiniVideo() {
 }
 updateMiniVideoVisibility();
 
-let miniChatVisible = true;
+let miniChatVisible = RADIO.miniCam;
+document.getElementById('miniChatOverlay').classList.toggle('hidden', !miniChatVisible);
+document.getElementById('miniChatBtn').classList.toggle('active', miniChatVisible);
+document.getElementById('miniChatBtn').textContent = miniChatVisible ? 'MINI CAM ON' : 'MINI CAM OFF';
 let _cameraForcedForOfflineMini = false;
 async function toggleMiniChat() {
   miniChatVisible = !miniChatVisible;
@@ -4392,7 +4508,7 @@ function linkify(text) {
 
 // ── Chat history (localStorage) ──────────────────────────────
 // ── Chat history — timestamped sessions (keep last 5) ──────────────────
-const HISTORY_SLOT_MAX = 5;
+const HISTORY_SLOT_MAX = Math.max(1, Math.floor(RADIO.savedSessions));
 // Current-session key: written live as messages arrive
 const HISTORY_KEY = () => 'alpha_chat_' + (MY_ID ? MY_ID.replace(/-[0-9a-f]{4}$/, '') : 'unknown');
 // Session-slot key for persisting completed sessions
@@ -4419,7 +4535,7 @@ function saveSessionSnapshot() {
     localStorage.setItem(historyIndexKey(code), JSON.stringify(idx));
   } catch(e) {}
 }
-const HISTORY_MAX = 200;
+const HISTORY_MAX = RADIO.historyMessages;
 
 function saveSpeechDraft() {
   try {
@@ -4557,17 +4673,17 @@ function exportSessionChat() {
       const time = message.ts ? new Date(message.ts).toLocaleTimeString() : '';
       const status = mine ? ((message.status === 'seen' || message.status === 'delivered') ? ' &#10003;&#10003;' : ' &#10003;') : '';
       return '<div class="row ' + (mine ? 'mine' : 'theirs') + '"><div class="message">' +
-        '<div class="meta">' + (mine ? 'ALPHA' : 'BRAVO') + ' &middot; ' + escapeHtml(time) + status + '</div>' +
+        '<div class="meta">' + escapeHtml(mine ? RADIO.names.ALPHA : RADIO.names.BRAVO) + ' &middot; ' + escapeHtml(time) + status + '</div>' +
         '<div>' + escapeHtml(message.text).replace(/\n/g, '<br>') + '</div></div></div>';
     }).join('\n');
     const safeCode = escapeHtml(code);
-    const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Field Radio - ' + safeCode + '</title>' +
+    const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(RADIO.appName) + ' - ' + safeCode + '</title>' +
       '<style>body{background:#111;color:#eee;font-family:Arial,sans-serif;max-width:700px;margin:0 auto;padding:20px}' +
       'h2{font-size:13px;color:#aaa;letter-spacing:2px;border-bottom:1px solid #444;padding-bottom:8px}' +
       '.row{display:flex;margin:6px 0}.mine{justify-content:flex-end}.theirs{justify-content:flex-start}' +
       '.message{max-width:75%;border:1px solid #00d4ff;border-radius:8px;padding:8px 12px;font-size:13px}' +
       '.theirs .message{border-color:#00ff9f}.meta{font-size:9px;color:#999;margin-bottom:3px}</style></head><body>' +
-      '<h2>FIELD RADIO &middot; CODE: ' + safeCode + ' &middot; SESSION: ' + escapeHtml(format(slotTs)) + '</h2>' + rows + '</body></html>';
+      '<h2>' + escapeHtml(RADIO.appName.toUpperCase()) + ' &middot; CODE: ' + safeCode + ' &middot; SESSION: ' + escapeHtml(format(slotTs)) + '</h2>' + rows + '</body></html>';
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     const link = document.createElement('a');
     link.href = url;
@@ -4588,7 +4704,7 @@ function saveChatToFile() {
     const whoEl  = bubble.querySelector('.who');
     const tsEl   = bubble.querySelector('.ts');
     const mine   = bubble.classList.contains('mine');
-    const who    = whoEl  ? whoEl.textContent.trim()  : (mine ? 'ALPHA' : 'BRAVO');
+    const who    = whoEl  ? whoEl.textContent.trim()  : (mine ? radioText('ALPHA') : radioText('BRAVO'));
     const time   = tsEl   ? tsEl.textContent.trim()   : '';
     const msgDiv = bubble.querySelector('.msg-text');
     const imgEl  = bubble.querySelector('img.media-img');
@@ -4631,7 +4747,7 @@ function saveChatToFile() {
     const whoCol = b.mine ? '#004f73'   : '#004d29';
     return `<div style="display:flex;justify-content:${align};margin:6px 0;">
   <div style="max-width:75%;padding:10px 14px;border-radius:6px;background:${bg};font-size:18px;font-weight:bold;color:#000;line-height:1.55;word-break:break-word;">
-    <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-family:monospace;color:${whoCol};margin-bottom:5px;font-weight:bold;">${b.who}</div>
+    <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-family:monospace;color:${whoCol};margin-bottom:5px;font-weight:bold;">${radioHTML(b.who)}</div>
     <div${b.orig ? ' title="' + b.orig.replace(/"/g, '&quot;') + '" style="cursor:help;"' : ''}>${b.html}</div>
     ${b.downloadHtml ? '<div style="margin-top:5px;">' + b.downloadHtml + '</div>' : ''}
     ${b.orig ? '<div style="font-size:18px;color:#444;font-style:italic;margin-top:6px;border-top:1px dashed #ccc;padding-top:6px;font-weight:bold;line-height:1.55;">' + b.orig.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>' : ''}
@@ -4645,7 +4761,7 @@ function saveChatToFile() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALPHA Chat — ${ts}</title>
+<title>${radioHTML(RADIO.names.ALPHA)} Chat — ${ts}</title>
 <style>
   body { margin:0; padding:16px; background:#0a1520; color:#c8d8e8; font-family:'Segoe UI',Arial,sans-serif; }
   h2 { font-family:monospace; letter-spacing:3px; color:#00d4ff; margin:0 0 4px; font-size:16px; }
@@ -4657,7 +4773,7 @@ function saveChatToFile() {
 </head>
 <body>
 <div style="max-width:720px;margin:0 auto;">
-  <h2>⚡ ALPHA — FIELD RADIO CHAT LOG</h2>
+  <h2>⚡ ${radioHTML(RADIO.names.ALPHA)} — ${radioHTML(RADIO.appName.toUpperCase())} CHAT LOG</h2>
   <div class="meta">Saved: ${date}</div>
   <div class="chat-wrap">${rows}</div>
   <div style="font-size:10px;color:#334;text-align:center;margin-top:12px;letter-spacing:1px;">
@@ -4672,7 +4788,7 @@ function saveChatToFile() {
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href     = url;
-    a.download = 'chat-alpha-' + ts + '.html';
+    a.download = 'chat-' + radioFileLabel + '-' + ts + '.html';
     a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
@@ -4856,7 +4972,7 @@ function addBubble(text, mine, ts, save = true, restoredStatus = null, orig = nu
   wrap.dataset.ts = now;
   const who = document.createElement('div');
   who.className = 'who';
-  who.textContent = mine ? 'ALPHA' : 'BRAVO';
+  who.textContent = mine ? radioText('ALPHA') : radioText('BRAVO');
   const msg = document.createElement('div');
   msg.className = 'msg-text';
   msg.appendChild(linkify(text));
@@ -5240,8 +5356,8 @@ document.addEventListener('paste', e => {
 // ── Add files to pending queue ────────────────────────────────
 function addFiles(files) {
   files.forEach(f => {
-    if (f.size > 20 * 1024 * 1024) {
-      entry('File too large (max 20 MB): ' + f.name, 'err'); return;
+    if (f.size > MAX_FILE_BYTES) {
+      entry('File too large (max ' + RADIO.attachmentMB + ' MB): ' + f.name, 'err'); return;
     }
     const reader = new FileReader();
     reader.onload = ev => {
@@ -5314,10 +5430,10 @@ function fileIcon(type) {
 
 // ── Send pending files over data channel (chunked) ───────────
 const FILE_CHUNK = 8 * 1024; // 8KB base64 chars — safe for all platforms incl. Android WebView
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const MAX_FILE_BYTES = RADIO.attachmentMB * 1024 * 1024;
 const MAX_ENCODED_FILE_BYTES = Math.ceil(MAX_FILE_BYTES * 4 / 3) + 1024;
 const MAX_FILE_CHUNKS = Math.ceil(MAX_ENCODED_FILE_BYTES / FILE_CHUNK);
-const MAX_INCOMING_TRANSFERS = 4;
+const MAX_INCOMING_TRANSFERS = RADIO.incomingTransfers;
 
 function sendPendingFiles() {
   [...pendingFiles].forEach(item => sendFileChunked(item));
@@ -5401,7 +5517,7 @@ function receiveChunk(f) {
     return;
   }
   if (rec.encodedBytes > MAX_ENCODED_FILE_BYTES) {
-    rejectIncomingTransfer(f.id, 'file exceeds 20 MB limit');
+    rejectIncomingTransfer(f.id, 'file exceeds ' + RADIO.attachmentMB + ' MB limit');
     return;
   }
   updateTransferProgress(f.id, rec.received, f.total);
@@ -5424,7 +5540,7 @@ function addTransferProgress(id, name) {
   el.id = 'xfer-' + id;
   const who = document.createElement('div');
   who.className = 'who';
-  who.textContent = 'BRAVO';
+  who.textContent = radioText('BRAVO');
   const label = document.createElement('div');
   label.className = 'xfer-label';
   label.append('📥 ' + name + ' — ');
@@ -5452,7 +5568,7 @@ function addMediaBubble(name, type, dataUrl, mine, ts) {
   wrap.dataset.ts = ts || Date.now();
   const who = document.createElement('div');
   who.className = 'who';
-  who.textContent = mine ? 'ALPHA' : 'BRAVO';
+  who.textContent = mine ? radioText('ALPHA') : radioText('BRAVO');
   // Copy (+) button for media bubbles
   const copyBtn = document.createElement('button');
   copyBtn.className = 'bubble-copy-btn';
@@ -6367,7 +6483,7 @@ function setSpeechStatus(txt) {
 // Enable/disable send btn as user types in the speech edit box
 document.addEventListener('DOMContentLoaded', () => {
   if (/android/i.test(navigator.userAgent)) document.body.classList.add('is-android');
-  if (localStorage.getItem('alpha_pi_mode') === '1') {
+  if (radioFlag('alpha_pi_mode', RADIO.compactMode)) {
     document.documentElement.classList.add('is-pi');
     document.body.classList.add('is-pi');
   }
@@ -6418,14 +6534,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sel) return;
     const opts = Array.from(sel.options);
     // Resolve system language to the best matching option value
-    const sysLang = navigator.language || 'en-US';
+    const sysLang = (RADIO.language || navigator.language) || 'en-US';
     const sysExact  = opts.find(o => o.value.toLowerCase() === sysLang.toLowerCase());
     const sysPrefix = !sysExact && opts.find(o => o.value.toLowerCase().startsWith(sysLang.split('-')[0].toLowerCase()));
     _systemSpeechLang = (sysExact || sysPrefix || opts[0]).value;
 
     // Select saved preference, or fall back to system language
     const saved = localStorage.getItem('alpha_speech_lang');
-    const target = saved || _systemSpeechLang;
+    const target = saved || RADIO.speechLanguage || _systemSpeechLang;
     const exact  = opts.find(o => o.value.toLowerCase() === target.toLowerCase());
     const prefix = !exact && opts.find(o => o.value.toLowerCase().startsWith(target.split('-')[0].toLowerCase()));
     sel.value = (exact || prefix || { value: _systemSpeechLang }).value;
@@ -6527,7 +6643,7 @@ function speechCopyText() {
   });
 }
 
-let _systemSpeechLang = 'en-US'; // resolved at DOMContentLoaded to best match for navigator.language
+let _systemSpeechLang = 'en-US'; // resolved at DOMContentLoaded to best match for (RADIO.language || navigator.language)
 
 function speechClearText() {
   const box = document.getElementById('speechEditBox');
@@ -6597,7 +6713,7 @@ async function _forceAspectRatio169(track) {
 // the label won't be found and we silently fall back to the default camera.
 async function _getSavedCameraDeviceId() {
   let savedLabel = '';
-  try { savedLabel = localStorage.getItem('alpha_camera_label') || ''; } catch(e) {}
+  try { savedLabel = localStorage.getItem('alpha_camera_label') || RADIO.cameraLabel; } catch(e) {}
   if (!savedLabel) return null;
   try {
     const all = await navigator.mediaDevices.enumerateDevices();
@@ -6648,7 +6764,7 @@ async function initMediaOnly() {
     return;
   }
   const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  const videoConstraint = isMobile ? { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } };
+  const videoConstraint = isMobile ? { facingMode: RADIO.facingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } };
   const _savedCamId = await _getSavedCameraDeviceId();
   if (_savedCamId) videoConstraint.deviceId = { exact: _savedCamId };
 
@@ -6773,7 +6889,7 @@ async function init() {
   // Acquire mic + camera — facingMode only used as a soft hint on mobile,
   // omitted on desktop to avoid OverconstrainedError on macOS.
   const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  const videoConstraint = isMobile ? { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } };
+  const videoConstraint = isMobile ? { facingMode: RADIO.facingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } };
   const _savedCamId = await _getSavedCameraDeviceId();
   if (_savedCamId) videoConstraint.deviceId = { exact: _savedCamId };
 
@@ -6936,7 +7052,7 @@ function _showWaitingForBravo(reason) {
   clearTimeout(_callProbeTimer); _callProbeTimer = null;
   if (!linked && !leftPermanently) _waitingAfterRemoteLeave = true;
   setStatus('reachable');
-  duplexBar.textContent = 'WAITING FOR BRAVO';
+  duplexBar.textContent = radioText('WAITING FOR BRAVO');
   duplexBar.className = 'duplex-overlay waiting';
   updateRouteLabel('--', 'Not connected');
   syncControls();
@@ -6948,7 +7064,7 @@ function _showWaitingForBravo(reason) {
 let _unavailIdRetries = 0;
 let _peerDestroyPending = false;
 let _peerGeneration = 0;  // incremented each startPeer() — cancels stale _pollAndDial loops
-const ANSWERING_MODE_DELAY_MS = 30 * 1000;
+const ANSWERING_MODE_DELAY_MS = RADIO.answerAfterSeconds * 1000;
 let _answeringMachineMode = false;
 let _answeringModeTimer = null;
 let _answeringModeWatchdog = null;
@@ -7005,7 +7121,7 @@ function _armAnsweringModeTimer() {
   if (_answeringMachineMode || linked || leftPermanently) return;
   if (!_answeringDeadlineAt) {
     _answeringDeadlineAt = Date.now() + ANSWERING_MODE_DELAY_MS;
-    entry('Answering machine will arm in 30 seconds if BRAVO remains offline', 'sys');
+    entry('Answering machine will arm in ' + RADIO.answerAfterSeconds + ' seconds if BRAVO remains offline', 'sys');
   }
   if (!_answeringModeWatchdog) {
     _answeringModeWatchdog = setInterval(_checkAnsweringModeDeadline, 5000);
@@ -7071,13 +7187,13 @@ function _enterAnsweringMachineMode(force = false) {
   _streamArrived = false;
   stopQualityPolling();
   setStatus('reachable');
-  duplexBar.textContent = 'WAITING FOR BRAVO';
+  duplexBar.textContent = radioText('WAITING FOR BRAVO');
   duplexBar.className = 'duplex-overlay waiting';
   syncControls();
   entry('Alpha answering machine ready', 'ok');
   _vmNotice('— 📼 ANSWERING MACHINE READY —');
   entry('Alpha waiting for Bravo to call', 'ok');
-  _vmNotice('WAITING FOR BRAVO');
+  _vmNotice(radioText('WAITING FOR BRAVO'));
   // Publish the role handoff immediately so a late BRAVO knows it must place
   // the call to ALPHA's answering machine instead of waiting indefinitely.
   const presenceCodeNow = MY_ID ? MY_ID.replace(/^alpha-/, '').replace(/-[0-9a-f]{4}$/, '') : '';
@@ -7129,7 +7245,7 @@ function startPeer() {
   _remoteHelloOk = false;
 
   peer = new Peer(MY_ID, {
-    host: '0.peerjs.com', port: 443, path: '/', secure: true, pingInterval: 5000,
+    ...RADIO.peer,
     config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 0 }
     // iceCandidatePoolSize: 0 — TURN servers are NOT contacted speculatively.
     // Relay candidates are only gathered after a direct path fails (see relay
@@ -7147,13 +7263,13 @@ function startPeer() {
     _armAnsweringModeTimer();
     if (_answeringMachineMode) {
       setStatus('reachable');
-      duplexBar.textContent = 'WAITING FOR BRAVO';
+      duplexBar.textContent = radioText('WAITING FOR BRAVO');
       duplexBar.className = 'duplex-overlay waiting';
       syncControls();
       return;
     }
     setStatus(_waitingAfterRemoteLeave ? 'reachable' : 'calling');
-    duplexBar.textContent = _waitingAfterRemoteLeave ? 'WAITING FOR BRAVO' : 'CALLING BRAVO';
+    duplexBar.textContent = _waitingAfterRemoteLeave ? radioText('WAITING FOR BRAVO') : radioText('CALLING BRAVO');
     duplexBar.className = 'duplex-overlay waiting';
     syncControls();
     if (!_waitingAfterRemoteLeave) entry('Checking for active BRAVO before dialing', 'sys');
@@ -7375,9 +7491,9 @@ function dial() {
   entry('Calling Bravo…', 'info');
   _waitingAfterRemoteLeave = false;
   stopQualityPolling();
-  updateRouteLabel('Checking', 'Waiting for Bravo media connection');
+  updateRouteLabel('Checking', radioText('Waiting for Bravo media connection'));
   setStatus('calling');
-  duplexBar.textContent = 'CALLING BRAVO';
+  duplexBar.textContent = radioText('CALLING BRAVO');
   duplexBar.className = 'duplex-overlay waiting';
   syncControls();
   if (localStream && !_keepingOfflinePreview()) {
@@ -7424,13 +7540,13 @@ function dial() {
   _dialWatchdogTimer = setTimeout(() => {
     _dialWatchdogTimer = null;
     if (!linked && !_answeringMachineMode) {
-      entry('No answer after 90s — redialling…', 'sys');
+      entry('Dial timeout — redialling…', 'sys');
       if (call) { try { call.off('close', onDrop); call.close(); } catch(e){} call = null; }
       if (dataConn) { try { dataConn.close(); } catch(e){} dataConn = null; }
       pendingDC = false;
       dial();
     }
-  }, 90000);
+  }, RADIO.dialSeconds * 1000);
 }
 
 function attachDataConn(dc) {
@@ -7525,7 +7641,7 @@ function attachDataConn(dc) {
           updateRemoteVideoState(false, false);
           if (localStream) { _parkCameraStream(localStream); updateLocalVideoState(); sendVideoState(); }
           setStatus('reachable');
-          duplexBar.textContent = 'WAITING FOR BRAVO - TELEPHONE RINGING';
+          duplexBar.textContent = radioText('WAITING FOR BRAVO - TELEPHONE RINGING');
           duplexBar.className = 'duplex-overlay waiting';
           syncControls();
         } else if (!_bravoRequestedLive) {
@@ -7541,7 +7657,7 @@ function attachDataConn(dc) {
           updateRemoteVideoState(false, false);
           if (localStream) { _parkCameraStream(localStream); updateLocalVideoState(); sendVideoState(); }
           setStatus('reachable');
-          duplexBar.textContent = 'WAITING FOR BRAVO - TELEPHONE RINGING';
+          duplexBar.textContent = radioText('WAITING FOR BRAVO - TELEPHONE RINGING');
           duplexBar.className = 'duplex-overlay waiting';
           _startRemoteRingTone();
         } else { _stopRemoteRingTone(); }
@@ -7569,7 +7685,7 @@ function attachDataConn(dc) {
           _bravoAnsweringAvailable = true;
           updateRemoteVideoState(false, false);
           if (localStream) { _parkCameraStream(localStream); updateLocalVideoState(); sendVideoState(); }
-          const seconds = Number(f.seconds) || 30;
+          const seconds = Number(f.seconds) || RADIO.countdownSeconds;
           _startVmCountdown(seconds, true);
           entry('Bravo voicemail starts in ' + seconds + ' seconds', 'sys');
         } else _stopVmCountdown();
@@ -7591,7 +7707,7 @@ function attachDataConn(dc) {
           updateRemoteVideoState(false, false);
           if (localStream) { _parkCameraStream(localStream); updateLocalVideoState(); sendVideoState(); }
           setStatus('voicemail');
-          _vmNotice('— 📼 BRAVO RECORDING VOICEMAIL —');
+          _vmNotice(radioText('— 📼 BRAVO RECORDING VOICEMAIL —'));
           // These tones play only on the caller receiving this control message.
           _stopRemoteRingTone();
           playTone('vm_start');
@@ -7625,7 +7741,7 @@ function attachDataConn(dc) {
         const srcText = f.text;
         const srcLang = f.lang || null;  // sender's language code
         // Target: our chosen language, or fall back to browser language
-        const targetLang = _myLang || (navigator.language || 'en').split('-')[0];
+        const targetLang = _myLang || ((RADIO.language || navigator.language) || 'en').split('-')[0];
         if (srcLang && srcLang !== targetLang) {
           // Translate sender's text into our language
           translateText(srcText, targetLang).then(translated => {
@@ -7762,7 +7878,7 @@ function playMorseAudio(text, wpm) {
       code.split('').forEach(sym => {
         const dur = (sym === '.' ? unit : unit * 3) / 1000;
         const osc = _actx.createOscillator(), gain = _actx.createGain();
-        osc.type = 'sine'; osc.frequency.value = 600;
+        osc.type = 'sine'; osc.frequency.value = RADIO.morseHz;
         gain.gain.setValueAtTime(0, t);
         gain.gain.linearRampToValueAtTime(0.35, t + 0.005);
         gain.gain.setValueAtTime(0.35, t + dur - 0.005);
@@ -7782,7 +7898,7 @@ function sendMorseSpeech() {
   const box = document.getElementById('speechEditBox');
   const text = (box ? box.value : '').trim();
   if (!text) return;
-  const wpm = 20;
+  const wpm = RADIO.morseWPM;
   dcSend({ __morse: true, text: text, wpm: wpm });
   addBubble(text, true, null, true, null, null, true);
   // No local sidetone at the transmitting station
@@ -8249,7 +8365,7 @@ function markLinked() {
   // Preserve WAITING instead of overwriting it with the normal LIVE display.
   if (_bravoAnsweringAvailable) {
     setStatus('reachable');
-    duplexBar.textContent = 'WAITING FOR BRAVO - TELEPHONE RINGING';
+    duplexBar.textContent = radioText('WAITING FOR BRAVO - TELEPHONE RINGING');
     duplexBar.className = 'duplex-overlay waiting';
   } else if (_answeringMachineMode && !_attended) {
     // _onCallConnected() has started Alpha's unattended ring/VM sequence.
@@ -8777,7 +8893,7 @@ function _doLeave() {
   // Exit fullscreen mode before replacing body content
   document.body.classList.remove('app-fullscreen', 'fs-controls-hidden', 'fs-controls-visible');
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch(e){} }
-  document.title = 'ALPHA — Field Radio';
+  document.title = radioText('ALPHA — Field Radio');
   document.body.innerHTML = '<div class="session-ended" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;height:100vh;background:#0a1520;color:#f1f5f9;font-family:monospace;text-align:center;padding:20px;">'
     + '<div style="font-size:22px;letter-spacing:2px;font-weight:bold;">SESSION ENDED</div>'
     + '<div style="font-size:14px;color:#ffcc44;letter-spacing:1px;">' + recordStatus + '</div>'
@@ -8843,7 +8959,7 @@ function handleRemoteLeave() {
     if (dataConn) { try { dataConn.close(); } catch(e) {} dataConn = null; }
     pendingDC = false;
     setStatus('reachable');
-    duplexBar.textContent = 'WAITING FOR BRAVO';
+    duplexBar.textContent = radioText('WAITING FOR BRAVO');
     duplexBar.className = 'duplex-overlay waiting';
     if (rw) { rw.classList.remove('stale', 'video-off', 'no-video'); rw.classList.add('waiting'); }
     syncControls();
@@ -8955,7 +9071,7 @@ function onDrop() {
     return;
   }
   setStatus('reachable');
-  duplexBar.textContent = 'WAITING FOR BRAVO';
+  duplexBar.textContent = radioText('WAITING FOR BRAVO');
   duplexBar.className = 'duplex-overlay waiting';
   syncControls();
   if (leftPermanently) return; // permanent leave handled by leaveSession()
@@ -8975,7 +9091,7 @@ function onDrop() {
       return;
     }
     entry('Link lost — showing reconnect countdown', 'sys');
-    showReconnecting(30);
+    showReconnecting(RADIO.reconnectSeconds);
   }, 400);
 }
 
@@ -8995,7 +9111,6 @@ let recLocal  = null, recLocalChunks  = [], recLocalBusy  = false;
 let _cameraForcedForLocalRecording = false;
 
 // ── Answering machine ─────────────────────────────────────────
-const RING_TIMEOUT_MS = 30000;
 let _vmTimer = null;
 let _vmMaxTimer = null;
 let _vmActive = false;
@@ -9271,8 +9386,8 @@ if (document.readyState === 'loading') {
   _vmLoadStored();
 }
 
-const _LOCAL_RING_TIMES   = 5;     // how many telephone-style beeps to ring locally
-const _LOCAL_RING_GAP_MS  = 2000;  // gap between successive local rings
+const _LOCAL_RING_TIMES = RADIO.ringCount;
+const _LOCAL_RING_GAP_MS = RADIO.ringGapMs;
 let _localRingCount = 0;
 let _ringStartPending = false;
 
@@ -9292,10 +9407,10 @@ function _fireLocalRing() {
   if (_localRingCount < _LOCAL_RING_TIMES) {
     _ringTimer = setTimeout(_fireLocalRing, _LOCAL_RING_GAP_MS);
   } else {
-    // Exactly 5 rings are complete.  Stop the caller-side repeating tone now,
+    // The configured rings are complete.  Stop the caller-side repeating tone now,
     // but keep this call in the unanswered/ringing state while the voicemail
     // countdown runs.
-    // After ring five, play the recorded greeting, then begin the countdown.
+    // After the final ring, play the recorded greeting, then begin the countdown.
     _ringTimer = setTimeout(() => {
       // Leave enough time for the caller's fifth scheduled ring to sound before
       // its repeating-ring control is stopped.
@@ -9309,11 +9424,11 @@ function _fireLocalRing() {
         if (!linked || !_ringing || _attended || _bravoRequestedLive || _liveTakeoverRequested) return;
         _stopVoicemailPrompt();
         try { dcSend({ __control: 'voicemailGreeting', active: false }); } catch(e) {}
-        try { dcSend({ __control: 'voicemailCountdown', active: true, seconds: 2 }); } catch(e) {}
+        try { dcSend({ __control: 'voicemailCountdown', active: true, seconds: RADIO.countdownSeconds }); } catch(e) {}
         setTimeout(() => {
           if (!linked || !_ringing || _attended || _bravoRequestedLive || _liveTakeoverRequested) return;
           _armVmTimeout();
-        }, 2000);
+        }, RADIO.countdownSeconds * 1000);
       };
       // Only the caller plays the configured greeting. Wait for actual playback to end.
       _waitingGreeting = {id: greetingId, done: startCountdown};
@@ -9322,8 +9437,8 @@ function _fireLocalRing() {
         if (_waitingGreeting?.id !== greetingId) return;
         entry('Greeting confirmation timed out', 'sys');
         startCountdown();
-      }, 30000);
-    }, 600);
+      }, RADIO.greetingTimeoutSeconds * 1000);
+    }, Math.max(600, 100 + RADIO.tones.call_in.durs.reduce((a,b) => a+b, 0) * 1000));
   }
 }
 
@@ -9349,7 +9464,7 @@ function _armVmTimeout() {
 function _showVmFailure() {
   _stopVmCountdown();
   statusEl.textContent = 'VOICEMAIL UNAVAILABLE';
-  document.title = statusEl.textContent + ' - ALPHA';
+  document.title = statusEl.textContent + radioText(' - ALPHA');
   _vmNotice('Recording could not start. Hang up and try again.');
 }
 function _stopRing(startingVoicemail = false) {
@@ -9561,7 +9676,7 @@ async function _startVoicemail() {
       }
       const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       const ext = savedAsMp3 ? 'mp3' : (/mp4/.test(mimeType) ? 'mp4' : 'webm');
-      const filename = `alpha-voicemail-${ts}.${ext}`;
+      const filename = `${radioFileLabel}-voicemail-${ts}.${ext}`;
       entry('📼 Voicemail saved', 'ok');
       try { dcSend({ __control: 'voicemail', active: false }); } catch(e) {}
       const blobUrl = URL.createObjectURL(blob);
@@ -9594,10 +9709,10 @@ async function _startVoicemail() {
   _vmActive = true;
   _vmMaxTimer = setTimeout(() => {
     if (_vmActive) {
-      entry('📼 Voicemail: 2-minute limit reached — stopping', 'sys');
+      entry('📼 Voicemail: ' + RADIO.voicemailSeconds + '-second limit reached — stopping', 'sys');
       _stopVoicemail();
     }
-  }, 120000);
+  }, RADIO.voicemailSeconds * 1000);
   try { dcSend({ __control: 'voicemail', active: true }); } catch(e) {}
   setStatus('voicemail');
   entry('📼 Unattended — voicemail recording started', 'sys');
@@ -9728,11 +9843,11 @@ async function _combMergeAndSave(blobs, mimeType) {
       await ffmpeg.exec(['-f','concat','-safe','0','-i',listPath,'-c','copy','-movflags','+faststart',outPath]);
       const data = await ffmpeg.readFile(outPath);
       for (const p of [...segPaths, listPath, outPath]) ffmpeg.deleteFile(p).catch(()=>{});
-      downloadBlob(new Blob([data.buffer], { type: 'video/mp4' }), `alpha-combined-${ts}.mp4`);
+      downloadBlob(new Blob([data.buffer], { type: 'video/mp4' }), `${radioFileLabel}-combined-${ts}.mp4`);
       entry('Combined recording saved (mp4)', 'ok');
     } catch(e) {
       entry(`Merge failed (${e.message||e}) — saving segments separately`, 'sys');
-      blobs.forEach((b, i) => downloadBlob(b, `alpha-seg${i+1}-${ts}.mp4`));
+      blobs.forEach((b, i) => downloadBlob(b, `${radioFileLabel}-seg${i+1}-${ts}.mp4`));
     }
     return;
   }
@@ -9742,11 +9857,11 @@ async function _combMergeAndSave(blobs, mimeType) {
     entry('Merging WebM segments…', 'sys');
     const combined = new Blob(blobs, { type: mimeType });
     const mp4Blob = await convertToMp4(combined, mimeType, 'combined');
-    downloadBlob(mp4Blob, `alpha-combined-${ts}.mp4`);
+    downloadBlob(mp4Blob, `${radioFileLabel}-combined-${ts}.mp4`);
     entry('Combined recording saved (mp4)', 'ok');
   } catch(e) {
     entry(`Merge failed (${e.message||e}) — saving as WebM`, 'sys');
-    downloadBlob(new Blob(blobs, { type: mimeType }), `alpha-combined-${ts}.webm`);
+    downloadBlob(new Blob(blobs, { type: mimeType }), `${radioFileLabel}-combined-${ts}.webm`);
   }
 }
 
@@ -9858,7 +9973,7 @@ function buildCompositeStream(mainVideo, overlayVideo, audioTracks) {
     afId = requestAnimationFrame(draw);
   }
   draw();
-  const canvasStream = canvas.captureStream(30);
+  const canvasStream = canvas.captureStream(RADIO.recordingFPS);
   const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
   return { stream: combined, stopLoop: () => cancelAnimationFrame(afId) };
 }
@@ -9873,8 +9988,8 @@ function loadFFmpeg() {
   if (_ffmpegPromise) return _ffmpegPromise;
   _ffmpegPromise = (async () => {
     entry('Loading media converter (first time only, ~30MB)…', 'sys');
-    const { FFmpeg } = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/+esm');
-    const { toBlobURL } = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/+esm');
+    const { FFmpeg } = await import(RADIO.libraryRoot + '@ffmpeg/ffmpeg@0.12.10/+esm');
+    const { toBlobURL } = await import(RADIO.libraryRoot + '@ffmpeg/util@0.12.1/+esm');
     const ffmpeg = new FFmpeg();
     // Single-threaded @ffmpeg/core (no -mt suffix) has no worker file of its
     // own and needs none — only pass coreURL/wasmURL. Passing a `workerURL`
@@ -9884,7 +9999,7 @@ function loadFFmpeg() {
     // (not just RPi/Windows — it just happened not to get exercised
     // elsewhere yet). Omitting workerURL keeps us on the single-thread path,
     // which works with zero special headers.
-    const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+    const baseURL = RADIO.libraryRoot + '@ffmpeg/core@0.12.10/dist/umd';
     await ffmpeg.load({
       coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`,  'text/javascript'),
       wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
@@ -9936,7 +10051,7 @@ function loadLameJs() {
   _lamejsPromise = new Promise((resolve, reject) => {
     if (window.lamejs) { resolve(window.lamejs); return; }
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+    s.src = RADIO.libraryRoot + 'lamejs@1.2.1/lame.min.js';
     s.onload = () => window.lamejs ? resolve(window.lamejs) : reject(new Error('lamejs script loaded but window.lamejs is missing'));
     s.onerror = () => reject(new Error('failed to load lamejs from CDN'));
     document.head.appendChild(s);
@@ -9977,7 +10092,7 @@ async function convertAudioToMp3(audioBlob, recordedMimeType) {
     samples = audioBuffer.getChannelData(0);
   }
   const int16Samples = _floatTo16BitPCM(samples);
-  const mp3encoder = new lamejs.Mp3Encoder(1, audioBuffer.sampleRate, 64);
+  const mp3encoder = new lamejs.Mp3Encoder(1, audioBuffer.sampleRate, RADIO.mp3Kbps);
   const blockSize = 1152;
   const mp3Chunks = [];
   for (let i = 0; i < int16Samples.length; i += blockSize) {
@@ -10009,18 +10124,18 @@ async function saveRec(chunks, mimeType, label) {
   // Standalone save (no handoff session active).
   if (/mp4/i.test(mimeType)) {
     // If MediaRecorder gave us native MP4, save it directly — no conversion needed.
-    downloadBlob(blob, `alpha-${label}-${ts}.mp4`);
+    downloadBlob(blob, `${radioFileLabel}-${label}-${ts}.mp4`);
     entry(`${label} recording saved (mp4)`, 'ok');
     return;
   }
   // WebM path (Firefox / old Chrome) — attempt ffmpeg.wasm conversion.
   try {
     const mp4Blob = await convertToMp4(blob, mimeType, label);
-    downloadBlob(mp4Blob, `alpha-${label}-${ts}.mp4`);
+    downloadBlob(mp4Blob, `${radioFileLabel}-${label}-${ts}.mp4`);
     entry(`${label} recording saved (mp4)`, 'ok');
   } catch (e) {
     entry(`MP4 conversion failed (${e.message || e}) — saved original WebM instead`, 'sys');
-    downloadBlob(blob, `alpha-${label}-${ts}.webm`);
+    downloadBlob(blob, `${radioFileLabel}-${label}-${ts}.webm`);
   }
 }
 
@@ -10325,7 +10440,7 @@ async function toggleRecordChat() {
   // recording therefore uses the selected source track directly on Linux ARM.
   let piModeRecording = document.documentElement.classList.contains('is-pi') ||
     document.body.classList.contains('is-pi');
-  try { piModeRecording = piModeRecording || localStorage.getItem('alpha_pi_mode') === '1'; } catch(e) {}
+  try { piModeRecording = piModeRecording || radioFlag('alpha_pi_mode', RADIO.compactMode); } catch(e) {}
   const isLinuxArmChat = piModeRecording || /(?:Linux[^;)]*(?:arm|aarch64)|armv\d+l)/i.test(
     (navigator.userAgent || '') + ' ' + (navigator.platform || '')
   );
@@ -10450,7 +10565,7 @@ async function toggleRecordChat() {
   _chatRec.aCtx = aCtx;
 
   // Combine canvas video + mixed audio into one stream for the recorder
-  const canvasStream = _chatRec.canvas.captureStream(30);
+  const canvasStream = _chatRec.canvas.captureStream(RADIO.recordingFPS);
   const recStream = new MediaStream([
     ...canvasStream.getVideoTracks(),
     ...aDest.stream.getAudioTracks(),
@@ -10616,7 +10731,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
     let replacement;
     if (active) {
       const savedId = await _getSavedCameraDeviceId();
-      const video = { facingMode: currentFacingMode || 'user', width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } };
+      const video = { facingMode: currentFacingMode || 'user', width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } };
       if (savedId) video.deviceId = { exact: savedId };
       let cam;
       try { cam = await navigator.mediaDevices.getUserMedia({ video, audio: false }); }
@@ -10683,7 +10798,7 @@ async function _activateOfflineRecordingCamera() {
     let cameraStream;
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+        video: { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight } }, audio: false
       });
     } catch(e) {
       cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -10825,7 +10940,7 @@ async function stopScreenShare() {
   let restoreTrack = cameraTrack && cameraTrack.readyState !== 'ended' ? cameraTrack : null;
   if (!restoreTrack) {
     try {
-      const cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode, width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } }, audio: false });
+      const cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false });
       restoreTrack = cam.getVideoTracks()[0];
       await _forceAspectRatio169(restoreTrack);
     } catch(e) { entry('Could not restore camera: ' + e.message, 'err'); }
@@ -11224,7 +11339,7 @@ function refreshScreen() {
 }
 
 // ── Camera flip (Android front/back) ─────────────────────────
-let currentFacingMode = 'user';
+let currentFacingMode = RADIO.facingMode;
 let flipping = false;
 
 async function flipCamera() {
@@ -11260,18 +11375,18 @@ async function flipCamera() {
     // Try with exact facingMode first
     try {
       return await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { exact: mode }, width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } }, audio: false
+        video: { facingMode: { exact: mode }, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false
       });
     } catch(e) {}
     // Try without exact
     try {
       return await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: mode, width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } }, audio: false
+        video: { facingMode: mode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false
       });
     } catch(e) {}
     // Last resort — any camera
     await new Promise(r => setTimeout(r, 400));
-    return await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } }, audio: false });
+    return await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false });
   }
 
   try {
@@ -11418,7 +11533,7 @@ async function selectCamera(deviceId) {
 
   try {
     const newStream = await navigator.mediaDevices.getUserMedia({
-      video: { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16/9 } }, audio: false
+      video: { deviceId: { exact: deviceId }, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false
     });
     const newTrack = newStream.getVideoTracks()[0];
     await _forceAspectRatio169(newTrack);
@@ -11653,7 +11768,7 @@ async function initMicInputUI() {
   try {
     const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
     let savedLabel = '';
-    try { savedLabel = localStorage.getItem('alpha_mic_label') || ''; } catch(e) {}
+    try { savedLabel = localStorage.getItem('alpha_mic_label') || RADIO.microphoneLabel; } catch(e) {}
     const currentTrack = _micRawTrack || (localStream && localStream.getAudioTracks()[0]);
     const currentId = currentTrack && currentTrack.getSettings ? currentTrack.getSettings().deviceId : '';
     select.innerHTML = '';
@@ -11794,12 +11909,7 @@ function setupMicGainNode(stream) {
     _micGainDest = _micGainCtx.createMediaStreamDestination();
     const savedGain = (() => {
       const r = localStorage.getItem('alpha_mic_gain');
-      let g = r !== null ? parseFloat(r) : 3;
-      if (isFinite(g) && g < 3 && localStorage.getItem('alpha_gain_300_migrated') !== '1') {
-        g = 3;
-        localStorage.setItem('alpha_mic_gain', '3');
-        localStorage.setItem('alpha_gain_300_migrated', '1');
-      }
+      let g = r !== null ? parseFloat(r) : RADIO.micGain;
       return g;
     })();
     _micGainNode.gain.value = isFinite(savedGain) ? savedGain : 1;
@@ -11842,13 +11952,15 @@ let _remoteGainCtx = null, _remoteGainNode = null;
 function setupRemoteGainNode(stream) {
   teardownRemoteGain();
   try {
-    let saved = parseFloat(localStorage.getItem('alpha_remote_gain') || '1.15');
-    if (localStorage.getItem('alpha_remote_volume_v2') !== '1') {
+    const prior = localStorage.getItem('alpha_remote_gain');
+    let saved = prior === null ? RADIO.speakerPercent * 0.03 : parseFloat(prior);
+    if (prior === null) localStorage.setItem('alpha_remote_volume_v2', '1');
+    if (prior !== null && localStorage.getItem('alpha_remote_volume_v2') !== '1') {
       saved = Math.max(0, Math.min(3, saved * (2.25 / 1.15)));
       localStorage.setItem('alpha_remote_gain', String(saved));
       localStorage.setItem('alpha_remote_volume_v2', '1');
     }
-    const initialGain = isFinite(saved) ? Math.max(0, Math.min(3, saved)) : 2.25;
+    const initialGain = isFinite(saved) ? Math.max(0, Math.min(3, saved)) : RADIO.speakerPercent * 0.03;
     const ra = document.getElementById('remoteAudio');
     if (ra) {
       ra.srcObject = stream;
@@ -12211,7 +12323,8 @@ function _populateTtsVoices() {
     try { localStorage.setItem('alpha_tts_voice', this.value); } catch(e) {}
   };
   try {
-    const saved = localStorage.getItem('alpha_tts_voice');
+    const preferredVoice = RADIO.voiceName ? voices.findIndex(v => v.name === RADIO.voiceName) : -1;
+    const saved = localStorage.getItem('alpha_tts_voice') ?? (preferredVoice >= 0 ? String(preferredVoice) : '');
     if (saved && sel.querySelector('option[value="'+saved+'"]')) {
       sel.value = saved;
       const idx = parseInt(saved);
@@ -12306,7 +12419,7 @@ function ttsSpeak(text, lang) {
   _ttsClearResumeTimer();
   ss.cancel();
 
-  const _ttsLang = lang || _myLang || (navigator.language || 'en');
+  const _ttsLang = lang || _myLang || ((RADIO.language || navigator.language) || 'en');
   const _chunks = _ttsChunkText(text);
   let _idx = 0;
   const _myGen = ++_ttsGen;
@@ -12338,7 +12451,7 @@ function ttsSpeak(text, lang) {
 // Restore TTS toggle state on load
 (function() {
   const saved = localStorage.getItem('alpha_tts_enabled');
-  if (saved === '1') { _ttsEnabled = true; }
+  _ttsEnabled = saved === null ? RADIO.textToSpeech : saved === '1';
   // Button labels set after DOM ready
   document.addEventListener('DOMContentLoaded', () => {
     if (_ttsEnabled) {
