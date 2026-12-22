@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-22 18:50 UTC | BRAVO V.126 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-22 20:26 UTC | BRAVO V.127 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -56,7 +56,7 @@ const RADIO = {
   morseHz: 600,              // Morse tone frequency in hertz
 
   // Call timing. Use positive whole numbers. Keep ring settings identical.
-  answerAfterSeconds: 30,    // Alpha waits this long before arming if Bravo is offline
+  answerAfterSeconds: 30,    // Alpha switches to waiting if Bravo has not answered
   ringCount: 5,              // rings before the greeting
   ringGapMs: 2000,           // milliseconds between ring starts, longer than the ring sound
   greetingLoadSeconds: 8,    // wait for the MP3 download
@@ -3275,7 +3275,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '126'; // login screen shows generated version beside station label
+const VERSION = '127'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
