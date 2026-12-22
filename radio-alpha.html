@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-22 18:50 UTC | ALPHA V.126 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-22 20:26 UTC | ALPHA V.127 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -55,7 +55,7 @@ const RADIO = {
   morseHz: 600,              // Morse tone frequency in hertz
 
   // Call timing. Use positive whole numbers. Keep ring settings identical.
-  answerAfterSeconds: 30,    // Alpha waits this long before arming if Bravo is offline
+  answerAfterSeconds: 30,    // Alpha switches to waiting if Bravo has not answered
   ringCount: 5,              // rings before the greeting
   ringGapMs: 2000,           // milliseconds between ring starts, longer than the ring sound
   greetingLoadSeconds: 8,    // wait for the MP3 download
@@ -3323,7 +3323,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '126'; // login screen shows generated version beside station label
+const VERSION = '127'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -7166,7 +7166,7 @@ function _armAnsweringModeTimer() {
   if (_answeringMachineMode || linked || leftPermanently) return;
   if (!_answeringDeadlineAt) {
     _answeringDeadlineAt = Date.now() + ANSWERING_MODE_DELAY_MS;
-    entry('Answering machine will arm in ' + RADIO.answerAfterSeconds + ' seconds if BRAVO remains offline', 'sys');
+    entry('Answering machine will arm in ' + RADIO.answerAfterSeconds + ' seconds if BRAVO does not answer', 'sys');
   }
   if (!_answeringModeWatchdog) {
     _answeringModeWatchdog = setInterval(_checkAnsweringModeDeadline, 5000);
@@ -7182,22 +7182,9 @@ function _enterAnsweringMachineMode(force = false) {
   _answeringModeWatchdog = null;
   _answeringDeadlineAt = 0;
   if (linked || leftPermanently || _answeringMachineMode) return;
-  if (!force && _refreshResumeRole === 'caller' && Date.now() < _refreshRoleLockUntil) {
-    entry('Refresh role lock: staying caller; not entering answering mode yet', 'sys');
-    _answeringDeadlineAt = Date.now() + 15000;
-    _answeringModeTimer = setTimeout(_checkAnsweringModeDeadline, 15000);
-    if (!_answeringModeWatchdog) _answeringModeWatchdog = setInterval(_checkAnsweringModeDeadline, 5000);
-    if (!call && localStream) _refreshRemoteId().then(dial);
-    return;
-  }
-  if (!force && (_remoteIdConfirmed || Date.now() < _bravoPresenceFreshUntil)) {
-    entry('AM deadline reached but BRAVO is present - continuing to call', 'sys');
-    _answeringDeadlineAt = Date.now() + 15000;
-    _answeringModeTimer = setTimeout(_checkAnsweringModeDeadline, 15000);
-    if (!_answeringModeWatchdog) _answeringModeWatchdog = setInterval(_checkAnsweringModeDeadline, 5000);
-    if (!call && localStream) _refreshRemoteId().then(dial);
-    return;
-  }
+  // Firebase indicates availability, not an answered call. Neither presence
+  // nor a saved caller role can renew an expired outgoing call.
+  if (!force) entry('No completed link to Bravo by the call deadline', 'sys');
   // If the current call's ICE has already connected, a real link is likely
   // seconds away (its 'track'/'stream' events just haven't fired yet).
   // Force-closing it here would null `call` while those events are still in
@@ -7217,6 +7204,9 @@ function _enterAnsweringMachineMode(force = false) {
     }
   }
   _answeringMachineMode = true;
+  _refreshResumeRole = null;
+  _refreshRoleLockUntil = 0;
+  clearTimeout(_callProbeTimer); _callProbeTimer = null;
   _peerGeneration++; // stop any active presence-poll-and-dial loop
   clearTimeout(retryTimer);
   clearTimeout(_dialWatchdogTimer); _dialWatchdogTimer = null;
@@ -7337,9 +7327,9 @@ function startPeer() {
         } else {
           if (!_shownWaitingForBravo && _dialPollCount >= 12) {
             _shownWaitingForBravo = true;
-            entry('BRAVO not active yet - Alpha switching to receiver/answering mode', 'sys');
-            _enterAnsweringMachineMode();
-            return;
+            entry('BRAVO not active yet - waiting until the call deadline', 'sys');
+            _checkAnsweringModeDeadline();
+            if (_answeringMachineMode) return;
           }
           if (_dialPollCount % 20 === 0) {
             entry('Waiting for BRAVO peerId... (' + _dialPollCount + ')', 'sys');
@@ -7422,7 +7412,7 @@ function startPeer() {
     entry('Peer error [' + e.type + ']: ' + e.message, 'err');
     if (e.type === 'browser-incompatible') return;
     if (e.type === 'peer-unavailable') {
-      if (_answeringMachineMode) return;
+      if (_answeringMachineMode || linked || leftPermanently) return;
       const failedId = REMOTE_ID;
       _failedRemoteIds[failedId] = Date.now() + 20000;
       _remoteIdConfirmed = false;
@@ -7500,7 +7490,11 @@ function getCallStream(options) {
 
 function dial() {
   clearTimeout(retryTimer);
-  if (linked || !localStream || _answeringMachineMode || _waitingAfterRemoteLeave) return;
+  if (linked || !localStream || _answeringMachineMode || _waitingAfterRemoteLeave || leftPermanently) return;
+  if (_answeringDeadlineAt && Date.now() >= _answeringDeadlineAt) {
+    _checkAnsweringModeDeadline();
+    return;
+  }
   if (!_isConfirmedBravoPeerId(REMOTE_ID)) {
     entry('Blocked call until fresh Bravo presence is confirmed', 'sys');
     _remoteIdConfirmed = false;
@@ -7513,6 +7507,8 @@ function dial() {
     return;
   }
   _armAnsweringModeTimer();
+  // The timer check can synchronously end dialing after a delayed retry.
+  if (_answeringMachineMode || _amDeferredForIce || linked || leftPermanently) return;
   // Close stale outgoing call before redialling — prevents its 'close' event
   // from triggering a competing onDrop → retryTimer race
   if (call) {
