@@ -1,11 +1,21 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-22 14:06 UTC | BRAVO V.121 -->
-<!-- redeploy -->
+<!-- DEPLOY TIMESTAMP: 2026-12-22 15:17 UTC | BRAVO V.123 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
+<script>
+// GREETING SETTINGS — keep this block the same in both HTML files.
+// Replace answering-machine-intro.mp3 beside the pages and reload to change both greetings.
+// For different greetings, edit the paths below. The caller plays the answering station's file.
+// Use a relative path such as "./audio/alpha.mp3" or an HTTPS URL allowing cross-origin audio.
+// Keep greetings under 25 seconds to allow for loading before the 30-second timeout.
+const RADIO_GREETINGS = {
+  ALPHA: './answering-machine-intro.mp3',
+  BRAVO: './answering-machine-intro.mp3'
+};
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -2892,7 +2902,7 @@ window.addEventListener('orientationchange', function() {
 
 <button id="audioUnlockBtn" onclick="unlockRemoteAudio()" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(0,200,120,0.92);color:#000;border:none;border-radius:8px;padding:12px 28px;font-size:15px;font-family:monospace;font-weight:bold;letter-spacing:1px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,0.5);">▶ TAP TO HEAR AUDIO</button>
 <audio id="remoteAudio" autoplay="" playsinline="" webkit-playsinline=""></audio>
-<audio id="answeringMachineIntro" preload="auto" src="answering-machine-intro.mp3?v=8.97.0-security" playsinline></audio>
+
 <div id="fsHint">TAP FOR CONTROLS</div>
 <div id="lightbox"><img id="lightboxImg" src="" alt=""></div>
 
@@ -2953,7 +2963,7 @@ var _actx = null;
 function playTone(name) {
   var t = _tones[name]; if (!t) return;
   try {
-    if (!_actx) _actx = new (window.AudioContext || window.webkitAudioContext)();
+    _callAudioContext();
     var play = function() {
       var when = _actx.currentTime + 0.015;
       t.freqs.forEach(function(hz, i) {
@@ -2972,14 +2982,20 @@ function playTone(name) {
         when += t.durs[i];
       });
     };
-    if (_actx.state === 'suspended') { _actx.resume().then(play); } else { play(); }
+    if (_actx.state === 'running') play();
+    else {
+      // Retain only the latest relevant cue. Never play a backlog of rings.
+      _pendingCue = {name, play, until: Date.now() + (name === 'vm_start' ? 5000 : 1800)};
+      _needCallAudio();
+      _resumeCallAudio().catch(_needCallAudio);
+    }
   } catch(e) { console.warn('playTone:', e); }
 }
 // Caller-side ring tone — played here in response to a remote 'ring' control
 // message, never locally on the answering machine itself.
 let _remoteRingTimer = null;
 function _startRemoteRingTone() {
-  _stopRemoteRingTone();
+  if (_remoteRingTimer) return;
   let count = 1;
   playTone('call_in');
   _remoteRingTimer = setInterval(() => {
@@ -2989,6 +3005,7 @@ function _startRemoteRingTone() {
   }, 2000);
 }
 function _stopRemoteRingTone() {
+  if (_pendingCue?.name === 'call_in') _pendingCue = null;
   if (_remoteRingTimer) { clearInterval(_remoteRingTimer); _remoteRingTimer = null; }
 }
 let _raPlayTimer = null;
@@ -3005,7 +3022,7 @@ function scheduleRemoteAudioPlay() {
       ra.play().then(() => {
         entry('DIAG: remoteAudio playing ok', 'sys');
         const btn = document.getElementById('audioUnlockBtn');
-        if (btn) btn.style.display = 'none';
+        if (btn && !_toneBlocked) btn.style.display = 'none';
       }).catch(e => {
         entry('⚠ Remote audio blocked (' + e.name + ': ' + e.message + ') — retrying in 2s', 'err');
         // Retry once after 2s — covers AudioContext autoplay suspension resolving
@@ -3016,7 +3033,7 @@ function scheduleRemoteAudioPlay() {
             ra2.play().then(() => {
               entry('DIAG: remoteAudio playing ok (retry)', 'sys');
               const btn = document.getElementById('audioUnlockBtn');
-              if (btn) btn.style.display = 'none';
+              if (btn && !_toneBlocked) btn.style.display = 'none';
             }).catch(e2 => {
               entry('⚠ Remote audio still blocked (' + e2.name + ') — tap the green button to hear audio', 'err');
               showAudioUnlockBtn();
@@ -3037,7 +3054,7 @@ function scheduleRemoteAudioPlay() {
           ra2.play().then(() => {
             entry('DIAG: remoteAudio playing ok (retry)', 'sys');
             const btn = document.getElementById('audioUnlockBtn');
-            if (btn) btn.style.display = 'none';
+            if (btn && !_toneBlocked) btn.style.display = 'none';
           }).catch(e => {
             entry('⚠ Remote audio blocked (' + e.name + ': ' + e.message + ') — tap the green button to hear audio', 'err');
             showAudioUnlockBtn();
@@ -3057,16 +3074,17 @@ function showAudioUnlockBtn() {
   if (btn) btn.style.display = 'block';
 }
 function unlockRemoteAudio() {
+  _primeCallAudio();
   const ra = document.getElementById('remoteAudio');
-  if (ra) ra.play().then(() => {
+  if (ra?.srcObject) ra.play().then(() => {
     const btn = document.getElementById('audioUnlockBtn');
-    if (btn) btn.style.display = 'none';
+    if (btn && !_toneBlocked) btn.style.display = 'none';
     entry('Remote audio unlocked by user tap', 'sys');
   }).catch(e => entry('Audio unlock failed: ' + e.message, 'err'));
 }
 let _ttsUnlocked = false;
 document.addEventListener('click', function() {
-  if (_actx && _actx.state === 'suspended') _actx.resume();
+  if (_actx && _actx.state !== 'running') _resumeCallAudio().catch(_needCallAudio);
   if (document.getElementById('remoteAudio')?.srcObject) ensureRemoteAudioPlaying();
   // Prime Android's TTS engine on first user gesture so later async calls work
   if (!_ttsUnlocked && window.speechSynthesis) {
@@ -3077,7 +3095,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '121'; // login screen shows generated version beside station label
+const VERSION = '123'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3224,8 +3242,7 @@ function startSession() {
   if (!code) { document.getElementById('sessionCode').focus(); return; }
   // Pre-warm AudioContext on this user gesture so ring tone fires on Chromebook
   // without requiring any further interaction after Alpha calls in.
-  if (!_actx) _actx = new (window.AudioContext || window.webkitAudioContext)();
-  if (_actx.state === 'suspended') _actx.resume().catch(() => {});
+  _primeCallAudio();
   try {
     if (!_micGainCtx || _micGainCtx.state === 'closed') _micGainCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (_micGainCtx.state === 'suspended') _micGainCtx.resume().catch(() => {});
@@ -3901,21 +3918,104 @@ function _stopVmCountdown() {
   _vmCountdownNoticeEl = null;
 }
 
-function _stopVoicemailPrompt() {
-  const intro = document.getElementById('answeringMachineIntro');
-  if (!intro) return;
-  intro.onended = intro.onerror = null;
-  intro.pause();
-  try { intro.currentTime = 0; } catch(e) {}
+let _pendingGreeting = null;
+let _waitingGreeting = null;
+let _toneBlocked = false;
+let _pendingCue = null;
+let _greetingBuffer = null;
+function _callAudioContext() {
+  if (!_actx || _actx.state === 'closed') _actx = new (window.AudioContext || window.webkitAudioContext)();
+  return _actx;
 }
-
-function _playVoicemailPromptLocally() {
-  const intro = document.getElementById('answeringMachineIntro');
-  if (!intro) return;
-  try { intro.load(); intro.currentTime = 0; } catch(e) {}
-  const p = intro.play();
-  if (p && p.catch) p.catch(e => entry('Voicemail prompt could not play locally: ' + e.message, 'sys'));
-  _vmNotice('VOICEMAIL PROMPT PLAYING - RECORDING WILL START AFTER THE CUE');
+function _resumeCallAudio() {
+  const ctx = _callAudioContext();
+  if (ctx.state === 'running') return Promise.resolve();
+  return ctx.resume().then(() => {
+    if (ctx.state !== 'running') return;
+    if (_toneBlocked) {
+      _toneBlocked = false;
+      const ra = document.getElementById('remoteAudio');
+      if (!ra?.srcObject || !ra.paused) document.getElementById('audioUnlockBtn').style.display = 'none';
+    }
+    const cue = _pendingCue;
+    _pendingCue = null;
+    if (cue && cue.until > Date.now()) cue.play();
+  });
+}
+function _needCallAudio() {
+  _toneBlocked = true;
+  showAudioUnlockBtn();
+}
+async function _loadStationGreeting(ctx, path) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(new URL(path, document.baseURI), {
+      cache: 'no-store', signal: controller.signal
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return await ctx.decodeAudioData(await response.arrayBuffer());
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function _primeCallAudio() {
+  try {
+    const ctx = _callAudioContext();
+    _resumeCallAudio().catch(_needCallAudio);
+    if (!_greetingBuffer) {
+      const path = RADIO_GREETINGS.ALPHA;
+      _greetingBuffer = _loadStationGreeting(ctx, path).catch(e => {
+        _greetingBuffer = null;
+        entry('Greeting unavailable (' + path + '): ' + e.message, 'err');
+        return null;
+      });
+    }
+    if (ctx.state !== 'running') setTimeout(() => {
+      if (ctx === _actx && ctx.state !== 'running') _needCallAudio();
+    }, 350);
+  } catch(e) { entry('Call audio unavailable: ' + e.message, 'err'); }
+}
+function _stopVoicemailPrompt() {
+  _waitingGreeting = null;
+  const current = _pendingGreeting;
+  _pendingGreeting = null;
+  if (current?.source) {
+    current.source.onended = null;
+    try { current.source.stop(); } catch(e) {}
+    current.source.disconnect();
+  }
+}
+async function _playVoicemailPromptLocally(id) {
+  if (_pendingGreeting && _pendingGreeting.id === id) return;
+  _stopRemoteRingTone();
+  _stopVoicemailPrompt();
+  const pending = _pendingGreeting = { id };
+  const finish = () => {
+    if (_pendingGreeting !== pending) return;
+    _stopVoicemailPrompt();
+    if (id) dcSend({__control:'greetingFinished', id});
+  };
+  try {
+    _primeCallAudio();
+    const ctx = _callAudioContext();
+    if (ctx.state !== 'running') _needCallAudio();
+    const buffer = await _greetingBuffer;
+    if (!buffer) throw new Error('No decoded greeting');
+    if (ctx.state !== 'running') await _resumeCallAudio();
+    if (_pendingGreeting !== pending) return;
+    const source = pending.source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.onended = finish;
+    source.start();
+    entry('Caller greeting started (' + buffer.duration.toFixed(1) + 's)', 'sys');
+    _vmNotice('VOICEMAIL PROMPT PLAYING - RECORDING WILL START AFTER THE CUE');
+  } catch(e) {
+    if (_pendingGreeting !== pending) return;
+    entry('Greeting unavailable: ' + e.message, 'err');
+    finish();
+  }
 }
 
 let activeTab = 'chat';
@@ -7380,12 +7480,16 @@ function attachDataConn(dc) {
         }
         return;
       }
+      if (f.__control === 'greetingFinished') {
+        if (f.id && _waitingGreeting?.id === f.id) _waitingGreeting.done();
+        return;
+      }
       if (f.__control === 'voicemailGreeting') {
         if (_answeringCallReceiver) {
           entry('Ignored caller-side voicemail greeting while Bravo is answering Alpha', 'sys');
           return;
         }
-        if (f.active) _playVoicemailPromptLocally();
+        if (f.active) _playVoicemailPromptLocally(f.id);
         else {
           _stopVoicemailPrompt();
           _setCallerGreetingMicSuppressed(false);
@@ -8290,6 +8394,9 @@ function exportSysLog() {
 }
 
 function leaveSession() {
+  _pendingCue = null;
+  _stopRemoteRingTone();
+  _stopVoicemailPrompt();
   saveSessionSnapshot();
   leftPermanently = true;
   const recordStatus = getLoggedOutRecordingStatus();
@@ -8496,6 +8603,9 @@ function _doLeave() {
 }
 
 function handleRemoteLeave() {
+  _pendingCue = null;
+  _stopRemoteRingTone();
+  _stopVoicemailPrompt();
   saveSpeechDraft();
   clearTimeout(_callProbeTimer); _callProbeTimer = null;
   clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
@@ -8570,6 +8680,8 @@ function handleRemoteLeave() {
 }
 
 function onDrop() {
+  _pendingCue = null;
+  _stopVoicemailPrompt();
   _stopRemoteRingTone(); // safety: stop caller-side ring if link drops mid-ring
   _onCallEnded();        // log call, stop ring/voicemail, clear timers
   saveSpeechDraft();
@@ -8944,7 +9056,7 @@ function _fireLocalRing() {
       // its repeating-ring control is stopped.
       try { dcSend({ __control: 'ring', active: false }); } catch(e) {}
       if (!_ringing || _attended) return;
-      const intro = document.getElementById('answeringMachineIntro');
+      const greetingId = Date.now().toString(36);
       let countdownStarted = false;
       const startCountdown = () => {
         if (countdownStarted) return;
@@ -8958,26 +9070,14 @@ function _fireLocalRing() {
           _armVmTimeout();
         }, 2000);
       };
-      if (intro) {
-        try { intro.load(); intro.currentTime = 0; } catch(e) {}
-        try { dcSend({ __control: 'voicemailGreeting', active: true }); } catch(e) {}
-        intro.onended = startCountdown;
-        intro.onerror = () => {
-          const code = intro.error ? intro.error.code : 'unknown';
-          entry('Answering intro media error (code ' + code + ', networkState ' + intro.networkState + ')', 'err');
-          startCountdown();
-        };
-        attachMediaToCallAudio(intro, false)
-          .then(() => {
-            if (intro.onended === startCountdown && !countdownStarted && linked && _ringing && !_attended) return intro.play();
-          })
-          .catch(e => {
-            if (intro.onended !== startCountdown) return;
-            entry('Answering intro could not play: ' + e.message, 'err');
-            startCountdown();
-          });
-        setTimeout(() => { if (intro.onended === startCountdown) startCountdown(); }, 20000);
-      } else startCountdown();
+      // Only the caller plays the configured greeting. Wait for actual playback to end.
+      _waitingGreeting = {id: greetingId, done: startCountdown};
+      try { dcSend({ __control: 'voicemailGreeting', active: true, id: greetingId }); } catch(e) {}
+      setTimeout(() => {
+        if (_waitingGreeting?.id !== greetingId) return;
+        entry('Greeting confirmation timed out', 'sys');
+        startCountdown();
+      }, 30000);
     }, 600);
   }
 }
@@ -10492,15 +10592,7 @@ async function attachMediaToCallAudio(mediaEl, playLocally = true) {
   if (!_mixSourceNodes.has(mediaEl)) {
     try {
       const src = _mixCtx.createMediaElementSource(mediaEl);
-      if (mediaEl.id === 'answeringMachineIntro') {
-        const greetingGain = _mixCtx.createGain();
-        greetingGain.gain.value = 2.0;
-        src.connect(greetingGain);
-        greetingGain.connect(_mixDest);
-        entry('Answering greeting transmit level boosted 2x', 'sys');
-      } else {
-        src.connect(_mixDest);
-      }
+      src.connect(_mixDest);
       if (playLocally) src.connect(_mixCtx.destination); // optional local speakers
       _mixSourceNodes.set(mediaEl, src);
       entry('Media element wired into mix', 'sys');
