@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-21 14:46 UTC | ALPHA V.120 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-22 14:06 UTC | ALPHA V.121 -->
 <!-- redeploy -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
@@ -3125,7 +3125,7 @@ document.addEventListener('click', function() {
   }
 }, true);
 
-const VERSION = '120'; // login screen shows generated version beside station label
+const VERSION = '121'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3801,8 +3801,11 @@ let loginTimeoutInterval;
 let loginSecsLeft = 60;
 function startLoginTimeout() {
   clearInterval(loginTimeoutInterval);  // prevent double-interval from stale saved HTML
+  const login = document.getElementById('sessionOverlay');
+  if (!login || login.style.display === 'none') return;
   loginSecsLeft = 60;
   loginTimeoutInterval = setInterval(() => {
+    if (login.style.display === 'none') { clearInterval(loginTimeoutInterval); return; }
     loginSecsLeft--;
     if (loginSecsLeft <= 0) {
       clearInterval(loginTimeoutInterval);
@@ -7279,7 +7282,7 @@ function dial() {
   duplexBar.textContent = 'CALLING BRAVO';
   duplexBar.className = 'duplex-overlay waiting';
   syncControls();
-  if (localStream) {
+  if (localStream && !_keepingOfflinePreview()) {
     _parkCameraStream(localStream);
     updateLocalVideoState();
     sendVideoState();
@@ -8092,6 +8095,7 @@ function _applyRemoteVideoControl(enabled, hasTrack = true) {
 
 function sendVideoState() {
   if (!dataConn || !localStream) return;
+  if (_keepingOfflinePreview()) return;
   const track = localStream.getVideoTracks()[0];
   try {
     dcSend({
@@ -8109,6 +8113,7 @@ function markLinked() {
     return;
   }
   linked = true;
+  _offlinePreviewTrack = null;
   setTimeout(() => {
     if (linked && !_answeringMachineMode && !_bravoAnsweringAvailable && !loginDisableVideoFlag) {
       _setCameraActive(true, 'live session').then(ok => { if (ok) _scheduleStartupCameraRecovery(); });
@@ -8690,7 +8695,7 @@ function handleRemoteLeave() {
   clearTimeout(dropTimer);  // prevent onDrop's grace-period timer from showing reconnect screen
   leftPermanently = false; // we haven't left yet, remote did
   remotePeerLeft = true;
-  if (!(recLocal && recLocal.state === 'recording')) _setCameraActive(false, 'live session');
+  if (!_keepingOfflinePreview() && !(recLocal && recLocal.state === 'recording')) _setCameraActive(false, 'live session');
   // Clear remote video immediately
   ['remoteVideo','miniRemoteVideo'].forEach(id => {
     const el = document.getElementById(id);
@@ -8789,7 +8794,7 @@ function onDrop() {
   if (call && call._iceDropTimer) { clearTimeout(call._iceDropTimer); call._iceDropTimer = null; }
   saveRecordingIfActive();
   linked = false;
-  if (!(recLocal && recLocal.state === 'recording')) _setCameraActive(false, 'live session');
+  if (!_keepingOfflinePreview() && !(recLocal && recLocal.state === 'recording')) _setCameraActive(false, 'live session');
   _iceReady = false; _streamArrived = false;
   call = null;
   // Reset data channel state so it re-opens cleanly on next dial
@@ -8853,6 +8858,12 @@ function onDrop() {
   dropTimer = setTimeout(() => {
     if (remotePeerLeft) return; // leave message arrived — handled by handleRemoteLeave
     if (peerRefreshing)  return; // refresh in progress — do not show login
+    if (_keepingOfflinePreview()) {
+      entry('Retrying without interrupting local video', 'sys');
+      if (!_answeringMachineMode && !_waitingAfterRemoteLeave)
+        retryTimer = setTimeout(() => { if (!linked && !call && !leftPermanently) _refreshRemoteId().then(dial); }, 1500);
+      return;
+    }
     entry('Link lost — showing reconnect countdown', 'sys');
     showReconnecting(30);
   }, 400);
@@ -10488,8 +10499,20 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
   const current = localStream.getVideoTracks()[0] || null;
   const currentPreview = document.getElementById('localVideo');
   const currentHasFrame = !!(currentPreview && currentPreview.readyState >= 2 && currentPreview.videoWidth > 0 && currentPreview.videoHeight > 0);
+  const previewOnly = !linked && reason === 'manual video on';
   if (active && current && !current._fieldRadioStandby && current.readyState !== 'ended' && !current.muted && currentHasFrame) {
-    current.enabled = true; updateLocalVideoState(); sendVideoState(); return true;
+    // An outgoing retry sends standby video until the call actually goes live.
+    if (linked && reason === 'live session') {
+      const pc = call && (call.peerConnection || call._pc);
+      const sender = pc?.getSenders?.().find(s => s.track?.kind === 'video');
+      if (sender && sender.track !== current) {
+        try { await sender.replaceTrack(current); }
+        catch(e) { entry('Live video handoff failed: ' + e.message, 'err'); return false; }
+      }
+    }
+    current.enabled = true; updateLocalVideoState();
+    if (!previewOnly) sendVideoState();
+    return true;
   }
   try {
     let replacement;
@@ -10509,7 +10532,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
     } else {
       replacement = _getStandbyVideoTrack();
     }
-    const pc = call && (call.peerConnection || call._pc);
+    const pc = !previewOnly && call && (call.peerConnection || call._pc);
     const sender = pc && pc.getSenders ? pc.getSenders().find(s => s.track && s.track.kind === 'video') : null;
     if (sender) {
       try { await sender.replaceTrack(replacement); }
@@ -10537,7 +10560,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
     if (preserveVideoOnUi) setVideoButtons(true);
     else updateLocalVideoState();
     syncMiniVideos();
-    if (!preserveVideoOnUi) sendVideoState();
+    if (!preserveVideoOnUi && !previewOnly) sendVideoState();
     if (reason) entry('Camera ' + (active ? 'enabled for ' : 'released after ') + reason, 'sys');
     return true;
   } catch(e) {
@@ -10582,6 +10605,13 @@ async function _activateOfflineRecordingCamera() {
   }
 }
 
+// Track only a camera explicitly opened for local use before a link.
+let _offlinePreviewTrack = null;
+function _keepingOfflinePreview() {
+  const t = _offlinePreviewTrack;
+  return !linked && !leftPermanently && !!(t && t.enabled && t.readyState === 'live' &&
+    localStream && localStream.getVideoTracks().includes(t));
+}
 let _videoToggleBusy = false;
 async function toggleVideo() {
   if (_videoToggleBusy) return;
@@ -10592,9 +10622,13 @@ async function toggleVideo() {
   const active = !!(track && track.enabled && !track._fieldRadioStandby);
   if (active) {
     if (!await _setCameraActive(false, 'manual video off')) return;
+    _offlinePreviewTrack = null;
     try { localStorage.setItem('alpha_disable_video', '1'); document.getElementById('loginDisableVideo').checked = true; } catch(e) {}
   } else {
     if (!await _setCameraActive(true, 'manual video on')) return;
+    _offlinePreviewTrack = linked ? null : localStream.getVideoTracks()[0];
+    _cameraForcedForOfflineMini = false;
+    _cameraForcedForLocalRecording = false;
     try { localStorage.setItem('alpha_disable_video', '0'); document.getElementById('loginDisableVideo').checked = false; } catch(e) {}
   }
   } finally {
