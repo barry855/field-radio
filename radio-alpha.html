@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-23 19:49 UTC | ALPHA V.128 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-23 20:28 UTC | ALPHA V.129 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -55,7 +55,7 @@ const RADIO = {
   morseHz: 600,              // Morse tone frequency in hertz
 
   // Call timing. Use positive whole numbers. Keep ring settings identical.
-  answerAfterSeconds: 30,    // Alpha switches to waiting if Bravo has not answered
+  answerAfterSeconds: 30,    // Both stations wait this long for an answer before listening
   ringCount: 5,              // rings before the greeting
   ringGapMs: 2000,           // milliseconds between ring starts, longer than the ring sound
   greetingLoadSeconds: 8,    // wait for the MP3 download
@@ -3323,7 +3323,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '128'; // login screen shows generated version beside station label
+const VERSION = '129'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
