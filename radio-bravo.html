@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-23 19:49 UTC | BRAVO V.128 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-23 20:28 UTC | BRAVO V.129 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -56,7 +56,7 @@ const RADIO = {
   morseHz: 600,              // Morse tone frequency in hertz
 
   // Call timing. Use positive whole numbers. Keep ring settings identical.
-  answerAfterSeconds: 30,    // Alpha switches to waiting if Bravo has not answered
+  answerAfterSeconds: 30,    // Both stations wait this long for an answer before listening
   ringCount: 5,              // rings before the greeting
   ringGapMs: 2000,           // milliseconds between ring starts, longer than the ring sound
   greetingLoadSeconds: 8,    // wait for the MP3 download
@@ -3275,7 +3275,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '128'; // login screen shows generated version beside station label
+const VERSION = '129'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3449,12 +3449,7 @@ function startSession() {
   leftPermanently = false;
   remotePeerLeft = false;
   document.getElementById('qualityDisplay').style.display = 'flex';
-  setStatus('reachable');
-  duplexBar.textContent = radioText('● WAITING FOR ALPHA…');
-  duplexBar.className = 'duplex-overlay';
-  setStatus('calling');
-  duplexBar.textContent = radioText('CALLING ALPHA');
-  duplexBar.className = 'duplex-overlay waiting';
+  _resetBravoWindow();
   _startBravoCallProbe('Bravo checking for Alpha before waiting');
   if (usingPreReg) {
     entry('Using pre-registered peer — acquiring media only', 'sys');
@@ -7064,7 +7059,7 @@ let _alphaAnsweringDialBlocked = false;
 function _suppressAlphaAnsweringDial(reason) {
   _alphaAnsweringDialSuppressedPeerId = REMOTE_ID || _alphaAnsweringSeenPeerId || '';
   _alphaAnsweringDialBlocked = true;
-  clearInterval(_alphaRolePollTimer); _alphaRolePollTimer = null;
+  // Keep polling for a replacement Alpha ID while suppressing the failed one.
   clearTimeout(_callProbeTimer); _callProbeTimer = null;
   _alphaAnsweringAvailable = false;
   _alphaAnsweringSeenSince = 0;
@@ -7083,6 +7078,7 @@ function _isAlphaAnsweringStable() {
 }
 
 function _showWaitingForAlpha(reason) {
+  _resetBravoWindow();
   clearTimeout(_callProbeTimer); _callProbeTimer = null;
   clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
   setStatus('reachable');
@@ -7096,39 +7092,51 @@ function _showWaitingForAlpha(reason) {
   }
 }
 
-function _startBravoCallProbe(reason) {
-  clearTimeout(_callProbeTimer);
-  clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
-  if (!linked && !_answeringCallReceiver) {
-    setStatus('calling');
-    duplexBar.textContent = radioText('CALLING ALPHA');
-    duplexBar.className = 'duplex-overlay waiting';
-    syncControls();
-    if (reason) entry(reason, 'sys');
+let bravoDeadline = 0, bravoExpiry = null, bravoRetryAt = 0;
+function _resetBravoWindow() {
+  clearTimeout(bravoExpiry);
+  clearTimeout(retryTimer);
+  bravoDeadline = bravoRetryAt = 0;
+}
+function _closeBravoAttempt() {
+  clearTimeout(_dialWatchdogTimer);
+  const old = call, dc = dataConn;
+  call = dataConn = null;
+  pendingDC = _iceReady = _streamArrived = false;
+  try { old?.off('close'); old?.off('error'); old?.close(); } catch(e) {}
+  try { dc?.close(); } catch(e) {}
+}
+function _expireBravoWindow() {
+  if (!bravoDeadline || linked || _answeringCallReceiver || leftPermanently) return;
+  const tried = call || bravoRetryAt;
+  _resetBravoWindow();
+  if (tried) {
+    _closeBravoAttempt();
+    _suppressAlphaAnsweringDial('Bravo call deadline reached');
   }
-  _callProbeTimer = setTimeout(() => {
-    _callProbeTimer = null;
-    if (linked || _answeringCallReceiver) return;
-    if (_alphaAnsweringDialBlocked) {
-      _showWaitingForAlpha('Bravo listening for Alpha');
-      return;
-    }
-    if (_alphaAnsweringAvailable || _isAlphaAnsweringStable()) {
-      entry('Alpha answering detected - keeping Bravo in caller mode', 'sys');
-      if (_isAlphaAnsweringStable() && _remoteIdConfirmed && !call) dial();
-      return;
-    }
-    if (call || pendingDC) {
-      entry('Bravo call probe expired without Alpha station hello - returning to listening', 'sys');
-    }
-    if (call) { try { call.off('close'); call.off('error'); call.close(); } catch(e) {} call = null; }
-    if (dataConn) { try { dataConn.close(); } catch(e) {} dataConn = null; }
-    pendingDC = false;
-    clearTimeout(_dialWatchdogTimer); _dialWatchdogTimer = null;
-    _iceReady = false;
-    _streamArrived = false;
-    _showWaitingForAlpha('Alpha not present yet - Bravo waiting');
-  }, CALL_PROBE_MS);
+  _showWaitingForAlpha('Alpha did not answer - Bravo listening for Alpha');
+}
+function _startBravoCallProbe(reason) {
+  if (linked || _answeringCallReceiver || leftPermanently || bravoDeadline) return;
+  const ms = RADIO.answerAfterSeconds * 1000;
+  bravoDeadline = Date.now() + ms;
+  bravoExpiry = setTimeout(_expireBravoWindow, ms);
+  setStatus('calling');
+  duplexBar.textContent = radioText('CALLING ALPHA');
+  duplexBar.className = 'duplex-overlay waiting';
+  syncControls();
+  entry(reason + ' (' + RADIO.answerAfterSeconds + 's)', 'sys');
+}
+function _retryBravoAttempt() {
+  if (linked || _answeringCallReceiver || leftPermanently || !bravoDeadline) return;
+  _closeBravoAttempt();
+  clearTimeout(retryTimer);
+  bravoRetryAt = Date.now() + 5000;
+  if (bravoRetryAt >= bravoDeadline) return;
+  entry('Alpha unavailable — checking again in 5s', 'sys');
+  retryTimer = setTimeout(() => {
+    if (bravoDeadline && !linked && !_answeringCallReceiver && !leftPermanently) _refreshRemoteId();
+  }, 5000);
 }
 
 let _receiverSample = null;
@@ -7223,7 +7231,7 @@ async function _refreshRemoteId() {
           _alphaAnsweringSeenPeerId = candidateId;
         }
         clearTimeout(_callProbeTimer); _callProbeTimer = null;
-        if (!linked && !call && localStream && !_alphaAnsweringDialBlocked) {
+        if (!linked && !call && localStream && !_alphaAnsweringDialBlocked && Date.now() >= bravoRetryAt) {
           entry('Calling Alpha answering machine...', 'info');
           setTimeout(() => { if (!linked && !call && !_alphaAnsweringDialBlocked) dial(); }, 50);
         }
@@ -7257,6 +7265,7 @@ function _startAlphaRolePoll() {
     if (linked || leftPermanently) return;
     _refreshRemoteId().then(() => {
       if (!_alphaAnsweringDialBlocked && _isAlphaAnsweringStable() && _remoteIdConfirmed && !linked && !call) {
+        if (Date.now() < bravoRetryAt) return;
         entry('Calling Alpha answering machine…', 'info');
         dial();
       }
@@ -7268,7 +7277,10 @@ function _startAlphaRolePoll() {
 
 // ── Dial Alpha (mirrors Alpha's dial logic) ───────────────────────────────────
 function dial() {
-  _answeringCallReceiver = false;
+  if (linked || call || _answeringCallReceiver || leftPermanently || _alphaAnsweringDialBlocked ||
+      Date.now() < bravoRetryAt || !_remoteIdConfirmed || !_alphaAnsweringAvailable) return;
+  if (bravoDeadline && Date.now() >= bravoDeadline) return _expireBravoWindow();
+  _startBravoCallProbe('Checking Alpha answering machine');
   clearTimeout(retryTimer);
   clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
   if (linked || !localStream) return;
@@ -7316,12 +7328,7 @@ function dial() {
   _dialWatchdogTimer = setTimeout(() => {
     _dialWatchdogTimer = null;
     if (!linked) {
-      entry('Dial timeout — redialling…', 'sys');
-      if (call) { try { call.off('close', onDrop); call.close(); } catch(e){} call = null; }
-      if (dataConn) { try { dataConn.close(); } catch(e){} dataConn = null; }
-      pendingDC = false;
-      _suppressAlphaAnsweringDial('Bravo returning to listening after unanswered Alpha call');
-      _showWaitingForAlpha('Alpha did not answer - Bravo listening for Alpha');
+      _retryBravoAttempt();
     }
   }, dialWatchdogMs);
 }
@@ -7338,6 +7345,7 @@ function _answerInboundAlphaCall(incoming, waitedMs) {
     setTimeout(() => _answerInboundAlphaCall(incoming, waitedMs + 100), 100);
     return;
   }
+  _resetBravoWindow();
   _answeringCallReceiver = true;
   _refreshResumeRole = null;
   _refreshRoleLockUntil = 0;
@@ -7420,7 +7428,7 @@ function startPeer() {
     // One-way call ownership avoids a WebRTC glare race: ALPHA always places
     // the live call. If ALPHA publishes answering=true, BRAVO takes over and
     // calls the answering machine instead.
-    entry('Receiver online — waiting for Alpha to call', 'sys');
+    entry('Receiver online — ready for incoming calls', 'sys');
     _startAlphaRolePoll();
   });
 
@@ -7458,17 +7466,7 @@ function startPeer() {
       // OR to REMOTE_ID (a stale/ghost peer registration on the signalling
       // server for the other side — changing our own ID won't help here).
       if (e.message && e.message.indexOf(REMOTE_ID) !== -1 && e.message.indexOf(MY_ID) === -1) {
-        entry('Remote peer ID stale — refreshing and retrying…', 'sys');
-        if (call) { try { call.close(); } catch(ex) {} call = null; }
-        if (dataConn) { try { dataConn.close(); } catch(ex) {} dataConn = null; }
-        pendingDC = false;
-        clearTimeout(_dialWatchdogTimer); _dialWatchdogTimer = null;
-        clearTimeout(_callProbeTimer); _callProbeTimer = null;
-        clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
-        clearTimeout(retryTimer);
-        retryTimer = setTimeout(() => {
-          if (!linked) _refreshRemoteId().then(() => { if (!_alphaAnsweringDialBlocked && _isAlphaAnsweringStable()) dial(); });
-        }, 5000);
+        _retryBravoAttempt();
         return;
       }
       // Ghost session holds OUR id. Pick a new suffix and retry in 500ms.
@@ -7483,16 +7481,7 @@ function startPeer() {
       return;
     }
     if (e.type === 'peer-unavailable') {
-      entry('Alpha answering machine not yet reachable — retrying in 5s…', 'sys');
-      if (call) { try { call.close(); } catch(ex) {} call = null; }
-      if (dataConn) { try { dataConn.close(); } catch(ex) {} dataConn = null; }
-      pendingDC = false;
-      clearTimeout(_dialWatchdogTimer); _dialWatchdogTimer = null;
-      clearTimeout(_callProbeTimer); _callProbeTimer = null;
-      clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
-      clearTimeout(retryTimer);
-      _suppressAlphaAnsweringDial('Alpha answering machine not reachable - Bravo listening for Alpha');
-      _showWaitingForAlpha('Alpha did not answer - Bravo listening for Alpha');
+      if (call && (!e.message || !e.message.includes('alpha-') || e.message.includes(REMOTE_ID))) _retryBravoAttempt();
       return;
     }
     // network / server-error / socket-error / socket-closed
@@ -8282,6 +8271,7 @@ function markLinked() {
     entry('Media connected - waiting for Alpha station hello', 'sys');
     return;
   }
+  _resetBravoWindow();
   linked = true;
   _offlinePreviewTrack = null;
   // Allow the answering-mode control packet to arrive before deciding this is live.
@@ -8844,6 +8834,7 @@ function onDrop() {
   _pendingCue = null;
   _stopVoicemailPrompt();
   _stopRemoteRingTone(); // safety: stop caller-side ring if link drops mid-ring
+  _resetBravoWindow();
   _onCallEnded();        // log call, stop ring/voicemail, clear timers
   saveSpeechDraft();
   clearTimeout(retryTimer);
