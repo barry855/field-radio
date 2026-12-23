@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-22 20:26 UTC | ALPHA V.127 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-23 19:49 UTC | ALPHA V.128 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3323,7 +3323,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '127'; // login screen shows generated version beside station label
+const VERSION = '128'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -7470,7 +7470,7 @@ function getCallStream(options) {
   const includeVideo = useStandbyVideo || !options || options.video !== false;
   const tracks = useStandbyVideo ? [_getStandbyVideoTrack()] : (includeVideo ? [...localStream.getVideoTracks()] : []);
   entry('STREAM: audioMuted=' + audioMuted + ' audioTracks=' + localStream.getAudioTracks().length, 'sys');
-  if (audioMuted) {
+  if (audioMuted || options?.screening) {
     tracks.push(getSilentTrack());
     entry('STREAM: using silent audio track', 'sys');
   } else {
@@ -8098,7 +8098,7 @@ function answerCall(c) {
       entry('Camera hardware released before answering Bravo', 'sys');
     }
   }
-  c.answer(getCallStream({ video: _answeringMachineMode ? 'standby' : true }));
+  c.answer(getCallStream({ screening: _answeringMachineMode, video: _answeringMachineMode ? 'standby' : true }));
   attachCall(c);
 }
 
@@ -9658,12 +9658,6 @@ async function _startVoicemail() {
   if (_vmActive || !_answeringMachineMode || _attended || _bravoRequestedLive || _liveTakeoverRequested) return;
   if (localStream) _setCameraActive(false, 'voicemail recording', true).catch(e => entry(e.message, 'err'));
   _setOwnerLiveAvailable(true);
-  // Play the caller's live incoming audio locally while it is recorded.
-  const monitorAudio = document.getElementById('remoteAudio');
-  if (monitorAudio) {
-    monitorAudio.muted = false;
-    ensureRemoteAudioPlaying();
-  }
   let audioTracks = [];
   const pc = call && (call.peerConnection || call._pc);
   if (pc) {
@@ -9748,6 +9742,20 @@ async function _startVoicemail() {
   };
   _vmRec.start(1000);
   _vmActive = true;
+  // A streamless WebRTC receiver may be recording even with no speaker source.
+  // Use one playback element and the exact track selected by the recorder.
+  try {
+    const speaker = document.getElementById('remoteAudio');
+    if (!speaker.srcObject?.getAudioTracks().includes(incoming)) {
+      setupRemoteGainNode(recordStream);
+    }
+    speaker.muted = false;
+    speaker.play().catch(error => {
+      if (!_vmActive || error.name === 'AbortError') return;
+      entry('Tap to enable voicemail audio: ' + error.message, 'sys');
+      showAudioUnlockBtn();
+    });
+  } catch(error) { entry('Voicemail speaker: ' + error.message, 'err'); }
   _vmMaxTimer = setTimeout(() => {
     if (_vmActive) {
       entry('📼 Voicemail: ' + RADIO.voicemailSeconds + '-second limit reached — stopping', 'sys');
