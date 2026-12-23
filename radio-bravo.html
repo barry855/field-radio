@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-22 20:26 UTC | BRAVO V.127 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-23 19:49 UTC | BRAVO V.128 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3275,7 +3275,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '127'; // login screen shows generated version beside station label
+const VERSION = '128'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4212,7 +4212,7 @@ function _queueMicReplaceTrack(sender, track, onError) {
 }
 
 function _ensureCallerMicLiveDuringAnswerWait() {
-  if (audioMuted || !call || _callerGreetingMicSuppressed) return;
+  if ((_answeringCallReceiver && !_attended) || audioMuted || !call || _callerGreetingMicSuppressed) return;
   try {
     if (_micGainCtx && _micGainCtx.state === 'suspended') _micGainCtx.resume().catch(() => {});
     if (_mixMicGain) _mixMicGain.gain.value = 1.0;
@@ -7371,7 +7371,7 @@ function _answerInboundAlphaCall(incoming, waitedMs) {
     sendVideoState();
     entry('Camera hardware released before answering Alpha', 'sys');
   }
-  const answerStream = getCallStream({ video: 'standby' });
+  const answerStream = getCallStream({ screening: true, video: 'standby' });
   entry('DIAG: answering with ' + answerStream.getTracks().length + ' tracks (audio=' + answerStream.getAudioTracks().length + ' video=' + answerStream.getVideoTracks().length + ')', 'sys');
   incoming.answer(answerStream);
   attachCall(incoming);
@@ -8010,7 +8010,7 @@ function getCallStream(options) {
   const includeVideo = useStandbyVideo || !options || options.video !== false;
   const tracks = useStandbyVideo ? [_getStandbyVideoTrack()] : (includeVideo ? [...localStream.getVideoTracks()] : []);
   entry('STREAM: audioMuted=' + audioMuted + ' audioTracks=' + localStream.getAudioTracks().length, 'sys');
-  if (audioMuted) {
+  if (audioMuted || options?.screening) {
     tracks.push(getSilentTrack());
     entry('STREAM: using silent audio track', 'sys');
   } else {
@@ -9338,6 +9338,7 @@ function answerOwnVoicemailLive() {
   _ownerTakeoverPending = true;
   if (wasRecording) {
     _attended = true;
+    _setCallerGreetingMicSuppressed(false);
     playLiveCueOnce();
     clearLocalChatDisplayForTakeover();
     try { dcSend({ __control: 'liveSession', active: true, station: 'BRAVO' }); } catch(e) {}
@@ -9359,6 +9360,7 @@ function _markAttended(event, suppressCamera) {
   const receiverWasAnswering = _answeringCallReceiver && !_attended;
   const ownerWasAnswering = _ringing || _vmActive || receiverWasAnswering;
   _attended = true;
+  if (receiverWasAnswering) _setCallerGreetingMicSuppressed(false);
   playLiveCueOnce();
   if (ownerWasAnswering) {
     clearLocalChatDisplayForTakeover();
@@ -9395,12 +9397,6 @@ async function _startVoicemail() {
   if (_vmActive || _attended) return;
   if (localStream) _setCameraActive(false, 'voicemail recording', true).catch(e => entry(e.message, 'err'));
   _setOwnerLiveAvailable(true);
-  // Play the caller's live incoming audio locally while it is recorded.
-  const monitorAudio = document.getElementById('remoteAudio');
-  if (monitorAudio) {
-    monitorAudio.muted = false;
-    ensureRemoteAudioPlaying();
-  }
   // Get remote audio tracks directly from WebRTC receivers — this works even on
   // Android where ontrack fires without ev.streams and srcObject may be null.
   let audioTracks = [];
@@ -9494,6 +9490,20 @@ async function _startVoicemail() {
   };
   _vmRec.start(1000);
   _vmActive = true;
+  // A streamless WebRTC receiver may be recording even with no speaker source.
+  // Use one playback element and the exact track selected by the recorder.
+  try {
+    const speaker = document.getElementById('remoteAudio');
+    if (!speaker.srcObject?.getAudioTracks().includes(incoming)) {
+      setupRemoteGainNode(recordStream);
+    }
+    speaker.muted = false;
+    speaker.play().catch(error => {
+      if (!_vmActive || error.name === 'AbortError') return;
+      entry('Tap to enable voicemail audio: ' + error.message, 'sys');
+      showAudioUnlockBtn();
+    });
+  } catch(error) { entry('Voicemail speaker: ' + error.message, 'err'); }
   // Configured voicemail recording limit
   _vmMaxTimer = setTimeout(() => {
     if (_vmActive) {
