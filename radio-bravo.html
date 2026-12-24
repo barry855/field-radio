@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-23 20:28 UTC | BRAVO V.129 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-24 14:43 UTC | BRAVO V.130 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2640,6 +2640,24 @@ if (navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator
   html.android-radio body:not(.app-fullscreen) header .header-right-btns { flex: 0 1 auto; }
 }
 </style>
+<style>
+body .shell header.screening-call,
+body .shell header.screening-call .header-right-btns {
+  flex-wrap: wrap !important;
+  height: auto !important;
+  max-height: none !important;
+  flex-shrink: 0;
+}
+header.screening-call #ownerLiveBtn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  background: #075236;
+  color: white;
+}
+</style>
 </head>
 <body>
 
@@ -2701,7 +2719,7 @@ if (navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator
     </div>
     <div class="header-right-btns">
       <button class="header-action-btn go-live-style" id="ownerLiveBtn" onclick="answerOwnVoicemailLive()" title="Take this call live now" style="display:none;" hidden aria-hidden="true">GO LIVE</button>
-      <button class="header-action-btn go-live-style" id="answerLiveBtn" onclick="requestLiveSession()" title="Receiver controls live switching" style="display:none;">GO LIVE</button>
+
       <button class="header-action-btn" id="fsControlsBtn" onclick="toggleFsControlsView()" title="Show/hide on-screen controls" style="display:none;">SHOW CONTROLS</button>
       <button class="header-action-btn" id="headerRefreshBtn" onclick="refreshScreen()" title="Refresh / Reconnect">↺ Refresh</button>
       <button class="header-action-btn leave-style" id="leaveChatBtn" onclick="leaveSession()" title="Hang up session">✕ Hang Up</button>
@@ -3275,7 +3293,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '129'; // login screen shows generated version beside station label
+const VERSION = '130'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4295,6 +4313,7 @@ function _isDeliberateLiveClick(event) {
 }
 
 function _touchShouldIgnoreAnsweringState() {
+  if (_canTakeIncomingCall()) return true;
   return linked && (_alphaAnsweringAvailable || (!_attended && (_ringing || _vmActive)));
 }
 
@@ -4315,6 +4334,7 @@ document.addEventListener('click', event => {
 });
 
 function syncControls() {
+  _setOwnerLiveAvailable(true);
   const d2 = document.getElementById('duplexBar2');
   if (d2) { d2.textContent = duplexBar.textContent; d2.className = duplexBar.className; }
 }
@@ -9185,6 +9205,7 @@ let _ringStartPending = false;
 function _startRing() {
   _stopRing();
   _ringing = true;
+  _setOwnerLiveAvailable(true);
   entry('📞 Ringing locally (' + _LOCAL_RING_TIMES + 'x) — VM timer starts after', 'sys');
   try { dcSend({ __control: 'ring', active: true }); } catch(e) {}
   _localRingCount = 0;
@@ -9299,13 +9320,17 @@ function _playRingTone() {
   else { doPlay(); }
 }
 
+function _canTakeIncomingCall() {
+  return linked && _answeringCallReceiver && !_attended && !leftPermanently && _vmCallStart > 0;
+}
 function _setOwnerLiveAvailable(available) {
   const button = document.getElementById('ownerLiveBtn');
   if (!button) return;
-  const show = available && _answeringCallReceiver && !_attended;
+  const show = available && _canTakeIncomingCall();
   button.hidden = !show;
   button.style.display = show ? 'inline-flex' : 'none';
   button.setAttribute('aria-hidden', String(!show));
+  button.closest('header')?.classList.toggle('screening-call', show);
 }
 
 function _finishOwnerLiveTakeover() {
@@ -9321,7 +9346,7 @@ function _finishOwnerLiveTakeover() {
 }
 
 function answerOwnVoicemailLive() {
-  if (!linked || !_answeringCallReceiver || _attended) return;
+  if (!_canTakeIncomingCall()) return;
   // Interrupt both copies before starting live media or finalizing the message.
   try { dcSend({ __control: 'voicemailGreeting', active: false }); } catch(e) {}
   _stopVoicemailPrompt();
@@ -9518,6 +9543,7 @@ function _stopVoicemail() {
 function _onCallConnected() {
   _attended = false;
   _vmCallStart = Date.now();
+  _setOwnerLiveAvailable(true);
   if (_answeringCallReceiver) {
     if (dataConn && dataConn.open) _startRing();
     else _ringStartPending = true;
