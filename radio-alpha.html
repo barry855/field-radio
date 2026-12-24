@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-24 20:21 UTC | ALPHA V.131 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-24 21:09 UTC | ALPHA V.132 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3341,7 +3341,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '131'; // login screen shows generated version beside station label
+const VERSION = '132'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3610,7 +3610,7 @@ async function presenceWrite(myKey) {
       ts: Date.now(),
       peerId: MY_ID,
       role: 'alpha',
-      receiverReady: !!(_answeringMachineMode && peer && peer.open && !linked && !call),
+      receiverReady: !!((_answeringMachineMode || _waitingAfterRemoteLeave) && peer && peer.open && !peer.disconnected && !leftPermanently && !linked && !call),
       answering: _answeringMachineMode === true || _waitingAfterRemoteLeave === true
     });
     await fetch(FB_URL + '/presence/' + myKey + '.json', {
@@ -4127,8 +4127,9 @@ function scrollToBottom(force) {
 function setStatus(state) {
   entry('STATUS: ' + state, 'sys');
   linkLed.className = 'led';
-  if (state !== 'linked' && state !== 'voicemail') updateRouteLabel('--', 'Not connected');
+  if (state !== 'linked' && state !== 'voicemail' && state !== 'answering' && state !== 'remote-answering') updateRouteLabel('--', 'Not connected');
   if (state === 'answering')      { linkLed.classList.add('on-cyan');   statusEl.textContent = 'ANSWERING';     document.title = radioText('ANSWERING - ALPHA - Field Radio v6'); }
+  else if (state === 'remote-answering') { linkLed.classList.add('on-amber'); statusEl.textContent = 'LEAVE MESSAGE'; document.title = radioText('LEAVE MESSAGE - ALPHA - Field Radio'); }
   else if (state === 'calling')   { linkLed.classList.add('on-yellow'); statusEl.textContent = 'CALLING...';    document.title = radioText('CALLING... - ALPHA - Field Radio v6'); }
   else if (state === 'connecting'){ linkLed.classList.add('on-blue');   statusEl.textContent = 'CONNECTING...'; document.title = radioText('CONNECTING... - ALPHA - Field Radio v6'); }
   else if (state === 'reachable') { linkLed.classList.add('on-amber-flash'); statusEl.textContent = 'WAITING';  document.title = radioText('WAITING - ALPHA - Field Radio v6'); }
@@ -4150,8 +4151,8 @@ function _startVmCountdown(seconds, showCallerNotice) {
     const left = Math.max(0, Math.ceil((_vmCountdownEndsAt - Date.now()) / 1000));
     const clock = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
     linkLed.className = 'led on-amber-flash';
-    statusEl.textContent = 'WAITING ' + clock;
-    document.title = 'WAITING ' + clock + radioText(' - ALPHA - Field Radio');
+    statusEl.textContent = 'VOICEMAIL ' + clock;
+    document.title = 'VOICEMAIL ' + clock + radioText(' - ALPHA - Field Radio');
     if (_vmCountdownNoticeEl) {
       _vmCountdownNoticeEl.textContent = 'VOICEMAIL RECORDING WILL START IN ' + left + (left === 1 ? ' SECOND' : ' SECONDS');
     }
@@ -7700,8 +7701,8 @@ function attachDataConn(dc) {
           _bravoAnsweringAvailable = true;
           updateRemoteVideoState(false, false);
           if (localStream) { _parkCameraStream(localStream); updateLocalVideoState(); sendVideoState(); }
-          setStatus('reachable');
-          duplexBar.textContent = radioText('WAITING FOR BRAVO - TELEPHONE RINGING');
+          setStatus('remote-answering');
+          duplexBar.textContent = radioText('BRAVO ANSWERING — LEAVE A MESSAGE');
           duplexBar.className = 'duplex-overlay waiting';
           syncControls();
         } else if (!_bravoRequestedLive) {
@@ -7716,8 +7717,8 @@ function attachDataConn(dc) {
           _bravoAnsweringAvailable = true;
           updateRemoteVideoState(false, false);
           if (localStream) { _parkCameraStream(localStream); updateLocalVideoState(); sendVideoState(); }
-          setStatus('reachable');
-          duplexBar.textContent = radioText('WAITING FOR BRAVO - TELEPHONE RINGING');
+          setStatus('remote-answering');
+          duplexBar.textContent = radioText('BRAVO ANSWERING — LEAVE A MESSAGE');
           duplexBar.className = 'duplex-overlay waiting';
           _startRemoteRingTone();
         } else { _stopRemoteRingTone(); }
@@ -8426,8 +8427,8 @@ function markLinked() {
   // The data-channel role announcement may arrive before the media stream.
   // Preserve WAITING instead of overwriting it with the normal LIVE display.
   if (_bravoAnsweringAvailable) {
-    setStatus('reachable');
-    duplexBar.textContent = radioText('WAITING FOR BRAVO - TELEPHONE RINGING');
+    setStatus('remote-answering');
+    duplexBar.textContent = radioText('BRAVO ANSWERING — LEAVE A MESSAGE');
     duplexBar.className = 'duplex-overlay waiting';
   } else if (_answeringMachineMode && !_attended) {
     // _onCallConnected() has started Alpha's unattended ring/VM sequence.
