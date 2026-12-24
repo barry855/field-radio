@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-24 14:43 UTC | BRAVO V.130 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-24 20:21 UTC | BRAVO V.131 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3072,7 +3072,7 @@ header.screening-call #ownerLiveBtn {
       </div>
       <div class="speech-btn-row" id="speechBtnRow3">
       <span class="sbr-label">Text To Speech:</span>
-      <select id="ttsVoiceSelect" title="TTS voice for spoken output"></select>
+      <select id="ttsVoiceSelect" title="TTS voice for spoken output"></select><small id="ttsLocaleHint" role="status" hidden style="flex-basis:100%;white-space:normal;color:#ffd966"></small>
       <button id="speechTtsBtn" onclick="toggleTts()" title="Toggle auto-speak for incoming messages">TTS Off</button>
       </div>
       </div>
@@ -3293,7 +3293,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '130'; // login screen shows generated version beside station label
+const VERSION = '131'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -11931,25 +11931,34 @@ function _voiceFriendlyFallback(v) {
   return (name + (gender ? ' ' + gender : '') + ' ' + v.lang).trim();
 }
 
+let _ttsLocale = '';
+function _applyVoiceChoice(sel, voices) {
+  _ttsLocale = ['pt-BR','pt-PT'].includes(sel.value) ? sel.value : '';
+  _ttsVoice = _ttsLocale
+    ? voices.find(v => v.lang.replace('_','-').toLowerCase() === _ttsLocale.toLowerCase()) || null
+    : voices[parseInt(sel.value,10)] || null;
+  const hint = document.getElementById('ttsLocaleHint');
+  hint.hidden = !_ttsLocale || !!_ttsVoice;
+  hint.textContent = hint.hidden ? '' : 'No ' + sel.selectedOptions[0].text + ' voice listed. Install the voice on your device and reload if speech sounds wrong.';
+}
 function _populateTtsVoices() {
   const sel = document.getElementById('ttsVoiceSelect');
   if (!sel || !window.speechSynthesis) return;
   const voices = speechSynthesis.getVoices();
-  if (!voices.length) return;
   const prev = sel.value;
-  sel.innerHTML = '<option value="">— voice —</option>';
+  sel.innerHTML = '<option value="">— voice —</option><option value="pt-BR">Portuguese (Brazil)</option><option value="pt-PT">Portuguese (Portugal)</option>';
   voices.forEach((v, i) => {
     const opt = document.createElement('option');
     opt.value = i;
     const known = _VOICE_FRIENDLY[v.name];
     opt.textContent = known ? known.label : _voiceFriendlyFallback(v);
+    if (/^pt([-_]|$)/i.test(v.lang)) opt.textContent = 'Portuguese · ' + opt.textContent;
     opt.title = v.name + ' (' + v.lang + ')';
     sel.appendChild(opt);
   });
   if (prev && sel.querySelector('option[value="'+prev+'"]')) sel.value = prev;
   sel.onchange = function() {
-    const idx = parseInt(this.value);
-    _ttsVoice = isNaN(idx) ? null : speechSynthesis.getVoices()[idx] || null;
+    _applyVoiceChoice(this, voices);
     try { localStorage.setItem('bravo_tts_voice', this.value); } catch(e) {}
   };
   try {
@@ -11957,10 +11966,9 @@ function _populateTtsVoices() {
     const saved = localStorage.getItem('bravo_tts_voice') ?? (preferredVoice >= 0 ? String(preferredVoice) : '');
     if (saved && sel.querySelector('option[value="'+saved+'"]')) {
       sel.value = saved;
-      const idx = parseInt(saved);
-      _ttsVoice = isNaN(idx) ? null : voices[idx] || null;
     }
   } catch(e) {}
+  _applyVoiceChoice(sel, voices);
 }
 if (window.speechSynthesis) {
   speechSynthesis.onvoiceschanged = _populateTtsVoices;
@@ -12055,7 +12063,7 @@ function ttsSpeak(text, lang) {
   _ttsClearResumeTimer();
   ss.cancel();
 
-  const _ttsLang = lang || _myLang || ((RADIO.language || navigator.language) || 'en');
+  const _ttsLang = _ttsLocale || (/^pt([-_]|$)/i.test(_ttsVoice?.lang) && _ttsVoice.lang) || lang || _myLang || ((RADIO.language || navigator.language) || 'en');
   const _chunks = _ttsChunkText(text);
   let _idx = 0;
   const _myGen = ++_ttsGen;
