@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-23 20:28 UTC | ALPHA V.129 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-24 14:43 UTC | ALPHA V.130 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2687,6 +2687,24 @@ if (navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator
   html.android-radio body:not(.app-fullscreen) header .header-right-btns { flex: 0 1 auto; }
 }
 </style>
+<style>
+body .shell header.screening-call,
+body .shell header.screening-call .header-right-btns {
+  flex-wrap: wrap !important;
+  height: auto !important;
+  max-height: none !important;
+  flex-shrink: 0;
+}
+header.screening-call #ownerLiveBtn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  background: #075236;
+  color: white;
+}
+</style>
 </head>
 <body>
 
@@ -3323,7 +3341,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '129'; // login screen shows generated version beside station label
+const VERSION = '130'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4266,6 +4284,7 @@ let miniVideoVisible = RADIO.miniCam;
 const msgBadge = document.getElementById('msgBadge');
 
 function syncControls() {
+  _setOwnerLiveAvailable(true);
   // Keep remote tab's duplex bar in sync with local tab's
   const d2 = document.getElementById('duplexBar2');
   if (d2) { d2.textContent = duplexBar.textContent; d2.className = duplexBar.className; }
@@ -8084,6 +8103,8 @@ function answerCall(c) {
   clearTimeout(_callProbeTimer); _callProbeTimer = null;
   if (_answeringMachineMode) {
     _peerGeneration++; // cancel outbound work left from the calling phase
+    // A replacement incoming call can arrive before the old close event.
+  _attended = _bravoRequestedLive = _liveTakeoverRequested = false;
     if (call && call !== c) {
       try { call.off('close'); call.off('error'); call.close(); } catch(e) {}
     }
@@ -9435,6 +9456,7 @@ let _ringStartPending = false;
 function _startRing() {
   _stopRing();
   _ringing = true;
+  _setOwnerLiveAvailable(true);
   entry('📞 Ringing locally (' + _LOCAL_RING_TIMES + 'x) — VM timer starts after', 'sys');
   try { dcSend({ __control: 'ring', active: true }); } catch(e) {}
   _localRingCount = 0;
@@ -9519,9 +9541,17 @@ function _stopRing(startingVoicemail = false) {
   _ringing = false;
 }
 
+function _canTakeIncomingCall() {
+  return linked && _answeringMachineMode && !_attended && !leftPermanently && _vmCallStart > 0;
+}
 function _setOwnerLiveAvailable(available) {
   const button = document.getElementById('ownerLiveBtn');
-  if (button) button.style.display = available ? '' : 'none';
+  if (!button) return;
+  const show = available && _canTakeIncomingCall();
+  button.hidden = !show;
+  button.style.display = show ? 'inline-flex' : 'none';
+  button.setAttribute('aria-hidden', String(!show));
+  button.closest('header')?.classList.toggle('screening-call', show);
 }
 
 function _finishOwnerLiveTakeover() {
@@ -9546,7 +9576,7 @@ function _finishOwnerLiveTakeover() {
 }
 
 function answerOwnVoicemailLive() {
-  if (!linked) return;
+  if (!_canTakeIncomingCall()) return;
   // Interrupt both copies before starting live media or finalizing the message.
   try { dcSend({ __control: 'voicemailGreeting', active: false }); } catch(e) {}
   _stopVoicemailPrompt();
@@ -9575,6 +9605,7 @@ function _isDeliberateLiveClick(event) {
 }
 
 function _touchShouldIgnoreAnsweringState() {
+  if (_canTakeIncomingCall()) return true;
   return linked && (_bravoAnsweringAvailable || (_answeringMachineMode && !_attended && (_ringing || _vmActive)));
 }
 
@@ -9785,6 +9816,7 @@ function _stopVoicemail() {
 function _onCallConnected() {
   if (!_liveTakeoverRequested) _attended = false;
   _vmCallStart = Date.now();
+  _setOwnerLiveAvailable(true);
   if (_answeringMachineMode) {
     _setAnsweringMicSuppressed(true);
     if (dataConn && dataConn.open) _startRing();
