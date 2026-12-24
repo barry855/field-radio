@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-24 20:21 UTC | BRAVO V.131 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-24 21:09 UTC | BRAVO V.132 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3293,7 +3293,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '131'; // login screen shows generated version beside station label
+const VERSION = '132'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4037,10 +4037,11 @@ function scrollToBottom(force) {
 function setStatus(state) {
   entry('STATUS: ' + state, 'sys');
   linkLed.className = 'led';
-  if (state !== 'linked' && state !== 'voicemail') updateRouteLabel('--', 'Not connected');
+  if (state !== 'linked' && state !== 'voicemail' && state !== 'answering' && state !== 'remote-answering') updateRouteLabel('--', 'Not connected');
   if (state === 'standby')        { linkLed.classList.add('on-cyan');   statusEl.textContent = 'STANDBY';       document.title = radioText('STANDBY - BRAVO - Field Radio v6'); }
   else if (state === 'connecting'){ linkLed.classList.add('on-blue');   statusEl.textContent = 'CONNECTING...'; document.title = radioText('CONNECTING... - BRAVO - Field Radio v6'); }
   else if (state === 'reachable') { linkLed.classList.add('on-amber-flash'); statusEl.textContent = 'WAITING';  document.title = radioText('WAITING - BRAVO - Field Radio v6'); }
+  else if (state === 'answering') { linkLed.classList.add('on-cyan'); statusEl.textContent = 'ANSWERING'; document.title = radioText('ANSWERING - BRAVO - Field Radio'); }
   else if (state === 'calling')   { linkLed.classList.add('on-yellow'); statusEl.textContent = 'CALLING...';  document.title = radioText('CALLING... - BRAVO - Field Radio v6'); }
   else if (state === 'linked')    { linkLed.classList.add('on-green');  statusEl.textContent = 'LIVE';          document.title = radioText('LIVE - BRAVO - Field Radio v6'); }
   else if (state === 'remote-answering') { linkLed.classList.add('on-amber'); statusEl.textContent = 'LEAVE MESSAGE'; document.title = radioText('LEAVE MESSAGE - BRAVO - Field Radio v6'); }
@@ -4061,8 +4062,8 @@ function _startVmCountdown(seconds, showCallerNotice) {
     const left = Math.max(0, Math.ceil((_vmCountdownEndsAt - Date.now()) / 1000));
     const clock = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
     linkLed.className = 'led on-amber-flash';
-    statusEl.textContent = 'WAITING ' + clock;
-    document.title = 'WAITING ' + clock + radioText(' - BRAVO - Field Radio');
+    statusEl.textContent = 'VOICEMAIL ' + clock;
+    document.title = 'VOICEMAIL ' + clock + radioText(' - BRAVO - Field Radio');
     if (_vmCountdownNoticeEl) {
       _vmCountdownNoticeEl.textContent = 'VOICEMAIL RECORDING WILL START IN ' + left + (left === 1 ? ' SECOND' : ' SECONDS');
     }
@@ -4266,8 +4267,8 @@ function _setCallerGreetingMicSuppressed(suppressed) {
 
 function _applyBravoLinkedDisplay(logConnection) {
   if (_answeringCallReceiver && !_attended) {
-    setStatus('reachable');
-    duplexBar.textContent = radioText('WAITING FOR ALPHA');
+    setStatus(_vmActive ? 'voicemail' : 'answering');
+    duplexBar.textContent = _vmActive ? 'RECORDING VOICEMAIL' : 'ANSWERING - INCOMING CALL';
     duplexBar.className = 'duplex-overlay waiting';
     if (logConnection) entry('Linked as Bravo answering receiver - camera remains off', 'ok');
     syncControls();
@@ -7078,6 +7079,7 @@ let _alphaAnsweringDialBlocked = false;
 
 function _suppressAlphaAnsweringDial(reason) {
   _alphaAnsweringDialSuppressedPeerId = REMOTE_ID || _alphaAnsweringSeenPeerId || '';
+  _receiverSample = null;
   _alphaAnsweringDialBlocked = true;
   // Keep polling for a replacement Alpha ID while suppressing the failed one.
   clearTimeout(_callProbeTimer); _callProbeTimer = null;
@@ -7161,7 +7163,9 @@ function _retryBravoAttempt() {
 
 let _receiverSample = null;
 function _checkReceiverConflict(data) {
-  if (_refreshResumeRole !== 'answerer' || linked || call || leftPermanently ||
+  const retrySamePeer = _alphaAnsweringDialBlocked && data.peerId === _alphaAnsweringDialSuppressedPeerId;
+  if ((!retrySamePeer && _refreshResumeRole !== 'answerer') || linked || call || leftPermanently ||
+      _answeringCallReceiver || _vmResetPending || peerRefreshing || !peer?.open ||
       data.answering !== true || data.receiverReady !== true) {
     _receiverSample = null;
     return;
@@ -7172,10 +7176,12 @@ function _checkReceiverConflict(data) {
     return;
   }
   if (Number(data.ts) - _receiverSample.ts >= 4000) {
+    _alphaAnsweringDialBlocked = false;
+    _alphaAnsweringDialSuppressedPeerId = '';
     _refreshResumeRole = null;
     _refreshRoleLockUntil = 0;
     _receiverSample = null;
-    entry('Both stations waiting after refresh — Bravo will call Alpha', 'sys');
+    entry('Two Alpha receiver heartbeats confirmed — Bravo will call Alpha', 'sys');
   }
 }
 
@@ -7201,6 +7207,7 @@ async function _refreshRemoteId() {
         return;
       }
       _lastRejectedRemoteId = '';
+      if (linked || _answeringCallReceiver || leftPermanently || peerRefreshing || _vmResetPending) return;
       _checkReceiverConflict(_d);
       const rawAnsweringNow = _d.answering === true && !(_refreshResumeRole === 'answerer' && Date.now() < _refreshRoleLockUntil);
       if (_alphaAnsweringDialSuppressedPeerId && candidateId !== _alphaAnsweringDialSuppressedPeerId) {
@@ -7388,9 +7395,8 @@ function _answerInboundAlphaCall(incoming, waitedMs) {
   _streamArrived = false;
   if (wasLinked) entry('Re-answering call from Alpha (reconnect)…', 'sys');
   stopQualityPolling();
-  updateRouteLabel('Checking', radioText('Waiting for Alpha media connection'));
-  setStatus('reachable');
-  duplexBar.textContent = radioText('WAITING FOR ALPHA');
+  setStatus('connecting');
+  duplexBar.textContent = radioText('CONNECTING TO ALPHA');
   duplexBar.className = 'duplex-overlay waiting';
   syncControls();
   if (localStream) {
@@ -7403,6 +7409,17 @@ function _answerInboundAlphaCall(incoming, waitedMs) {
   entry('DIAG: answering with ' + answerStream.getTracks().length + ' tracks (audio=' + answerStream.getAudioTracks().length + ' video=' + answerStream.getVideoTracks().length + ')', 'sys');
   incoming.answer(answerStream);
   attachCall(incoming);
+  // An abandoned incoming offer must not permanently stop role polling.
+  if (!linked && call === incoming) {
+    _dialWatchdogTimer = setTimeout(() => {
+      if (linked || call !== incoming || !_answeringCallReceiver || leftPermanently || peerRefreshing) return;
+      entry('Incoming Alpha call did not link — resuming receiver checks', 'sys');
+      _closeBravoAttempt();
+      _answeringCallReceiver = false;
+      _showWaitingForAlpha();
+      _startAlphaRolePoll();
+    }, RADIO.answerAfterSeconds * 1000);
+  }
 }
 
 function startPeer() {
