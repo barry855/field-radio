@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-24 21:09 UTC | BRAVO V.132 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-25 17:54 UTC | BRAVO V.133 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3293,7 +3293,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '132'; // login screen shows generated version beside station label
+const VERSION = '133'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -7114,6 +7114,7 @@ function _showWaitingForAlpha(reason) {
   }
 }
 
+let _waitAfterCallerHangup = false;
 let bravoDeadline = 0, bravoExpiry = null, bravoRetryAt = 0;
 function _resetBravoWindow() {
   clearTimeout(bravoExpiry);
@@ -7307,6 +7308,7 @@ function dial() {
   if (linked || call || _answeringCallReceiver || leftPermanently || _alphaAnsweringDialBlocked ||
       Date.now() < bravoRetryAt || !_remoteIdConfirmed || !_alphaAnsweringAvailable) return;
   if (bravoDeadline && Date.now() >= bravoDeadline) return _expireBravoWindow();
+  _waitAfterCallerHangup = false;
   _startBravoCallProbe('Checking Alpha answering machine');
   clearTimeout(retryTimer);
   clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
@@ -7373,6 +7375,7 @@ function _answerInboundAlphaCall(incoming, waitedMs) {
     return;
   }
   _resetBravoWindow();
+  _waitAfterCallerHangup = false;
   _answeringCallReceiver = true;
   _refreshResumeRole = null;
   _refreshRoleLockUntil = 0;
@@ -7461,7 +7464,8 @@ function startPeer() {
   peer.on('open', id => {
     _unavailIdRetries = 0; // ID claimed — reset backoff
     entry('Radio online [' + id + ']', 'ok');
-    _startBravoCallProbe('Bravo online - checking for Alpha before waiting');
+    if (_waitAfterCallerHangup) _showWaitingForAlpha('Ready for the next caller');
+    else _startBravoCallProbe('Bravo online - checking for Alpha before waiting');
     // One-way call ownership avoids a WebRTC glare race: ALPHA always places
     // the live call. If ALPHA publishes answering=true, BRAVO takes over and
     // calls the answering machine instead.
@@ -8813,6 +8817,18 @@ function handleRemoteLeave() {
   if (_ro) _ro.classList.remove('active');  // hide it if visible
   leftPermanently = false; // we haven't left yet, remote did
   remotePeerLeft = true;
+  if (_answeringCallReceiver || _vmResetPending || _waitAfterCallerHangup) {
+    _waitAfterCallerHangup = true;
+    _resetBravoWindow();
+    linked = false;
+    _ownerTakeoverPending = false;
+    setStatus('reachable');
+    duplexBar.textContent = radioText('WAITING FOR ALPHA');
+    duplexBar.className = 'duplex-overlay waiting';
+    _setOwnerLiveAvailable(false);
+    _onCallEnded();
+    syncControls();
+  }
   if (!_keepingOfflinePreview() && !(recLocal && recLocal.state === 'recording')) _setCameraActive(false, 'live session');
   // Clear remote video immediately
   ['remoteVideo'].forEach(id => {
@@ -8828,6 +8844,7 @@ function handleRemoteLeave() {
   stopQualityPolling();
   stopAudioWatchdog();
   entry('Remote user left the session', 'sys');
+  if (_vmResetPending) return;
   // If voicemail is mid-recording, let onstop finish saving then reset.
   if (_vmActive) {
     _vmResetPending = true;
@@ -8871,6 +8888,7 @@ function onDrop() {
   _pendingCue = null;
   _stopVoicemailPrompt();
   _stopRemoteRingTone(); // safety: stop caller-side ring if link drops mid-ring
+  if (_answeringCallReceiver) _waitAfterCallerHangup = true;
   _resetBravoWindow();
   _onCallEnded();        // log call, stop ring/voicemail, clear timers
   saveSpeechDraft();
