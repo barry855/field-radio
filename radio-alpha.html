@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-24 21:09 UTC | ALPHA V.132 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-25 17:54 UTC | ALPHA V.133 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3341,7 +3341,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '132'; // login screen shows generated version beside station label
+const VERSION = '133'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -8685,8 +8685,8 @@ function attachCall(c) {
       clearTimeout(retryTimer);
       if (_answeringMachineMode) {
         entry('Answering-machine call ended before link — waiting for Bravo to call again', 'sys');
-        setStatus('answering');
-        duplexBar.textContent = 'ANSWERING MACHINE';
+        setStatus('reachable');
+        duplexBar.textContent = radioText('WAITING FOR BRAVO');
         duplexBar.className = 'duplex-overlay';
       } else {
         entry('Call rejected before link — redialling in 3s…', 'sys');
@@ -8982,6 +8982,17 @@ function handleRemoteLeave() {
   clearTimeout(dropTimer);  // prevent onDrop's grace-period timer from showing reconnect screen
   leftPermanently = false; // we haven't left yet, remote did
   remotePeerLeft = true;
+  if (_answeringMachineMode) {
+    
+    linked = false;
+    _ownerTakeoverPending = false;
+    setStatus('reachable');
+    duplexBar.textContent = radioText('WAITING FOR BRAVO');
+    duplexBar.className = 'duplex-overlay waiting';
+    _setOwnerLiveAvailable(false);
+    _onCallEnded();
+    syncControls();
+  }
   if (!_keepingOfflinePreview() && !(recLocal && recLocal.state === 'recording')) _setCameraActive(false, 'live session');
   // Clear remote video immediately
   ['remoteVideo','miniRemoteVideo'].forEach(id => {
@@ -9002,11 +9013,7 @@ function handleRemoteLeave() {
   stopAudioWatchdog();
   entry('Remote user left the session', 'sys');
   if (_answeringMachineMode) {
-    if (_vmActive) {
-      _vmResetPending = true;
-      _stopVoicemail();
-      return;
-    }
+    if (_vmResetPending) return;
     saveRecordingIfActive();
     linked = false;
     _iceReady = false;
@@ -9110,8 +9117,8 @@ function onDrop() {
     if (el) { el.classList.remove('no-video'); el.classList.add('stale'); }
   });
   if (_answeringMachineMode) {
-    setStatus('answering');
-    duplexBar.textContent = 'ANSWERING MACHINE';
+    setStatus('reachable');
+    duplexBar.textContent = radioText('WAITING FOR BRAVO');
     duplexBar.className = 'duplex-overlay';
     syncControls();
     if (leftPermanently || _vmResetPending) return;
