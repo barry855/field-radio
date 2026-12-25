@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-25 17:54 UTC | BRAVO V.133 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-25 19:05 UTC | BRAVO V.134 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3293,7 +3293,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '133'; // login screen shows generated version beside station label
+const VERSION = '134'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3538,9 +3538,11 @@ async function _decryptPresence(code, env) {
 }
 
 async function presenceWrite(myKey) {
+  if (leftPermanently) return;
   try {
     const code = presenceCode || myKey.split('-').slice(1).join('-');
     const env  = await _encryptPresence(code, { ts: Date.now(), peerId: MY_ID, role: 'bravo' });
+    if (leftPermanently) return;
     await fetch(FB_URL + '/presence/' + myKey + '.json', {
       method: 'PUT',
       body: JSON.stringify(env)
@@ -7349,7 +7351,7 @@ function dial() {
   }
   const _cs = getCallStream({ video: 'standby' });
   const c = peer.call(REMOTE_ID, _cs);
-  attachCall(c);
+  attachCall(c, true);
   openDataConn();
   // Watchdog: if no stream in 90s, redial
   clearTimeout(_dialWatchdogTimer);
@@ -7585,7 +7587,7 @@ function attachDataConn(dc) {
       if (f.__control === 'hello') { acceptStationHello(f, 'ALPHA'); return; }
       if (f.__control === 'video') { _applyRemoteVideoControl(f.enabled, f.hasTrack !== false); return; }
       if (f.__control === 'recordingStatus') { rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); return; }
-      if (f.__control === 'leave') { rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); handleRemoteLeave(); return; }
+      if (f.__control === 'leave') { rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); if (!dataConn || dc === dataConn) handleRemoteLeave(); return; }
       // clearChat control intentionally not handled — CLEAR is local-only on each unit.
       if (f.__control === 'deleteMsg') { deleteBubble(f.ts, false); return; }
       if (f.__control === 'liveSession') {
@@ -8339,7 +8341,9 @@ function markLinked() {
   startAudioWatchdog();
 }
 
-function attachCall(c) {
+let _outgoingSession = false;
+function attachCall(c, outgoing = false) {
+  _outgoingSession = outgoing;
   call = c;
   _remoteHelloOk = !!c._presenceConfirmed;
   if (_remoteHelloOk) entry('Station gate satisfied by confirmed inbound Alpha call', 'sys');
@@ -8591,6 +8595,8 @@ function leaveSession() {
   _stopVoicemailPrompt();
   saveSessionSnapshot();
   leftPermanently = true;
+  stopPresencePolling();
+  if (MY_ID) presenceClear(MY_ID.replace(/-[0-9a-f]{4}$/, ''));
   const recordStatus = getLoggedOutRecordingStatus();
   clearTimeout(_startupCameraRecoveryTimer); _startupCameraRecoveryTimer = null;
   // Privacy: release video immediately.  Audio/data may remain for the brief
@@ -8750,6 +8756,8 @@ function formatLoggedOutRecordingText(status) {
 }
 
 function _doLeave() {
+  _stopRing();
+  _stopVoicemail();
   const recordStatus = getLoggedOutRecordingStatus();
   saveRecordingIfActive(true);
   clearTimeout(_raPlayTimer); _raPlayTimer = null;  // cancel any pending audio play attempt
@@ -8774,10 +8782,15 @@ function _doLeave() {
   });
   const ra = document.getElementById('remoteAudio');
   if (ra) { try { ra.pause(); ra.srcObject = null; } catch(e){} }
-  // Close peer connection
-  if (call)  { try { call.close();  } catch(e){} call = null; }
-  if (dataConn) { try { dataConn.close(); } catch(e){} dataConn = null; }
-  if (peer)  { try { peer.destroy(); } catch(e){} peer = null; }
+  // Local media has stopped. Let the leave packet drain before closing signalling.
+  const endingCall = call, endingDC = dataConn, endingPeer = peer;
+  call = dataConn = peer = null;
+  stopRecordingStatusSync();
+  setTimeout(() => {
+    try { endingDC?.close(); } catch(e) {}
+    try { endingCall?.close(); } catch(e) {}
+    try { endingPeer?.destroy(); } catch(e) {}
+  }, 250);
   linked = false;
   _iceReady = false; _streamArrived = false;
   // Always show the ended screen — never call window.close() as Android Chrome
@@ -8794,7 +8807,51 @@ function _doLeave() {
     + '</div>';
 }
 
+function _restartCallerAfterHangup() {
+  _outgoingSession = false;
+  stopRecordingStatusSync();
+  linked = remotePeerLeft = _iceReady = _streamArrived = _remoteHelloOk = false;
+  _refreshResumeRole = null;
+  _refreshRoleLockUntil = 0;
+  _remoteIdConfirmed = _attended = _ownerTakeoverPending = _liveCuePlayed = false;
+  _vmCallStart = 0;
+  _vmCapturedStream = null;
+  _pendingChatMsg = null;
+  _stopVmCountdown();
+  _setOwnerLiveAvailable(false);
+  clearInterval(_reconnectCountdownTimer);
+  document.getElementById('reconnectOverlay')?.classList.remove('active');
+  clearTimeout(_startupCameraRecoveryTimer);
+  clearTimeout(_raPlayTimer);
+  clearTimeout(retryTimer);
+  clearTimeout(_dialWatchdogTimer);
+  clearTimeout(_callProbeTimer);
+  saveRecordingIfActive();
+  const old = call, dc = dataConn;
+  call = dataConn = null;
+  pendingDC = false;
+  try { old?.close(); } catch(e) {}
+  try { dc?.close(); } catch(e) {}
+  clearTimeout(dropTimer);
+  clearRemoteRecordingStatus();
+  entry('Answerer hung up — starting a fresh calling cycle', 'sys');
+  _waitAfterCallerHangup = _answeringCallReceiver = _alphaLiveTakeoverRequested = false;
+  _callerGreetingMicSuppressed = false;
+  _setAnswerLiveAvailable(false);
+  _alphaAnsweringDialBlocked = false;
+  _alphaAnsweringDialSuppressedPeerId = _alphaAnsweringSeenPeerId = '';
+  _alphaAnsweringSeenSince = _alphaAnsweringRawTrueAt = 0;
+  _receiverSample = null;
+  clearInterval(_alphaRolePollTimer);
+  _resetBravoWindow();
+  _startBravoCallProbe('Bravo checking for Alpha after hang-up');
+  retryTimer = setTimeout(() => {
+    if (!linked && !call && !leftPermanently && !_answeringCallReceiver) _startAlphaRolePoll();
+  }, 800);
+}
+
 function handleRemoteLeave() {
+  if (leftPermanently) return;
   _pendingCue = null;
   _stopRemoteRingTone();
   _stopVoicemailPrompt();
@@ -8844,6 +8901,7 @@ function handleRemoteLeave() {
   stopQualityPolling();
   stopAudioWatchdog();
   entry('Remote user left the session', 'sys');
+  if (_outgoingSession) { _restartCallerAfterHangup(); return; }
   if (_vmResetPending) return;
   // If voicemail is mid-recording, let onstop finish saving then reset.
   if (_vmActive) {
@@ -11727,7 +11785,7 @@ window.addEventListener('pagehide', (ev) => {
     try { dcSend({ __control: 'leave', recordStatus: getLoggedOutRecordingStatus() }); } catch(e) {}
   }
   const code = presenceCode || (MY_ID ? MY_ID.replace(/^bravo-/, '').replace(/-[0-9a-f]{4}$/, '') : '');
-  if (code) presenceClear('bravo-' + code);
+  if (code && !leftPermanently) presenceClear('bravo-' + code);
   // Always release camera/mic so the OS indicator clears immediately
   if (localStream) {
     localStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
