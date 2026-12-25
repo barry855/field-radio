@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-25 20:05 UTC | ALPHA V.136 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-25 20:14 UTC | ALPHA V.137 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3341,7 +3341,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '136'; // login screen shows generated version beside station label
+const VERSION = '137'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4507,53 +4507,40 @@ async function toggleMiniChat() {
 
 // ── Draggable mini video overlays ────────────────────────────
 function makeDraggable(el) {
-  let startX, startY, origLeft, origTop;
-  el.addEventListener('mousedown', onDragStart);
-  el.addEventListener('touchstart', onDragStart, {passive: false});
-  function onDragStart(e) {
-    e.preventDefault();
-    const touch = e.touches ? e.touches[0] : e;
-    const rect = el.getBoundingClientRect();
+  let start = null, moved = false;
+  el.style.touchAction = 'none';
+  el.title = 'Click to swap local and remote views, drag to move';
+  el.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
+    moved = false;
+    start = {id:e.pointerId, x:e.clientX, y:e.clientY, left:el.offsetLeft, top:el.offsetTop};
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', e => {
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!moved && Math.hypot(dx, dy) < 8) return;
+    moved = true;
     const parent = el.offsetParent || document.body;
-    const pr = parent.getBoundingClientRect();
-    origLeft = rect.left - pr.left;
-    origTop  = rect.top  - pr.top;
-    startX = touch.clientX;
-    startY = touch.clientY;
-    el.style.right = 'auto';
-    el.style.bottom = 'auto';
-    el.style.left = origLeft + 'px';
-    el.style.top  = origTop  + 'px';
+    const bounds = parent.getBoundingClientRect();
+    const x = start.left + dx * parent.offsetWidth / (bounds.width || 1);
+    const y = start.top + dy * parent.offsetHeight / (bounds.height || 1);
     el.classList.add('dragging');
-    document.addEventListener('mousemove', onDragMove);
-    document.addEventListener('touchmove', onDragMove, {passive: false});
-    document.addEventListener('mouseup', onDragEnd);
-    document.addEventListener('touchend', onDragEnd);
-  }
-  function onDragMove(e) {
-    e.preventDefault();
-    const touch = e.touches ? e.touches[0] : e;
-    const dx = touch.clientX - startX;
-    const dy = touch.clientY - startY;
-    const parent = el.offsetParent || document.body;
-    const pr = parent.getBoundingClientRect();
-    const ps = window.getComputedStyle(parent);
-    const padL = parseFloat(ps.paddingLeft)  || 0;
-    const padT = parseFloat(ps.paddingTop)   || 0;
-    const padR = parseFloat(ps.paddingRight) || 0;
-    const padB = parseFloat(ps.paddingBottom)|| 0;
-    const maxLeft = pr.width  - padL - padR - el.offsetWidth;
-    const maxTop  = pr.height - padT - padB - el.offsetHeight;
-    el.style.left = Math.max(0, Math.min(maxLeft, origLeft + dx)) + 'px';
-    el.style.top  = Math.max(0, Math.min(maxTop,  origTop  + dy)) + 'px';
-  }
-  function onDragEnd() {
+    el.style.right = el.style.bottom = 'auto';
+    el.style.left = Math.max(0, Math.min(parent.clientWidth - el.offsetWidth, x)) + 'px';
+    el.style.top = Math.max(0, Math.min(parent.clientHeight - el.offsetHeight, y)) + 'px';
+  });
+  el.addEventListener('lostpointercapture', e => {
+    if (start?.id !== e.pointerId) return;
+    start = null;
     el.classList.remove('dragging');
-    document.removeEventListener('mousemove', onDragMove);
-    document.removeEventListener('touchmove', onDragMove);
-    document.removeEventListener('mouseup', onDragEnd);
-    document.removeEventListener('touchend', onDragEnd);
-  }
+  });
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    if (e.target.closest('button') || moved) return;
+    if (el.id === 'miniChatOverlay') toggleChatVideoView();
+    else switchTab(el.id === 'miniLocalOverlay' ? 'local' : 'remote');
+  });
 }
 ['miniLocalOverlay','miniRemoteOverlay','miniChatOverlay'].forEach(id => {
   const el = document.getElementById(id);
@@ -11845,7 +11832,7 @@ function _fsOnPress(event) {
   // apply unconditionally so pressing GO LIVE / SHOW CONTROLS / Hang Up etc.
   // doesn't also flip the fullscreen controls state underneath it.
   if (event.target && event.target.closest &&
-      event.target.closest('button,a,input,select,textarea,audio,[role="button"]')) return;
+      event.target.closest('button,a,input,select,textarea,audio,[role="button"],.mini-video-overlay')) return;
   if (_touchShouldIgnoreAnsweringState()) {
     if (event.cancelable) event.preventDefault();
     entry('Screen touched during voicemail/answering state - ignored', 'sys');
