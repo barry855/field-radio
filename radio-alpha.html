@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-25 19:05 UTC | ALPHA V.134 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-25 19:16 UTC | ALPHA V.135 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -3341,7 +3341,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '134'; // login screen shows generated version beside station label
+const VERSION = '135'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -8317,6 +8317,7 @@ function setVideoButtons(enabled) {
 }
 
 function updateLocalVideoState() {
+  _syncCameraMenus();
   const wrap = document.getElementById('localWrap');
   const track = localStream && localStream.getVideoTracks()[0];
   if (!wrap) return;
@@ -10783,7 +10784,7 @@ function _parkCameraStream(stream) {
     try { localVideo.pause(); } catch(e) {}
     localVideo.srcObject = null;
     localVideo.srcObject = new MediaStream(stream.getTracks());
-    try { localVideo.play(); } catch(e) {}
+    try { localVideo.play().catch(() => {}); } catch(e) {}
   }
 }
 
@@ -10922,7 +10923,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
       try { await localVideo.play(); } catch(e) {}
     }
     if (current && current !== replacement && !current._fieldRadioStandby) { try { current.stop(); } catch(e) {} }
-    if (preserveVideoOnUi) setVideoButtons(true);
+    if (preserveVideoOnUi) { setVideoButtons(true); _syncCameraMenus(); }
     else updateLocalVideoState();
     syncMiniVideos();
     if (!preserveVideoOnUi && !previewOnly) sendVideoState();
@@ -10948,9 +10949,10 @@ async function _activateOfflineRecordingCamera() {
       await new Promise(resolve => setTimeout(resolve, 250));
     }
     let cameraStream;
+    const savedId = await _getSavedCameraDeviceId();
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight } }, audio: false
+        video: { ...(savedId ? {deviceId: {exact: savedId}} : {}), width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight } }, audio: false
       });
     } catch(e) {
       cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -11593,7 +11595,33 @@ async function flipCamera() {
 // dropdown (laptop/desktop with multiple cameras), or nothing (single cam).
 let _flipCamDevices = []; // [{deviceId, label}]
 
+let _cameraMenuGeneration = 0;
+let _menuTrack;
+function _syncCameraMenus() {
+  const track = localStream?.getVideoTracks()[0];
+  const live = track && track.readyState !== 'ended' && !track._fieldRadioStandby && track !== screenTrack;
+  const id = live ? track.getSettings?.().deviceId : '';
+  let preferred = RADIO.cameraLabel;
+  try { preferred = localStorage.getItem('alpha_camera_label') || preferred; } catch(e) {}
+  const label = live ? track.label : preferred;
+  const matches = _flipCamDevices.filter(d => label && d.label === label);
+  const chosen = _flipCamDevices.find(d => id && d.deviceId === id) ||
+    (matches.length === 1 ? matches[0] : null);
+  document.querySelectorAll('select.flip-cam-select:not(.mic-input-select)').forEach(sel => {
+    sel.options[0].textContent = live ? (track.label || 'Active camera') : 'Automatic';
+    sel.selectedIndex = chosen ? _flipCamDevices.indexOf(chosen) + 1 : 0;
+    sel.disabled = flipping;
+  });
+  if (_menuTrack !== track) {
+    _menuTrack = track;
+    if (live) {
+      track.addEventListener('ended', () => { if (_menuTrack === track) _syncCameraMenus(); }, {once:true});
+      initFlipCamUI(); // Permission may just have exposed device IDs and labels.
+    }
+  }
+}
 async function initFlipCamUI() {
+  const generation = ++_cameraMenuGeneration;
   const isMobileDevice = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
 
   let devices = [];
@@ -11605,6 +11633,7 @@ async function initFlipCamUI() {
     return;
   }
 
+  if (generation !== _cameraMenuGeneration) return;
   const wraps = [
     { id: 'flipWrap',     btnClass: 'media-btn',       isChat: false },
     { id: 'flipWrap2',    btnClass: 'media-btn',       isChat: false },
@@ -11642,16 +11671,14 @@ async function initFlipCamUI() {
     sel.title = 'Choose camera';
     if (w.isChat) sel.style.flexShrink = '0';
 
-    // Get the currently active video track's deviceId so we can pre-select it
-    const activeDeviceId = (localStream && localStream.getVideoTracks()[0])
-      ? (localStream.getVideoTracks()[0].getSettings().deviceId || '')
-      : '';
-
+    const placeholder = new Option('Automatic', '');
+    placeholder.disabled = true;
+    sel.add(placeholder);
     devices.forEach((dev, i) => {
       const opt = document.createElement('option');
       opt.value = dev.deviceId;
       opt.textContent = dev.label || ('Camera ' + (i + 1));
-      if (dev.deviceId && dev.deviceId === activeDeviceId) opt.selected = true;
+
       sel.appendChild(opt);
     });
 
@@ -11661,6 +11688,7 @@ async function initFlipCamUI() {
     wrap.innerHTML = '';
     wrap.appendChild(sel);
   });
+  _syncCameraMenus();
 }
 
 async function selectCamera(deviceId) {
@@ -11668,7 +11696,7 @@ async function selectCamera(deviceId) {
   flipping = true;
 
   // Keep all selects in sync
-  document.querySelectorAll('.flip-cam-select').forEach(s => {
+  document.querySelectorAll('select.flip-cam-select:not(.mic-input-select)').forEach(s => {
     s.value = deviceId;
     s.disabled = true;
   });
@@ -11710,7 +11738,7 @@ async function selectCamera(deviceId) {
     entry('Camera switch failed: ' + e.message, 'err');
   } finally {
     flipping = false;
-    document.querySelectorAll('.flip-cam-select').forEach(s => { s.disabled = false; });
+    _syncCameraMenus();
   }
 }
 
