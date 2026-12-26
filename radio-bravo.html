@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-26 15:29 UTC | BRAVO V.139 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-26 16:31 UTC | BRAVO V.140 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2669,7 +2669,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.139";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.140";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -2984,6 +2984,19 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #radio139 #dock139 #ownerLiveBtn[hidden]{display:none!important}
 #radio139 #setup139 #devices139:has(#flipWrapChat[style*="display: none"]):before{content:'Microphone'}
 #radio139 #dock139 #extra139.expanded #audioChatBtn{font-size:0}
+
+#radio139 #dock139 #sysAudioChatBtn.active-on{background:#163934;color:#81efc3;border-color:#338568}
+@media(min-width:651px) and (max-width:850px) and (min-height:471px){
+ #radio139 #dock139 button{padding-inline:7px;font-size:13px}
+ #radio139 #dock139 [data-label]:after{font-size:13px}
+ #radio139 #dock139 [data-label]:before{display:none}
+}
+@media(max-width:650px),(max-height:470px){
+ #radio139 #dock139 #extra139.expanded{width:min(300px,calc(100vw - 20px));max-width:none;right:auto;left:50%;transform:translateX(-50%);justify-content:center}
+ #radio139 #dock139 #extra139.expanded #sysAudioChatBtn{font-size:13px;padding-inline:7px}
+ #radio139 #dock139 #extra139.expanded #screenChatBtn{order:-2}
+ #radio139 #dock139 #extra139.expanded #sysAudioChatBtn{order:-1}
+}
 </style></head>
 <body>
 
@@ -3619,7 +3632,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '139'; // login screen shows generated version beside station label
+const VERSION = '140'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -5708,7 +5721,7 @@ function openHelpPanel() {
     );
     const screenOrder = [
       ['RECONNECT','Refresh both stations and reconnect'],
-      ['HANG UP','Alt+X — End this session'],['SETUP','Camera, microphone, levels and TTS voice'],['CHAT','Open messages and Talk / Type'],['MORE','Recording and sharing on small screens'],['GO LIVE','Take an incoming call while screening'],['SETTINGS','Open the system log and shortcuts'],
+      ['HANG UP','Alt+X — End this session'],['SETUP','Camera, microphone, levels and TTS voice'],['CHAT','Open messages and Talk / Type'],['MORE','Share, Sys Audio and Record on small screens'],['GO LIVE','Take an incoming call while screening'],['SETTINGS','Open the system log and shortcuts'],
       ['?','Open this Button Guide'],
       ['TTS','Toggle automatic speech for incoming messages'],
       ['CAMERA','Choose the camera used for video and recording'],
@@ -12737,7 +12750,7 @@ function ttsSpeak(text, lang) {
  const devices=make(setup,'div','devices139');
  move(devices,'flipWrapChat','micInputSelect');
  move(setup,id('micGainSliderChat').parentElement,id('remoteGainSliderChat').parentElement,id('zoomSliderChat').parentElement);
- const mix=make(setup,'div','mix139');move(mix,'ttsChatBtn','sysAudioChatBtn');
+ const mix=make(setup,'div','mix139');move(mix,'ttsChatBtn');
  move(setup,'speechBtnRow3');
  const settings=make(stage,'aside','settings139','<div class="head139">Settings<button id="settingsClose139">×</button></div>');
  move(settings,'syslogToggleBtn');
@@ -12769,7 +12782,7 @@ function ttsSpeak(text, lang) {
  move(dock,'ownerLiveBtn','audioChatBtn','videoOffChatBtn');
  const more=make(dock,'button','more139','More');
  const extra=make(dock,'div','extra139');
- move(extra,'screenChatBtn','recChatBtn');
+ move(extra,'screenChatBtn','sysAudioChatBtn','recChatBtn');
  move(dock,'leaveChatBtn');
  more.onclick=()=>extra.classList.toggle('expanded');
  extra.onclick=()=>extra.classList.remove('expanded');
