@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-26 18:40 UTC | ALPHA V.144 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-26 19:15 UTC | ALPHA V.145 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2716,7 +2716,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.144";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.145";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3718,7 +3718,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '144'; // login screen shows generated version beside station label
+const VERSION = '145'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -13297,12 +13297,26 @@ function _startRadioSpeech(text, lang, receivedAt) {
    panels();
    if(panel===chat&&open){id('chat').scrollTop=id('chat').scrollHeight;if(_speechVisible)_positionFloatSend()}
  }
- id('setupToggle139').onclick=id('collapse139').onclick=()=>show(setup,setup.hidden);
- id('chatToggle139').onclick=id('closeChat139').onclick=()=>show(chat,chat.hidden);
+ const setupKey = 'alpha_setup_open';
+ let setupOpen = true;
+ try { setupOpen = localStorage.getItem(setupKey) !== '0'; } catch {}
+ const onePanel = () => !wide.matches || tallPhone.matches || sidePhone.matches;
+ function rememberSetup(open) {
+   setupOpen = open;
+   try { localStorage.setItem(setupKey, open ? '1' : '0'); } catch {}
+ }
+ id('setupToggle139').onclick=id('collapse139').onclick=()=>{
+   rememberSetup(setup.hidden);
+   show(setup,setupOpen);
+   if (!setupOpen && onePanel() && (portrait.matches || tallPhone.matches)) show(chat,true);
+ };
+ id('chatToggle139').onclick=id('closeChat139').onclick=()=>{
+   if (chat.hidden && onePanel()) rememberSetup(false);
+   show(chat,chat.hidden);
+ };
  function adapt(){
-   setup.hidden=(!wide.matches||tallPhone.matches||sidePhone.matches);
-   chat.hidden=!((wide.matches&&!sidePhone.matches)||portrait.matches||tallPhone.matches||_speechVisible);
-   if((!wide.matches||tallPhone.matches||sidePhone.matches)&&_speechVisible)setup.hidden=true;
+   setup.hidden = !setupOpen || (onePanel() && _speechVisible);
+   chat.hidden = onePanel() ? !setup.hidden || !(portrait.matches || tallPhone.matches || _speechVisible) : false;
    panels();
    const mini=id('miniChatOverlay');
    for(const prop of ['top','left','right','bottom'])mini.style.removeProperty(prop);
