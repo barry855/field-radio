@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-26 17:40 UTC | ALPHA V.143 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-26 18:40 UTC | ALPHA V.144 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2716,7 +2716,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.143";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.144";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3718,7 +3718,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '143'; // login screen shows generated version beside station label
+const VERSION = '144'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -5585,6 +5585,21 @@ async function sendChat(overrideText) {
   const txt = autoCapitalizeText((overrideText !== undefined ? overrideText : chatInput.value).trim());
   const hasFiles = pendingFiles.length > 0;
   if (!txt && !hasFiles) return;
+  let sendFailed = false;
+  if (txt && dataConn?.open) {
+    // Send as tagged chat object so peer can translate into their language
+    let toSend = txt;
+    try {
+      if (_myLang) {
+        dcSend({ __chat: true, text: txt, lang: _myLang });
+      } else {
+        dcSend(toSend);
+      }
+    } catch(e) {
+      entry('Send failed: ' + e.message, 'err');
+      sendFailed = true;
+    }
+  }
   // Always show the sender's own bubble immediately — regardless of DC state.
   // This means the sender sees their message even if the channel is momentarily closed.
   if (txt) {
@@ -5606,20 +5621,7 @@ async function sendChat(overrideText) {
     }
     return;
   }
-  if (txt) {
-    // Send as tagged chat object so peer can translate into their language
-    let toSend = txt;
-    try {
-      if (_myLang) {
-        dcSend({ __chat: true, text: txt, lang: _myLang });
-      } else {
-        dcSend(toSend);
-      }
-    } catch(e) {
-      entry('Send failed: ' + e.message, 'err');
-      return;
-    }
-  }
+  if (sendFailed) return;
   if (hasFiles) {
     sendPendingFiles();
   }
@@ -8058,6 +8060,7 @@ function attachDataConn(dc) {
   // Android/WebView fallback: 'open' sometimes fires before the handler is attached
   if (dc.open) { setTimeout(onDcOpen, 0); }
   dc.on('data', async msg => {
+    const receivedAt = performance.now();
     if (msg instanceof Blob) {
       try { msg = await msg.text(); }
       catch(e) { entry('Could not decode Blob chat packet: ' + e.message, 'err'); return; }
@@ -8215,17 +8218,17 @@ function attachDataConn(dc) {
           translateText(srcText, targetLang, srcLang).then(translated => {
             if (translated && translated !== srcText) {
               // Show translated text; original accessible via hover/tap
+              ttsSpeak(translated, targetLang, receivedAt);
               addBubble(translated, false, null, true, null, srcText);
-              ttsSpeak(translated, targetLang);
             } else {
+              ttsSpeak(srcText, targetLang, receivedAt);
               addBubble(srcText, false);
-              ttsSpeak(srcText, targetLang);
             }
           });
         } else {
           // Same language or no lang tag — show as-is
+          ttsSpeak(srcText, targetLang, receivedAt);
           addBubble(srcText, false);
-          ttsSpeak(srcText, targetLang);
         }
         return;
       }
@@ -8235,8 +8238,8 @@ function attachDataConn(dc) {
       addBubble(JSON.stringify(f), false);
     } else {
       if (containsControlPacket(text)) { entry('Suppressed text-encoded control packet', 'sys'); return; }
+      ttsSpeak(text, _myLang, receivedAt);
       addBubble(text, false);
-      ttsSpeak(text, _myLang);
     }
   });
   dc.on('close', () => {
@@ -12958,8 +12961,7 @@ function toggleTts() {
 }
 
 // Chrome SpeechSynthesis gets stuck paused after each utterance.
-// Fix: keep pinging resume() every 250ms while speaking, and always
-// cancel+defer before starting a new utterance.
+// Start immediately and retain the resume watchdog for long messages.
 let _ttsResumeTimer = null;
 function _ttsClearResumeTimer() {
   if (_ttsResumeTimer) { clearInterval(_ttsResumeTimer); _ttsResumeTimer = null; }
@@ -13007,23 +13009,43 @@ function ttsStopAll() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
-function ttsSpeak(text, lang) {
+function ttsSpeak(text, lang, receivedAt = performance.now()) {
+  try { _startRadioSpeech(text, lang, receivedAt); }
+  catch(e) { entry("TTS failed: " + e.message, "err"); }
+}
+function _startRadioSpeech(text, lang, receivedAt) {
   if (!_ttsEnabled || !text || !window.speechSynthesis) return;
   const ss = window.speechSynthesis;
+  const _myGen = ++_ttsGen;
   _ttsClearResumeTimer();
-  ss.cancel();
+  if (ss.speaking || ss.pending) ss.cancel();
+  if (ss.paused) ss.resume();
 
   const _ttsLang = _ttsLocale || (/^pt([-_]|$)/i.test(_ttsVoice?.lang) && _ttsVoice.lang) || lang || _myLang || ((RADIO.language || navigator.language) || 'en');
   const _chunks = _ttsChunkText(text);
   let _idx = 0;
-  const _myGen = ++_ttsGen;
+  let voice = _ttsVoice;
+  if (!voice) {
+    const locale = _ttsLang.toLowerCase().replace('_','-');
+    const local = ss.getVoices().filter(v => v.localService);
+    voice = local.find(v => v.lang.toLowerCase().replace('_','-') === locale);
+    if (!voice && !locale.includes('-')) {
+      const matches = local.filter(v => v.lang.toLowerCase().split(/[-_]/)[0] === locale);
+      voice = matches.find(v => v.default) || matches[0];
+    }
+  }
 
   function _speakNext() {
     if (_myGen !== _ttsGen) return; // a newer call (or ttsStopAll) superseded this chain
     if (_idx >= _chunks.length) { _ttsClearResumeTimer(); return; }
     const utter = new SpeechSynthesisUtterance(_chunks[_idx]);
     utter.lang = _ttsLang;
-    if (_ttsVoice) utter.voice = _ttsVoice;
+    if (voice) utter.voice = voice;
+    if (!_idx) utter.onstart = () => {
+      if (_myGen === _ttsGen) entry('TTS receipt to speech start: ' +
+        Math.round(performance.now()-receivedAt) + ' ms (' +
+        (voice ? (voice.localService ? 'local' : 'remote') : 'system default') + ')', 'sys');
+    };
     _idx++;
     utter.onend = utter.onerror = () => _speakNext();
     ss.speak(utter);
@@ -13039,7 +13061,7 @@ function ttsSpeak(text, lang) {
     }, 250);
   }
 
-  setTimeout(_doSpeak, 150);
+  _doSpeak();
 }
 
 // Restore TTS toggle state on load
