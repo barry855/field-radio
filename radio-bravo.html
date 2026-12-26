@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-26 16:46 UTC | BRAVO V.141 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-26 17:05 UTC | BRAVO V.142 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2669,7 +2669,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.141";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.142";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -2865,7 +2865,7 @@ body.fs-controls-hidden #radio139 #dock139 #leaveChatBtn,body.fs-controls-hidden
 @media(max-height:539px){
  #radio139 #setup139,#radio139 #messages139{top:48px;max-height:calc(100% - 50px - var(--dock))}
  #radio139 #messages139:has(.speech-open) #chatHead139{display:flex!important}
- #radio139 #messages139:has(.speech-open) #chatHead139 :is(#tools139,#saveChatBtn){display:none}
+ #radio139 #messages139:has(.speech-open) #chatHead139 #tools139{display:none}
  #radio139 #closeChat139{margin-left:auto!important}
  #radio139 #messages139:has(.speech-open) #speechEditWrap{height:70px;min-height:70px}
 }
@@ -3010,6 +3010,13 @@ body.syslog-visible #radio139 #view139{display:none!important}
  #radio139 #dock139{gap:2px;padding:3px}
  #radio139 #dock139 button,#radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button{padding-inline:3px}
  #radio139 #dock139 button[data-label]:after,#radio139 #dock139 button:not([data-label]){font-size:11px}
+}
+
+#radio139 #messages139 #chatHead139{gap:4px;flex-wrap:wrap;font-size:15px}
+#radio139 #messages139 #chatHead139 button{padding-inline:7px;min-width:30px}
+#radio139 #messages139 #chatHead139 :is(#saveChatBtn,#screenRefreshChatBtn){font-size:13px}
+@media(max-width:350px){
+ #radio139 #messages139 #chatHead139 button{padding-inline:5px}
 }
 </style></head>
 <body>
@@ -3223,7 +3230,7 @@ body.syslog-visible #radio139 #view139{display:none!important}
           <button class="speech-top-btn" onclick="saveChatToFile()" id="saveChatBtn" title="Save chat as HTML">💾 SAVE</button>
           <button class="speech-top-btn" onclick="exportSessionChat()" id="exportSessionBtn" title="Export a past session as HTML">EXPORT</button>
           <button class="speech-top-btn" onclick="restoreChat()" id="restoreChatBtn" title="Restore previous session chat">↩ RESTORE</button>
-          <button class="speech-top-btn" onclick="refreshChatScreenOnly()" id="screenRefreshChatBtn" aria-keyshortcuts="Alt+S" title="Alt+S — Clear the local display and keep saved chat and voicemail">📺 Scr. Refresh</button>
+          <button class="speech-top-btn" onclick="refreshChatScreenOnly()" id="screenRefreshChatBtn" aria-keyshortcuts="Alt+S" title="Alt+S — Clear the local display and keep saved chat and voicemail">Scr. Refresh</button>
           <button class="speech-top-btn" id="findChatBtn" title="Find in chat">🔍 FIND</button>
           <button class="speech-top-btn" onclick="clearHistory();document.getElementById('chat').innerHTML='';ttsStopAll();morseStopAll();entry('Chat history cleared','sys');" id="clearChatBtn" title="Clear chat history">🗑 CLEAR !</button>
         </div>
@@ -3646,7 +3653,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '141'; // login screen shows generated version beside station label
+const VERSION = '142'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -12775,13 +12782,13 @@ function ttsSpeak(text, lang) {
  gear.onclick=()=>settings.hidden=!settings.hidden;
  id('settingsClose139').onclick=()=>settings.hidden=true;
  const chat=make(stage,'aside','messages139','<div class="head139" id="chatHead139">Chat</div>');
- move(id('chatHead139'),'saveChatBtn');
+ move(id('chatHead139'),'saveChatBtn','screenRefreshChatBtn');
  id('saveChatBtn').textContent='Save';
  const tools=make(id('chatHead139'),'button','tools139','•••');tools.title='Chat tools';
  make(id('chatHead139'),'button','closeChat139','×').title='Close chat';
  move(chat,'translateBar');
  const menu=make(chat,'div','menu139');
- move(menu,'findChatBtn','exportSessionBtn','restoreChatBtn','screenRefreshChatBtn','clearChatBtn');
+ move(menu,'findChatBtn','exportSessionBtn','restoreChatBtn','clearChatBtn');
  menu.hidden=true;tools.onclick=()=>menu.hidden=!menu.hidden;
  menu.onclick=e=>{if(e.target.closest('button'))menu.hidden=true};
  move(chat,'chatFindBar','chat','speechPanel');
