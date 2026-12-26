@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-25 20:14 UTC | BRAVO V.137 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-26 13:25 UTC | BRAVO V.138 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -91,6 +91,13 @@ const RADIO = {
     { urls: 'stun:stun2.l.google.com:19302' },
     { urls: 'stun:stun3.l.google.com:19302' },
     { urls: 'stun:stun.cloudflare.com:3478' }
+  ],
+  // Free translation overrides on the receiving station. Copy a row to add
+  // [source, target, original sentence, translation]. Keep punctuation.
+  // Use language codes from My Language. Set to [] to disable these overrides.
+  translationPhrases: [
+    ['pt','en','Ela continua com o gelo na cabeça.', 'She still has ice on her head.'],
+    ['pt','en','Conferir se tinha ficado com um galo no local da pancada.', 'Check whether a bump formed at the site of the impact.']
   ],
   // Optional service addresses. Keep API paths and parameter formats compatible.
   translationURL: 'https://translate.googleapis.com/translate_a/single',
@@ -3293,7 +3300,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '137'; // login screen shows generated version beside station label
+const VERSION = '138'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3636,67 +3643,98 @@ function filterLangs(q) {
   });
 }
 
-async function translateText(text, targetLang) {
-  if (!text || !text.trim()) return null;
-  // Primary: Google Translate unofficial free endpoint (no key, CORS-safe)
-  try {
-    const url = RADIO.translationURL + '?client=gtx&sl=auto&tl='
-      + encodeURIComponent(targetLang) + '&dt=t&q=' + encodeURIComponent(text);
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data && data[0]) {
-      const joined = data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('');
-      if (joined) return joined;
+function translationChunks(text, limit) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  let part = '', bytes = 0, sentence = 0, space = 0;
+  for (const ch of text) {
+    const n = encoder.encode(ch).length;
+    while (bytes + n > limit) {
+      const cut = sentence || space || part.length;
+      chunks.push(part.slice(0, cut));
+      part = part.slice(cut);
+      bytes = encoder.encode(part).length;
+      sentence = space = 0;
     }
-  } catch(e) {
-    entry('Translate (Google) error: ' + e.message, 'err');
+    part += ch;
+    bytes += n;
+    if (/\s/u.test(ch)) space = part.length;
+    if (/[.!?。！？\n]/u.test(ch)) sentence = part.length;
   }
-  // Fallback: MyMemory (500-char limit per request — chunk long text)
+  if (part) chunks.push(part);
+  return chunks;
+}
+
+async function requestTranslation(text, source, target, backup) {
+  const url = new URL(backup ? RADIO.backupTranslationURL : RADIO.translationURL, location.href);
+  const params = backup ? {q:text, langpair:source+'|'+target}
+    : {client:'gtx', sl:source, tl:target, dt:'t', q:text};
+  for (const [k,v] of Object.entries(params)) url.searchParams.set(k,v);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const CHUNK = 490;
-    if (text.length <= CHUNK) {
-      const url2 = RADIO.backupTranslationURL + '?q='
-        + encodeURIComponent(text) + '&langpair=auto|' + encodeURIComponent(targetLang);
-      const res2 = await fetch(url2);
-      const data2 = await res2.json();
-      if (data2.responseStatus === 200 && data2.responseData && data2.responseData.translatedText) {
-        return data2.responseData.translatedText;
-      } else {
-        entry('Translate (MyMemory) failed: ' + (data2.responseDetails || data2.responseStatus), 'err');
-      }
-    } else {
-      // Split into ≤490-char word-boundary chunks, translate each, rejoin
-      const words = text.split(' ');
-      const chunks = [];
-      let current = '';
-      for (const word of words) {
-        if ((current + (current ? ' ' : '') + word).length > CHUNK) {
-          if (current) chunks.push(current);
-          current = word;
-        } else {
-          current = current ? current + ' ' + word : word;
-        }
-      }
-      if (current) chunks.push(current);
-      const parts = [];
-      for (const chunk of chunks) {
-        const url2 = RADIO.backupTranslationURL + '?q='
-          + encodeURIComponent(chunk) + '&langpair=auto|' + encodeURIComponent(targetLang);
-        const res2 = await fetch(url2);
-        const data2 = await res2.json();
-        if (data2.responseStatus === 200 && data2.responseData && data2.responseData.translatedText) {
-          parts.push(data2.responseData.translatedText);
-        } else {
-          entry('Translate (MyMemory) chunk failed: ' + (data2.responseDetails || data2.responseStatus), 'err');
-          parts.push(chunk); // keep original for failed chunk
-        }
-      }
-      return parts.join(' ');
+    const response = await fetch(url, {signal:controller.signal});
+    if (!response.ok) throw Error('HTTP '+response.status);
+    const data = await response.json();
+    const result = backup
+      ? Number(data.responseStatus) === 200 && !data.quotaFinished && data.responseData?.translatedText
+      : data[0]?.map(seg => seg?.[0] || '').join('');
+    if (typeof result !== 'string' || !result.trim()) throw Error('No translation');
+    return result.trim();
+  } finally { clearTimeout(timer); }
+}
+
+async function translateText(text, targetLang, srcLang) {
+  if (typeof text !== 'string' || !text.trim()) return null;
+  const code = lang => String(lang || '').replace('_','-').replace(/^(pt|en)-[a-z]+$/i,'$1');
+  const source = code(srcLang), target = code(targetLang);
+  if (!source || !target || source === target) return text;
+  const key = s => s.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase();
+  const phrases = new Map(RADIO.translationPhrases.filter(([a,b]) => a===source && b===target)
+    .map(([, , original, translated]) => [key(original), translated]));
+  const clean = text.normalize('NFC');
+  if (phrases.has(key(clean))) return phrases.get(key(clean));
+  // Keep consecutive unmatched sentences together for context.
+  const parts = [];
+  let pending = '';
+  async function flush() {
+    if (!pending.trim()) { parts.push(pending); pending = ''; return; }
+    let input = pending;
+    pending = '';
+    if (source === 'pt' && target === 'en') {
+      // Disambiguate only bump expressions, never replace "galo" on its own.
+      input = input.replace(/\b(um|o) galo (na (?:cabeça|testa)|no local da pancada)\b/giu, '$1 inchaço $2')
+        .replace(/\bno local da pancada\b/giu, 'no local do impacto');
     }
-  } catch(e2) {
-    entry('Translate (MyMemory) error: ' + e2.message, 'err');
+    for (const chunk of translationChunks(input, 1400)) {
+      if (!chunk.trim()) { parts.push(chunk); continue; }
+      let out;
+      try { out = await requestTranslation(chunk.trim(), source, target, false); }
+      catch {
+        const pieces = [];
+        for (const block of translationChunks(chunk.trim(), 480)) {
+          if (!block.trim()) { pieces.push(block); continue; }
+          pieces.push(await requestTranslation(block.trim(), source, target, true));
+          if (/\s$/u.test(block)) pieces.push(' ');
+        }
+        out = pieces.join('');
+      }
+      parts.push(chunk.match(/^\s*/u)[0] + out + chunk.match(/\s*$/u)[0]);
+    }
   }
-  return null;
+  try {
+    for (const sentence of clean.split(/(?<=[.!?。！？])(?=\s)/u)) {
+      const fixed = phrases.get(key(sentence));
+      if (!fixed) { pending += sentence; continue; }
+      await flush();
+      parts.push(sentence.match(/^\s*/u)[0] + fixed + sentence.match(/\s*$/u)[0]);
+    }
+    await flush();
+    return parts.join('');
+  } catch {
+    entry('Translation unavailable — displaying original message', 'sys');
+    return null;
+  }
 }
 
 async function translateBubblesSequentially(langCode) {
@@ -5247,7 +5285,7 @@ async function sendChat(overrideText) {
   }
   if (!dataConn || !dataConn.open) {
     if (txt) {
-      _pendingChatMsg = txt;
+      _pendingChatMsg = _myLang ? { __chat: true, text: txt, lang: _myLang } : txt;
       const dcState = dataConn ? ('open=' + dataConn.open + ' type=' + (dataConn.type||'?')) : 'null';
       entry('DC not ready (' + dcState + ') — message queued\u2026', 'sys');
     }
@@ -7756,7 +7794,7 @@ function attachDataConn(dc) {
         const targetLang = _myLang || ((RADIO.language || navigator.language) || 'en').split('-')[0];
         if (srcLang && srcLang !== targetLang) {
           // Translate sender's text into our language
-          translateText(srcText, targetLang).then(translated => {
+          translateText(srcText, targetLang, srcLang).then(translated => {
             if (translated && translated !== srcText) {
               // Show translated text; original accessible via hover/tap
               addBubble(translated, false, null, true, null, srcText);
