@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-26 16:31 UTC | BRAVO V.140 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-26 16:46 UTC | BRAVO V.141 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2669,7 +2669,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.140";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.141";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -2754,7 +2754,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 #logPanel.syslog-open{position:absolute!important;inset:6px 8px var(--dock)!important;display:flex!important;z-index:90;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;background:#101926;overflow:auto}
 #radio139 #logPanel .panel-label{flex-wrap:wrap}
 #radio139 [hidden],#radio139 #ownerLiveBtn[hidden]{display:none!important}
-body.fs-controls-hidden #radio139 :is(#setup139,#messages139,#view139),body.fs-controls-hidden #radio139 #dock139> :not(#ownerLiveBtn,#leaveChatBtn){display:none!important}
+body.fs-controls-hidden #radio139 :is(#setup139,#messages139,#view139),body.fs-controls-hidden #radio139 #dock139> :not(#ownerLiveBtn,#recChatBtn,#leaveChatBtn){display:none!important}
 body.fs-controls-hidden #radio139 #dock139{left:auto;right:6px;transform:none}
 body.fs-controls-hidden #radio139 header .header-right-btns>:not(#fsControlsBtn){display:none!important}
 body.fs-controls-hidden #radio139 #fsControlsBtn{display:inline-flex!important}
@@ -2996,6 +2996,20 @@ body.syslog-visible #radio139 #view139{display:none!important}
  #radio139 #dock139 #extra139.expanded #sysAudioChatBtn{font-size:13px;padding-inline:7px}
  #radio139 #dock139 #extra139.expanded #screenChatBtn{order:-2}
  #radio139 #dock139 #extra139.expanded #sysAudioChatBtn{order:-1}
+}
+
+#radio139 #dock139 #recChatBtn{display:inline-flex!important;flex-shrink:0}
+#radio139 #dock139 #recChatBtn.recording:before{background:white;mask:none;width:12px;height:12px}
+#radio139 #dock139 #more139[hidden]{display:none!important}
+@media(max-width:410px){
+ #radio139 #dock139{gap:3px;padding:4px}
+ #radio139 #dock139 button,#radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button{padding-inline:5px}
+ #radio139 #dock139 button[data-label]:after,#radio139 #dock139 button:not([data-label]){font-size:12px}
+}
+@media(max-width:354px){
+ #radio139 #dock139{gap:2px;padding:3px}
+ #radio139 #dock139 button,#radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button{padding-inline:3px}
+ #radio139 #dock139 button[data-label]:after,#radio139 #dock139 button:not([data-label]){font-size:11px}
 }
 </style></head>
 <body>
@@ -3632,7 +3646,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '140'; // login screen shows generated version beside station label
+const VERSION = '141'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -5721,7 +5735,7 @@ function openHelpPanel() {
     );
     const screenOrder = [
       ['RECONNECT','Refresh both stations and reconnect'],
-      ['HANG UP','Alt+X — End this session'],['SETUP','Camera, microphone, levels and TTS voice'],['CHAT','Open messages and Talk / Type'],['MORE','Share, Sys Audio and Record on small screens'],['GO LIVE','Take an incoming call while screening'],['SETTINGS','Open the system log and shortcuts'],
+      ['HANG UP','Alt+X — End this session'],['SETUP','Camera, microphone, levels and TTS voice'],['CHAT','Open messages and Talk / Type'],['MORE','Sharing and audio options on small screens'],['GO LIVE','Take an incoming call while screening'],['SETTINGS','Open the system log and shortcuts'],
       ['?','Open this Button Guide'],
       ['TTS','Toggle automatic speech for incoming messages'],
       ['CAMERA','Choose the camera used for video and recording'],
@@ -12782,8 +12796,11 @@ function ttsSpeak(text, lang) {
  move(dock,'ownerLiveBtn','audioChatBtn','videoOffChatBtn');
  const more=make(dock,'button','more139','More');
  const extra=make(dock,'div','extra139');
- move(extra,'screenChatBtn','sysAudioChatBtn','recChatBtn');
- move(dock,'leaveChatBtn');
+ move(extra,'screenChatBtn','sysAudioChatBtn');
+ move(dock,'recChatBtn','leaveChatBtn');
+ const syncMore=()=>{more.hidden=![...extra.children].some(el=>el.style.display!=='none')};
+ new MutationObserver(syncMore).observe(extra,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+ syncMore();
  more.onclick=()=>extra.classList.toggle('expanded');
  extra.onclick=()=>extra.classList.remove('expanded');
  const smallDock=matchMedia('(max-width:500px)');
@@ -12802,7 +12819,7 @@ function ttsSpeak(text, lang) {
      const label=btn.textContent.trim();
      btn.dataset.label=name==='audioChatBtn'?(/off/i.test(label)?'Unmute':'Mute'):label.replace(/^[^a-z]+/i,'').replace(/^RECORD$/,'Record');
      btn.setAttribute('aria-label',btn.dataset.label);
-     if(name==='recChatBtn')more.textContent=btn.classList.contains('recording')?'● More':'More';
+     if(name==='recChatBtn')btn.setAttribute('aria-pressed',String(btn.classList.contains('recording')));
    };
    new MutationObserver(update).observe(btn,{childList:true,attributes:true,attributeFilter:['class']});update();
  }
