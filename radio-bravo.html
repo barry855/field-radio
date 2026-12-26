@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-26 13:25 UTC | BRAVO V.138 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-26 15:29 UTC | BRAVO V.139 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2665,7 +2665,326 @@ header.screening-call #ownerLiveBtn {
   color: white;
 }
 </style>
-</head>
+<style media="screen">#radio139{--glass:rgba(22,31,46,.96);--rim:#344459;--soft:#aebfd2;--dock:82px;--rail:clamp(285px,25vw,352px);--edge:16px;position:fixed!important;inset:0!important;width:100%!important;height:var(--height139,100dvh)!important;max-width:none!important;min-height:0!important;margin:auto!important;padding:0!important;zoom:1!important;display:flex!important;flex-direction:column;gap:0!important;background:#0b111b;color:#edf5ff;font:14px 'Segoe UI',Arial,sans-serif;overflow:hidden}
+#radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
+#radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
+#radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.139";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
+#radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
+#radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
+#radio139 .statusbar .status-item{background:#14332f!important;color:#62edb5!important;font-weight:600}
+#radio139 .led{width:8px;height:8px}
+#radio139 .tab-content,#radio139 #paneChat.active,#radio139 #chatPanel{position:relative!important;display:flex!important;flex-direction:column;flex:1 1 0!important;min-height:0!important;min-width:0!important;max-width:none!important;max-height:none!important;width:100%!important;height:auto!important;inset:auto!important;gap:0!important;overflow:hidden!important;margin:0!important;padding:0!important;background:transparent;border:none;border-radius:0}
+#radio139 #paneChat>.chat-btn-bar-row,#radio139 #paneChat>#chatToolsWrap,#radio139 #chatPanel>.panel-label,#radio139 #paneChat>.gain-row,#radio139 #paneChat>.zoom-row{display:none!important}
+#radio139 #chatPanel{background:radial-gradient(ellipse at 48% 40%,#1c2f42,#0b131f 72%)!important}
+#radio139 #chatUnderlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0;object-fit:contain;opacity:1!important}
+#radio139 #chatPanel:has(#chatUnderlay.no-stream):before{content:"Video off";position:absolute;top:44%;width:100%;text-align:center;font-size:16px;color:#94a9bf}
+#radio139 #miniChatOverlay{bottom:var(--dock);right:auto;left:var(--edge);width:clamp(120px,16vw,230px);max-height:26vh;border:1px solid #657b94;box-shadow:0 5px 22px #0005;border-radius:12px;z-index:9}
+#radio139 #miniChatOverlay .video-label{padding:4px 8px;font-size:11px;letter-spacing:1px}
+#radio139 #miniChatOverlay .mini-toggle-btn{padding:0;min-height:24px;width:24px;height:24px;border-radius:50%;font-size:12px}
+#radio139 :is(#dock139,#view139,header,aside) :is(button,select){min-height:34px;padding:6px 10px;border-radius:7px;border:1px solid var(--rim);background:#202d40;color:#e3eefb;font:500 13px 'Segoe UI',Arial,sans-serif;letter-spacing:0;white-space:nowrap;box-shadow:none;line-height:1.2;cursor:pointer;max-width:100%;margin:0}
+#radio139 :is(#dock139,#view139,header,aside) button:is(.active,[aria-expanded=true]){color:#6de5ff;border-color:#366e88;background:#173747}
+#radio139 :is(header,#dock139,#view139,aside) button:enabled:hover{filter:brightness(1.29);border-color:#8aa4be}
+#radio139 button:disabled{opacity:.55}
+#radio139 button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#radio139 #inbox139 b{color:var(--accent2)}
+#radio139 #gear139,#radio139 #helpTouchBtn{font-size:18px;min-width:34px;padding:4px}
+#radio139 #headerRefreshBtn{border-color:transparent;background:transparent}
+#radio139 :is(#setup139,#messages139,#dock139,#settings139,#extra139,#menu139,#view139){position:absolute;z-index:12;border-radius:13px;background:var(--glass);border:1px solid var(--rim);box-shadow:0 10px 32px #0004;backdrop-filter:blur(14px);padding:14px}
+#radio139 #view139{top:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;z-index:16;max-width:100%}
+#radio139 #view139 button{font-size:12px;min-height:30px;padding:5px 9px}
+#radio139 #setup139,#radio139 #messages139{top:60px;width:var(--rail);max-height:calc(100% - 60px - var(--dock));display:flex;flex-direction:column;gap:12px}
+#radio139 #setup139{left:var(--edge);overflow:auto;max-height:calc(100% - 65px - var(--dock) - min(10vw,145px))}
+#radio139 #setup139>*{flex-shrink:0}
+#radio139 #messages139{right:var(--edge);bottom:var(--dock);gap:7px;padding:10px}
+#radio139 .head139{display:flex;gap:6px;align-items:center;font-weight:600;font-size:16px}
+#radio139 .head139>button:first-of-type{margin-left:auto}
+#radio139 .head139 button{padding:3px 9px;min-height:30px}
+#radio139 :is(#closeChat139,#collapse139,#settingsClose139){font-size:19px}
+#radio139 #settings139{right:10px;top:8px;z-index:80;width:220px}
+#radio139 #keys139{margin-top:12px;line-height:1.7;color:var(--soft)}
+#radio139 #syslogToggleBtn{margin-top:12px!important;width:100%;height:auto;display:flex;gap:10px}
+#radio139 #devices139{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+#radio139 #devices139 :is(select,button){width:100%!important;max-width:100%!important;height:36px;background:#101a29}
+#radio139 #setup139 :is(.gain-row,.zoom-row){position:static!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;display:flex!important;flex-wrap:wrap;align-items:center;width:100%;padding:0;gap:4px;margin:0;border:0;background:transparent}
+#radio139 #setup139 :is(.gain-label,.zoom-row span,.gain-val){display:flex;gap:4px;background:transparent;color:var(--soft);font-size:12px;padding:0;width:auto;flex-direction:row;white-space:nowrap}
+#radio139 #setup139 :is(.gain-val,.zoom-val){margin-left:auto;color:white}
+#radio139 #setup139 input[type=range]{flex:1 0 100%!important;order:5;margin:3px 0;width:100%;accent-color:var(--accent)}
+#radio139 #mix139,#radio139 #speechBtnRow3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+#radio139 #mix139{border-top:1px solid var(--rim);padding-top:10px}
+#radio139 #ttsVoiceSelect{width:100%;flex:1 1 100%;min-width:0}
+#radio139 #speechBtnRow3 .sbr-label,#radio139 #speechTtsBtn{display:none}
+#radio139 #translateBar{display:flex!important;position:static!important;width:100%;margin:0;padding:0 0 8px;gap:5px;background:none;border:0;border-bottom:1px solid var(--rim);flex-wrap:nowrap}
+#radio139 #translateBar>label{display:none}
+#radio139 #translateTrigger{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#radio139 #translateResetBtn{font-size:11px}
+#radio139 #translateDropdownWrap.open{position:absolute;inset:94px 8px auto;display:flex;flex-direction:column;width:auto;max-height:calc(100% - 100px);z-index:33;background:#152337}
+#radio139 #translateDropdown{min-height:0;overflow:auto}
+#radio139 #menu139{display:grid;gap:6px;inset:45px 8px auto auto;max-height:calc(100% - 50px);overflow:auto;z-index:32}
+#radio139 #clearChatBtn{color:#ff989b;margin-top:8px}
+#radio139 #chat{display:flex!important;flex:1 1 0!important;flex-direction:column;position:relative!important;width:100%;height:auto!important;min-height:0!important;max-height:none!important;inset:auto!important;background:none;overflow:auto;padding:3px;gap:8px;font-size:14px;opacity:1!important;visibility:visible!important}
+#radio139 #chat>*{flex-shrink:0;max-width:100%}
+#radio139 #chatFindBar{position:static;min-width:0;width:100%;padding:2px;gap:3px;flex-wrap:wrap}
+#radio139 #chatFindInput{width:60px;min-width:40px}
+#radio139 #compose139{display:flex;gap:5px;align-items:center;padding-top:9px;border-top:1px solid var(--rim)}
+#radio139 #compose139 button{font-size:12px;padding:7px;flex:1;min-width:0}
+#radio139 #compose139 #speechToggleBtn{flex:2!important}
+#radio139 #compose139 #send139{background:#137868}
+#radio139 #speechPanel:not(.speech-open),#radio139 #speechFloatSend,#radio139 #speechBtnRow1:not(.expanded)>button:not(#draft139),#radio139 #speechBtnRow1 .sbr-label{display:none!important}
+#radio139 #messages139 #speechPanel.speech-open{display:flex!important;position:relative!important;inset:auto!important;flex:0 1 auto!important;height:auto!important;min-height:0!important;max-height:76%!important;width:100%!important;overflow:auto!important;gap:6px;padding:0;border:0;background:transparent;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#radio139 #speechPanel>*{flex-shrink:0}
+#radio139 #speechEditWrap{height:100px;flex:none!important;min-height:80px}
+#radio139 #speechEditBox{padding:8px!important;min-height:0!important;height:100%!important;font:16px/1.4 'Segoe UI',sans-serif;background:#0c1522;color:white;border:1px solid var(--rim)}
+#radio139 #speechPanel .speech-btn-row{flex-wrap:wrap;gap:4px;margin:0}
+#radio139 #speechPanel .sbr-label{font-size:12px;flex-basis:100%}
+#radio139 #speechPanel :is(select,button){font-size:12px;min-width:0;padding:6px}
+#radio139 #speechLangSelect{width:100px}
+#radio139 #dock139{display:flex;align-items:center;justify-content:center;gap:8px;bottom:12px;left:50%;transform:translateX(-50%);padding:9px;width:max-content;max-width:calc(100% - 10px);z-index:60}
+#radio139 #dock139 button{font-size:15px;height:41px;padding:8px 15px;min-width:0;justify-content:center;align-items:center}
+#radio139 #extra139{display:contents}
+#radio139 #more139{display:none}
+#radio139 #dock139 :is(#audioChatBtn,#videoOffChatBtn,#recChatBtn,#screenChatBtn){font-size:0;display:inline-flex;gap:7px}
+#radio139 #dock139 [data-label]:before{content:'';width:18px;height:18px;mask:var(--icon139) center/contain no-repeat;background:currentColor}
+#radio139 #dock139 [data-label]:after{content:attr(data-label);font-size:15px}
+#radio139 #dock139 #recChatBtn:before{background:#ff6066}
+#radio139 #dock139 :is(#audioChatBtn:not(.active-on),#videoOffChatBtn:not(.video-off-state)){border-color:#338568;color:#81efc3;background:#163934}
+#radio139 #dock139 #leaveChatBtn,#radio139 #dock139 .recording{background:#c73540;color:white;border-color:#ef5d64}
+#radio139 #dock139 #ownerLiveBtn{background:#087859;color:white;border-color:#42e1a7;font-weight:700}
+#radio139 #logPanel.syslog-open{position:absolute!important;inset:6px 8px var(--dock)!important;display:flex!important;z-index:90;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;background:#101926;overflow:auto}
+#radio139 #logPanel .panel-label{flex-wrap:wrap}
+#radio139 [hidden],#radio139 #ownerLiveBtn[hidden]{display:none!important}
+body.fs-controls-hidden #radio139 :is(#setup139,#messages139,#view139),body.fs-controls-hidden #radio139 #dock139> :not(#ownerLiveBtn,#leaveChatBtn){display:none!important}
+body.fs-controls-hidden #radio139 #dock139{left:auto;right:6px;transform:none}
+body.fs-controls-hidden #radio139 header .header-right-btns>:not(#fsControlsBtn){display:none!important}
+body.fs-controls-hidden #radio139 #fsControlsBtn{display:inline-flex!important}
+#fsHint{display:none!important}
+@media(max-width:1019px),(max-height:539px){
+ #radio139{--rail:min(350px,calc(100% - 16px));--edge:8px}
+ #radio139 #setup139{max-height:calc(100% - 60px - var(--dock));z-index:21}
+ #radio139 #messages139{z-index:20}
+}
+@media(max-width:749px){
+ #radio139 header{padding:6px 9px!important;gap:5px;min-height:0}
+ #radio139 .logo{font-size:16px}
+ #radio139 .logo:before{display:none}
+ #radio139 .statusbar{margin-left:auto;gap:3px}
+ #radio139 .statusbar>div:not(.user-left-notice){font-size:10px;padding:4px}
+ #radio139 .route-item{font-size:10px}
+ #radio139 .header-right-btns{flex:1 0 100%;gap:5px;justify-content:space-between}
+ #radio139 header button{font-size:12px;padding:5px 8px}
+ #radio139 #view139{width:100%;justify-content:center;gap:3px;top:2px;padding:3px;border:none;box-shadow:none;border-radius:0}
+ #radio139 #view139 button{padding:4px;font-size:11px;flex:auto;min-width:0}
+}
+@media(max-width:650px),(max-height:470px){
+ #radio139{--dock:64px}
+ #radio139 #dock139{padding:5px;gap:4px;bottom:5px}
+ #radio139 #dock139 button,#radio139 #dock139 [data-label]:after{font-size:13px;padding:5px 8px}
+ #radio139 #dock139 [data-label]:after{padding:0}
+ #radio139 #dock139 [data-label]:before{display:none}
+ #radio139 #more139{display:block}
+ #radio139 #extra139{display:none}
+ #radio139 #extra139.expanded{display:flex;gap:6px;bottom:100%;right:0;padding:8px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button{font-size:12px;padding:4px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) [data-label]:after{font-size:11px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) [data-label]{font-size:0}
+}
+@media(max-width:749px) and (orientation:portrait){
+ #radio139 #messages139{top:40%;width:calc(100% - 16px);max-height:none}
+ #radio139 #messages139:has(.speech-open),#radio139 #setup139{top:42px;max-height:calc(100% - var(--dock) - 44px);width:calc(100% - 16px)}
+ #radio139 #miniChatOverlay{width:100px;bottom:auto;top:calc(40% - 66px)}
+ #radio139:not(.with-chat) #miniChatOverlay,body.fs-controls-hidden #radio139 #miniChatOverlay{top:auto;bottom:var(--dock)}
+ #radio139.with-chat:not(:has(.speech-open)) #chatUnderlay{top:40px!important;height:calc(40% - 44px)!important}
+ #radio139.with-chat #chatPanel:before{top:21%!important}
+ body.fs-controls-hidden #radio139 #chatUnderlay{inset:0!important;height:100%!important}
+}
+@media(max-height:539px){
+ #radio139 header{min-height:0;gap:4px;padding:3px 7px!important}
+ #radio139 .logo:before{display:none}
+ #radio139 .logo{font-size:15px}
+ #radio139 header button{padding:4px;font-size:12px;min-height:29px}
+ #radio139 .header-right-btns{width:auto;flex:0 1 auto;gap:3px}
+ #radio139 .statusbar{margin:0}
+ #radio139 #view139{top:2px;padding:2px}
+ #radio139 #setup139,#radio139 #messages139,#radio139 #messages139:has(.speech-open){top:40px;max-height:calc(100% - 42px - var(--dock));padding:7px;gap:5px}
+ #radio139 #messages139:has(.speech-open) :is(#chat,#translateBar,#chatHead139){display:none!important}
+ #radio139 #messages139 #speechPanel.speech-open{flex:1!important;max-height:none!important}
+ #radio139 #miniChatOverlay{width:115px}
+ #radio139 #logPanel .panel-label{height:auto}
+}
+@media(max-width:374px){
+ #radio139 #dock139{gap:2px;padding:3px}
+ #radio139 #dock139 button{padding:4px;font-size:12px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button{font-size:10px;padding:3px}
+ #radio139 #view139 button{font-size:10px;padding:3px}
+}
+#radio139 #chatPanel{z-index:0!important}
+#radio139 #messages139 .bubble:not(.vm-notice){background:#293951;border:1px solid #3a4c66;color:#f2f6ff;font:400 15px/1.45 'Segoe UI',sans-serif;border-radius:3px 12px 12px;padding:10px;max-width:96%}
+#radio139 #messages139 .bubble.mine{background:#143d46;border-color:#24515e;border-radius:12px 3px 12px 12px}
+#radio139 #chat .bubble .who{font:600 11px 'Segoe UI',sans-serif;letter-spacing:1px;color:#8ec6ff;margin-bottom:9px}
+#radio139 #chat .bubble.mine .who{color:#75eed3}
+#radio139 #chat .bubble :is(.ts,.delivery-status,.orig-peek){color:#bcd0e0}
+#radio139 #chat .bubble a{color:#89efff}
+#radio139 #chat .bubble :is(.bubble-copy-btn,.bubble-delete-btn){width:22px;height:22px;min-height:0;padding:0;font-size:12px;background:#09152570;border:none}
+#radio139 #chat .bubble :is(audio,video,img){max-width:100%}
+#radio139 #miniChatOverlay.no-video:after{content:'No video';color:var(--soft);font:12px 'Segoe UI',sans-serif;letter-spacing:0;background:#101827}
+#radio139 #miniChatOverlay .video-label{z-index:2;padding:2px 4px;font-size:9px;color:#d7e7fa;background:#07111bcc}
+#radio139 #setup139 .gain-label span{font:500 12px 'Segoe UI',Arial;letter-spacing:.3px;color:var(--soft)}
+#radio139 .head139>button:first-of-type{margin-left:auto!important}
+#radio139 .logo{text-shadow:none!important;font-family:'Segoe UI',sans-serif;font-weight:700}
+#radio139 #translateBar,#radio139 #setup139 .gain-row,#radio139 #setup139 .zoom-row,#radio139 #chatFindBar.open{position:static!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
+#radio139 #translateDropdownWrap.open{position:absolute!important}
+#radio139 #chatFindBar.open{display:flex!important}
+#radio139 #speechPanel #speechLangSelect{max-width:none;flex:auto}
+#radio139 #speechPanel #speechStatus{font-size:11px;line-height:14px}
+#radio139 #messages139 #chatHead139{flex:none}
+#radio139 #logPanel.syslog-open .panel-label{position:static;height:auto;display:flex;flex-wrap:wrap;gap:6px;flex:none;background:transparent}
+#radio139 #logPanel.syslog-open .log{flex:1;min-height:50px;overflow:auto}
+#radio139 #syslogToggleBtn{padding:8px;white-space:nowrap;min-width:145px}
+#radio139 #headerRefreshBtn{padding-inline:8px}
+#radio139 #dock139 button[data-label="Unmute"]{color:#ffbd99;border-color:#b98669}
+#radio139 #dock139 #ownerLiveBtn[hidden]{display:none!important}
+body.fs-controls-hidden #radio139 #dock139 #leaveChatBtn,body.fs-controls-hidden #radio139 #dock139 #ownerLiveBtn:not([hidden]){display:inline-flex!important}
+
+#radio139 #setup139 #ttsVoiceSelect{max-width:100%}
+#radio139 #setup139 #speechBtnRow3:before{content:'Speech voice';color:var(--soft);font-size:12px}
+#radio139 #messages139 #compose139 #send139[hidden]{display:none!important}
+@media(max-width:749px){
+ #radio139 #view139{width:100%;padding:4px}
+ #radio139 #dock139{bottom:5px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button{padding-inline:7px;font-size:13px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) [data-label]:after{font-size:13px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button[data-label]{font-size:0}
+ #radio139 #messages139{bottom:calc(var(--dock) + 5px)}
+ #radio139 #chatHead139 button{min-height:32px}
+}
+@media(max-width:374px){
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) button{padding-inline:5px;font-size:12px}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) [data-label]:after{font-size:12px}
+}
+@media(max-height:539px){
+ #radio139 #setup139,#radio139 #messages139{top:48px;max-height:calc(100% - 50px - var(--dock))}
+ #radio139 #messages139:has(.speech-open) #chatHead139{display:flex!important}
+ #radio139 #messages139:has(.speech-open) #chatHead139 :is(#tools139,#saveChatBtn){display:none}
+ #radio139 #closeChat139{margin-left:auto!important}
+ #radio139 #messages139:has(.speech-open) #speechEditWrap{height:70px;min-height:70px}
+}
+@media(max-height:410px){
+ #radio139 #messages139:has(.speech-open) #chatHead139{display:none!important}
+ #radio139 #messages139 #translateDropdownWrap.open{inset:0!important;max-height:100%}
+}
+
+
+
+#radio139 #dock139 #ownerLiveBtn:not([hidden])~#videoOffChatBtn{padding-inline:6px}
+body.syslog-visible #radio139 #view139{display:none!important}
+#radio139 #logPanel .log-action-btn{min-height:29px;padding:4px 7px;font-size:12px}
+#radio139 #settings139{top:50px;max-height:calc(100% - 55px - var(--dock));overflow:auto}
+#radio139 #translateSearch{background:#0e1929;color:#fff;border:1px solid #516b84;padding:8px;font:14px 'Segoe UI',sans-serif}
+#radio139 #translateSearch::placeholder{color:#b8cadd}
+#radio139 #translateDropdown li{font:14px 'Segoe UI',sans-serif;padding:8px}
+#radio139 #chatHead139,#radio139 #compose139,#radio139 #translateBar{flex-shrink:0}
+#radio139 #messages139 #speechPanel.speech-open{max-height:none!important}
+#radio139 #messages139:has(.speech-open) #chat{min-height:32px!important}
+#radio139 #setup139 #flipWrapChat:before,#radio139 #devices139:before{color:#b0c5d8;font-size:12px}
+#radio139 #devices139:before{content:'Camera and microphone'}
+#radio139 .gain-row .gain-label{min-width:80px}
+#radio139 #speechPanel .speech-btn-row button{min-height:32px}
+#radio139 #messages139 #speechStatus{font-weight:500}
+#radio139 #chat .vm-notice{font-size:14px}
+#radio139 #miniChatOverlay{max-width:34vw}
+#radio139 #chatHead139 button,#radio139 #compose139 button{min-height:36px}
+#radio139 #setup139,#radio139 #messages139{scrollbar-width:thin;scrollbar-color:#4a627b transparent}
+#radio139 #setup139[hidden],#radio139 #messages139[hidden],#radio139 #menu139[hidden],#radio139 #settings139[hidden]{display:none!important}
+#radio139 #extra139:not(.expanded){padding:0}
+#radio139 #dock139 #extra139.expanded{position:absolute;inset:auto 0 100% auto;width:max-content;max-width:100%;padding:6px}
+@media(min-width:651px) and (min-height:471px){
+ #radio139 #extra139.expanded{display:contents}
+}
+@media(max-width:749px) and (orientation:portrait){
+ #radio139 .header-right-btns{flex-wrap:wrap!important}
+ #radio139 #chatPanel:has(#chatUnderlay.no-stream):before{top:18%!important}
+ #radio139 #view139{box-shadow:none;padding:4px 2px}
+ #radio139 #view139 button{min-height:35px}
+ #radio139 #setup139,#radio139 #messages139:has(.speech-open){top:46px}
+ #radio139 #chatPanel:has(#chatUnderlay.no-stream) #miniChatOverlay{top:auto;bottom:61%}
+ #radio139:not(.with-chat) #chatPanel:has(#chatUnderlay.no-stream) #miniChatOverlay{bottom:var(--dock)}
+ #radio139 #messages139:not(:has(.speech-open)){top:39%}
+}
+@media(max-height:539px){
+ #radio139 #messages139:has(.speech-open) #chat{min-height:0!important}
+ #radio139 #messages139 #chatHead139 button,#radio139 #compose139 button{min-height:30px}
+ #radio139 #messages139:has(.speech-open) #speechPanel{height:auto!important}
+ #radio139 #messages139:has(.speech-open) #speechPanel #speechBtnRow2{order:1}
+ #radio139 #messages139:has(.speech-open) #speechPanel #speechBtnRow1{order:2}
+ #radio139 #view139 button{min-height:30px}
+ #radio139 #messages139:not(:has(.speech-open)) #chat{min-height:28px!important}
+ #radio139 #messages139:not(:has(.speech-open)){overflow-y:auto}
+}
+
+@media(max-width:749px) and (orientation:landscape){
+ #radio139 #view139{width:max-content;max-width:100%;padding:2px}
+ #radio139 #view139 button{padding:5px 8px;font-size:12px}
+}
+@media(max-width:1020px) and (min-width:750px) and (min-height:540px){
+ #radio139 #messages139{width:345px}
+}
+#radio139{height:min(100dvh,var(--height139,100dvh))!important}
+@media(min-width:1020px) and (min-height:540px){
+ #radio139 #miniChatOverlay{z-index:30}
+}
+#radio139 #miniChatOverlay.dragging{z-index:31}
+#radio139 #logPanel.syslog-open{z-index:95}
+@media(max-width:550px) and (max-height:510px){
+ #radio139:has(#messages139:not([hidden]) .speech-open) header,#radio139:has(#messages139:not([hidden]) .speech-open) #view139{display:none!important}
+ #radio139 #messages139:has(.speech-open){top:2px;max-height:calc(100% - var(--dock) - 4px)}
+ #radio139 #messages139:has(.speech-open) #chatHead139{display:none!important}
+}
+@media(max-width:500px){
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) #audioChatBtn{display:none}
+ #radio139 #dock139:has(#ownerLiveBtn:not([hidden])) #extra139.expanded #audioChatBtn{display:inline-flex}
+ body.app-fullscreen #radio139 header .header-right-btns{flex-wrap:wrap!important;justify-content:center}
+}
+#radio139 #dock139 #extra139.expanded{z-index:96}
+#radio139 #dock139 #extra139.expanded button{font-size:0}
+#radio139 #dock139 #extra139.expanded button:after{font-size:13px}
+#radio139 #dock139 #extra139.expanded{flex-wrap:wrap}
+#radio139 #chat .bubble button{max-width:100%}
+#radio139 #chat .bubble .msg-text{overflow-wrap:anywhere}
+#radio139 #messages139 #chatFindBar.open{flex-shrink:0}
+#radio139 #messages139:has(#chatFindBar.open) #translateBar{display:none!important}
+#radio139 #setup139 #speechBtnRow3:has(#ttsVoiceSelect[style*="display: none"]){display:none}
+#radio139 #settings139{z-index:98}
+#radio139 #miniChatOverlay .mini-toggle-btn{z-index:11}
+#radio139 .head139 button{color:#d7eaff}
+@media(max-width:749px) and (orientation:portrait){
+ #radio139 #chatPanel #miniChatOverlay:not([style*="top:"]){top:auto;bottom:62%}
+ #radio139:not(.with-chat) #chatPanel #miniChatOverlay:not([style*="top:"]),body.fs-controls-hidden #radio139 #chatPanel #miniChatOverlay:not([style*="top:"]){bottom:var(--dock)}
+ #radio139.with-chat #chatUnderlay{top:44px!important;height:calc(39% - 46px)!important}
+ body.fs-controls-hidden #radio139.with-chat #chatUnderlay{top:0!important;height:100%!important}
+}
+@media(max-height:539px){
+ #radio139 #messages139:has(.speech-open) #speechPanel #speechEditWrap{min-height:60px;height:68px}
+}
+@media(max-width:749px){
+ #radio139 header #fsControlsBtn{flex:0 1 auto!important;font-size:11px;min-width:0}
+ #radio139 header .header-right-btns{gap:4px}
+ #radio139 header #headerRefreshBtn{padding-inline:5px}
+ #radio139 #messages139 #menu139 button{font-size:14px}
+ #radio139 #settings139 #syslogToggleBtn{min-height:40px}
+ #radio139 #view139 #miniChatBtn{font-size:0}
+ #radio139 #view139 #miniChatBtn:after{content:'Mini off';font-size:12px}
+ #radio139 #view139 #miniChatBtn.active:after{content:'Mini on'}
+}
+#radio139 #speechBtnRow1>input[type=file]{display:none}
+#radio139 #chatPanel #miniChatOverlay .mini-toggle-btn{pointer-events:auto}
+#radio139 #chatPanel #miniChatOverlay .video-label{pointer-events:none}
+#radio139 #chatPanel #chatUnderlay{transform-origin:center}
+#radio139 #chatPanel:has(#chatUnderlay.no-stream):before{content:'No video'}
+#radio139 #dock139 #ownerLiveBtn[hidden]{display:none!important}
+#radio139 #setup139 #devices139:has(#flipWrapChat[style*="display: none"]):before{content:'Microphone'}
+#radio139 #dock139 #extra139.expanded #audioChatBtn{font-size:0}
+</style></head>
 <body>
 
 <div class="session-overlay" id="sessionOverlay">
@@ -3300,7 +3619,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '138'; // login screen shows generated version beside station label
+const VERSION = '139'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3748,7 +4067,7 @@ function applyTranslate(code, name) {
   _translateName = name;
   _myLang = code;
   document.getElementById('translateTrigger').textContent = name.toUpperCase();
-  document.getElementById('translateDropdownWrap').classList.remove('open');
+  document.getElementById('translateDropdownWrap')?.classList.remove('open');
   // Mark selected item in dropdown
   document.querySelectorAll('#translateDropdown li').forEach(li => {
     li.classList.toggle('selected', li.dataset.lang === code);
@@ -3786,12 +4105,12 @@ function resetTranslate() {
 // Wire up list items
 document.querySelectorAll('#translateDropdown li').forEach(li => {
   li.addEventListener('click', () => {
-    if (li.dataset.lang === '__orig__') { resetTranslate(); document.getElementById('translateDropdownWrap').classList.remove('open'); }
+    if (li.dataset.lang === '__orig__') { resetTranslate(); document.getElementById('translateDropdownWrap')?.classList.remove('open'); }
     else applyTranslate(li.dataset.lang, li.textContent.trim());
   });
   li.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
-      if (li.dataset.lang === '__orig__') { resetTranslate(); document.getElementById('translateDropdownWrap').classList.remove('open'); }
+      if (li.dataset.lang === '__orig__') { resetTranslate(); document.getElementById('translateDropdownWrap')?.classList.remove('open'); }
       else applyTranslate(li.dataset.lang, li.textContent.trim());
     }
   });
@@ -3799,7 +4118,7 @@ document.querySelectorAll('#translateDropdown li').forEach(li => {
 
 // Close dropdown on outside click
 document.addEventListener('click', () => {
-  document.getElementById('translateDropdownWrap').classList.remove('open');
+  document.getElementById('translateDropdownWrap')?.classList.remove('open');
 });
 
 function setPiMode(on) {
@@ -4429,6 +4748,7 @@ function _streamHasLiveVideo(stream) {
 }
 
 function syncChatUnderlay() {
+  window.syncViewZoom139?.();
   const el = document.getElementById('chatUnderlay');
   if (!el) return;
   const remoteV = document.getElementById('remoteVideo');
@@ -5387,8 +5707,8 @@ function openHelpPanel() {
       ['VIDEO POLICY','Turn the camera on or off at any time']
     );
     const screenOrder = [
-      ['REFRESH','Reconnect the remote screen'],
-      ['LEAVE','End the session'],
+      ['RECONNECT','Refresh both stations and reconnect'],
+      ['HANG UP','Alt+X — End this session'],['SETUP','Camera, microphone, levels and TTS voice'],['CHAT','Open messages and Talk / Type'],['MORE','Recording and sharing on small screens'],['GO LIVE','Take an incoming call while screening'],['SETTINGS','Open the system log and shortcuts'],
       ['?','Open this Button Guide'],
       ['TTS','Toggle automatic speech for incoming messages'],
       ['CAMERA','Choose the camera used for video and recording'],
@@ -9270,7 +9590,7 @@ function _vmCreateRow(item) {
   remove.className = 'vm-box-del';
   remove.textContent = 'X';
   remove.title = 'Remove voicemail';
-  remove.onclick = () => _vmRemoveEntry(item);
+  remove.onclick = () => { if (confirm('Delete this voicemail from this browser?')) _vmRemoveEntry(item); };
   row.append(time, audio, download, remove);
   return row;
 }
@@ -9458,7 +9778,7 @@ function _setOwnerLiveAvailable(available) {
   button.hidden = !show;
   button.style.display = show ? 'inline-flex' : 'none';
   button.setAttribute('aria-hidden', String(!show));
-  button.closest('header')?.classList.toggle('screening-call', show);
+  document.querySelector('.shell header')?.classList.toggle('screening-call', show);
 }
 
 function _finishOwnerLiveTakeover() {
@@ -11458,7 +11778,7 @@ function toggleFullScreen() {
     _fsSpeechWasVisible = _speechVisible;
     _fsIgnorePressUntil = Date.now() + 500;
     document.body.classList.add('app-fullscreen');
-    _fsEnsureTextBox();
+    // Keep the current composer state when entering full screen.
     if (btn) { btn.textContent = 'FS ON'; btn.classList.add('active'); }
     // Best-effort real Fullscreen API request (ignored if unsupported/denied)
     try {
@@ -11767,6 +12087,7 @@ function applyZoom(val, channel) {
   if (channel === 'local') {
     const vid = document.getElementById('localVideo');
     if (vid) vid.style.transform = v > 1 ? `scale(${v})` : '';
+    syncViewZoom139();
     // Sync all local zoom labels and sliders
     ['zoomValLocal', 'zoomValChat'].forEach(id => {
       const lbl = document.getElementById(id);
@@ -12389,4 +12710,139 @@ function ttsSpeak(text, lang) {
 
 
 <div id="helpPanel" role="dialog" aria-modal="true" onclick="if(event.target===this)closeHelpPanel()"><div id="helpPanelInner"><div class="help-btn-bar"><button onclick="closeHelpPanel()">✕ Close</button><button onclick="window.print()">⎙ Print</button></div><h3>? Button Guide</h3><div id="helpPanelRows"></div><button id="helpCloseBtn" onclick="closeHelpPanel()">✕ Close</button></div></div></div>
-</div></body></html>
+</div><script>(() => {
+ const id = name => document.getElementById(name);
+ const shell = document.querySelector('.shell'), header = shell.querySelector('header');
+ const stage = id('chatPanel'), pane = id('paneChat');
+ const move = (parent,...items) => items.forEach(item=>parent.append(typeof item==='string'?id(item):item));
+ function make(parent,tag,name,html=''){
+   const node=document.createElement(tag);node.id=name;node.innerHTML=html;parent.append(node);return node;
+ }
+ id('clearChatBtn').addEventListener('click',e=>{if(!confirm('Clear saved chat history on this station?'))e.stopImmediatePropagation()},true);
+ const wide=matchMedia('(min-width: 1020px) and (min-height: 540px)');
+ const portrait=matchMedia('(max-width: 749px) and (orientation: portrait)');
+ const compact=matchMedia('(max-width: 650px), (max-height: 470px)');
+ const top=header.querySelector('.header-right-btns');
+ const inbox=make(top,'button','inbox139','Voicemail <b></b>');
+ inbox.onclick=()=>openVoicemailPicker();
+ const count=()=>{inbox.querySelector('b').textContent=_vmEntries.length||'';inbox.title=id('vmBoxSummary').textContent||'Voicemail'};
+ new MutationObserver(count).observe(id('vmBoxSummary'),{childList:true});count();
+ move(top,'headerRefreshBtn','helpTouchBtn');
+ id('headerRefreshBtn').textContent='↻ Reconnect';
+ const gear=make(top,'button','gear139','⚙');gear.title='Settings and diagnostics';gear.setAttribute('aria-label','Settings');
+ move(document.body,'vmPickerOverlay');
+ const bar=make(pane,'nav','view139','<button id="setupToggle139">Setup</button><button id="chatToggle139">Chat</button>');
+ move(bar,'chatVideoViewBtn','miniChatBtn','fsChatBtn');
+ const setup=make(stage,'aside','setup139','<div class="head139">Setup &amp; devices<button id="collapse139" aria-label="Collapse setup">‹</button></div>');
+ const devices=make(setup,'div','devices139');
+ move(devices,'flipWrapChat','micInputSelect');
+ move(setup,id('micGainSliderChat').parentElement,id('remoteGainSliderChat').parentElement,id('zoomSliderChat').parentElement);
+ const mix=make(setup,'div','mix139');move(mix,'ttsChatBtn','sysAudioChatBtn');
+ move(setup,'speechBtnRow3');
+ const settings=make(stage,'aside','settings139','<div class="head139">Settings<button id="settingsClose139">×</button></div>');
+ move(settings,'syslogToggleBtn');
+ id('syslogToggleBtn').append(' System log');
+ id('syslogToggleBtn').addEventListener('click',()=>settings.hidden=true);
+ make(settings,'p','keys139','Alt+S &nbsp; Refresh local chat<br>Alt+X &nbsp; Hang up');
+ settings.hidden=true;
+ gear.onclick=()=>settings.hidden=!settings.hidden;
+ id('settingsClose139').onclick=()=>settings.hidden=true;
+ const chat=make(stage,'aside','messages139','<div class="head139" id="chatHead139">Chat</div>');
+ move(id('chatHead139'),'saveChatBtn');
+ id('saveChatBtn').textContent='Save';
+ const tools=make(id('chatHead139'),'button','tools139','•••');tools.title='Chat tools';
+ make(id('chatHead139'),'button','closeChat139','×').title='Close chat';
+ move(chat,'translateBar');
+ const menu=make(chat,'div','menu139');
+ move(menu,'findChatBtn','exportSessionBtn','restoreChatBtn','screenRefreshChatBtn','clearChatBtn');
+ menu.hidden=true;tools.onclick=()=>menu.hidden=!menu.hidden;
+ menu.onclick=e=>{if(e.target.closest('button'))menu.hidden=true};
+ move(chat,'chatFindBar','chat','speechPanel');
+ const footer=make(chat,'div','compose139');
+ move(footer,'speechAttachBtn','speechToggleBtn');
+ const send=make(footer,'button','send139','Send');
+ send.onclick=()=>sendSpeechToChat();
+ const draft=make(id('speechBtnRow1'),'button','draft139','Draft tools ▾');
+ id('speechBtnRow1').prepend(draft);
+ draft.onclick=()=>id('speechBtnRow1').classList.toggle('expanded');
+ const dock=make(pane,'div','dock139');
+ move(dock,'ownerLiveBtn','audioChatBtn','videoOffChatBtn');
+ const more=make(dock,'button','more139','More');
+ const extra=make(dock,'div','extra139');
+ move(extra,'screenChatBtn','recChatBtn');
+ move(dock,'leaveChatBtn');
+ more.onclick=()=>extra.classList.toggle('expanded');
+ extra.onclick=()=>extra.classList.remove('expanded');
+ const smallDock=matchMedia('(max-width:500px)');
+ function micSlot(){
+   const mic=id('audioChatBtn');
+   if(smallDock.matches&&!id('ownerLiveBtn').hidden)extra.prepend(mic);
+   else dock.insertBefore(mic,id('videoOffChatBtn'));
+ }
+ new MutationObserver(micSlot).observe(id('ownerLiveBtn'),{attributes:true,attributeFilter:['hidden']});
+ smallDock.addEventListener('change',micSlot);
+ const symbols={audioChatBtn:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8',videoOffChatBtn:'M2 6h13v12H2zM15 10l7-4v12l-7-4',screenChatBtn:'M2 4h20v13H2zM12 17v4M7 21h10',recChatBtn:'M12 5a7 7 0 1 1-.01 0z'};
+ for(const [name,path] of Object.entries(symbols)){
+   const btn=id(name);
+   btn.style.setProperty('--icon139','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path stroke="white" stroke-width="2" fill="'+(name==='recChatBtn'?'white':'none')+'" d="'+path+'"/></svg>')+'")');
+   const update=()=>{
+     const label=btn.textContent.trim();
+     btn.dataset.label=name==='audioChatBtn'?(/off/i.test(label)?'Unmute':'Mute'):label.replace(/^[^a-z]+/i,'').replace(/^RECORD$/,'Record');
+     btn.setAttribute('aria-label',btn.dataset.label);
+     if(name==='recChatBtn')more.textContent=btn.classList.contains('recording')?'● More':'More';
+   };
+   new MutationObserver(update).observe(btn,{childList:true,attributes:true,attributeFilter:['class']});update();
+ }
+ function panels(){
+   shell.classList.toggle('with-chat',!chat.hidden);
+   shell.classList.toggle('with-setup',!setup.hidden);
+   id('setupToggle139').setAttribute('aria-expanded',!setup.hidden);
+   id('chatToggle139').setAttribute('aria-expanded',!chat.hidden);
+ }
+ function show(panel,open){
+   panel.hidden=!open;
+   if(open&&!wide.matches)(panel===chat?setup:chat).hidden=true;
+   panels();
+   if(panel===chat&&open){id('chat').scrollTop=id('chat').scrollHeight;if(_speechVisible)_positionFloatSend()}
+ }
+ id('setupToggle139').onclick=id('collapse139').onclick=()=>show(setup,setup.hidden);
+ id('chatToggle139').onclick=id('closeChat139').onclick=()=>show(chat,chat.hidden);
+ function adapt(){
+   setup.hidden=!wide.matches;
+   chat.hidden=!(wide.matches||portrait.matches||_speechVisible);
+   if(!wide.matches&&_speechVisible)setup.hidden=true;
+   panels();
+   const mini=id('miniChatOverlay');
+   for(const prop of ['top','left','right','bottom'])mini.style.removeProperty(prop);
+ }
+ for(const mq of [wide,portrait,compact])mq.addEventListener('change',adapt);
+ const speech=()=>{
+   if(_speechVisible)show(chat,true);
+   send.hidden=!_speechVisible;
+   id('speechToggleBtn').textContent=_speechVisible?'Show chat':'Talk / Type';
+ };
+ new MutationObserver(speech).observe(id('speechPanel'),{attributes:true,attributeFilter:['class']});
+ id('speechAttachBtn').addEventListener('click',()=>{if(!_speechVisible)toggleSpeechPanel()});
+ new MutationObserver(()=>{if(id('chatFindBar').classList.contains('open'))show(chat,true)}).observe(id('chatFindBar'),{attributes:true,attributeFilter:['class']});
+ document.addEventListener('click',e=>{
+   if(!settings.contains(e.target)&&!gear.contains(e.target))settings.hidden=true;
+   if(!menu.contains(e.target)&&e.target!==tools)menu.hidden=true;
+   if(!extra.contains(e.target)&&e.target!==more)extra.classList.remove('expanded');
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){settings.hidden=menu.hidden=true;extra.classList.remove('expanded')}});
+ id("translateSearch").addEventListener("click",e=>e.stopPropagation());
+ const notify=()=>{const btn=id('chatToggle139');btn.textContent=chat.hidden&&id('chat').children.length?'Chat •':'Chat'};
+ new MutationObserver(notify).observe(id('chat'),{childList:true});
+ new MutationObserver(notify).observe(chat,{attributes:true,attributeFilter:['hidden']});
+ const resize=()=>shell.style.setProperty('--height139',Math.round(window.visualViewport?.height||innerHeight)+'px');
+ window.visualViewport?.addEventListener('resize',resize);window.addEventListener('resize',resize);
+ shell.id='radio139';_setOwnerLiveAvailable(true);resize();adapt();speech();
+})();
+
+function syncViewZoom139(){
+  const main=document.getElementById('chatUnderlay'),mini=document.getElementById('miniChatVideo');
+  const zoom=Number(document.getElementById('zoomSliderChat')?.value)||1;
+  if(main)main.style.transform=chatUnderlayMode==='local'&&zoom>1?'scale('+zoom+')':'';
+  if(mini)mini.style.transform=chatUnderlayMode==='remote'&&zoom>1?'scale('+zoom+')':'';
+}
+</script></body></html>
