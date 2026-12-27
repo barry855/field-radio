@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-26 19:35 UTC | ALPHA V.146 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-27 10:31 UTC | ALPHA V.148 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2716,7 +2716,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.146";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.148";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3082,6 +3082,16 @@ body.syslog-visible #radio139 #view139{display:none!important}
  #radio139 #miniChatOverlay{width:115px} #radio139 #dock139 #extra139.expanded{display:flex} #radio139 #chatPanel:has(#chatUnderlay.no-stream):before{display:none}
  #radio139 #setup139,#radio139 #messages139{width:min(345px,46%)}
 }
+
+#radio139 #messages139.chatMax {
+  inset:50px 4px var(--dock) 4px!important;
+  width:auto!important;height:auto!important;max-height:none!important;z-index:25;
+}
+#radio139 #messages139 #chatHead139 .windowButtons{display:flex;gap:4px;flex:none}
+#radio139 #messages139 #chatHead139 .windowButtons button{margin:0!important;padding:0!important;width:32px;display:grid;place-items:center}
+#radio139 #messages139 #chatHead139 button:is(#saveChatBtn,#screenRefreshChatBtn,#tools139){padding-inline:4px}
+#radio139 #messages139.chatMax:has(.speech-open) #chatHead139{display:flex!important}
+#radio139 #messages139.chatMax{overflow-y:auto}
 </style></head>
 <body>
 
@@ -3718,7 +3728,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '146'; // login screen shows generated version beside station label
+const VERSION = '148'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -9872,7 +9882,7 @@ function _vmCreateRow(item) {
   remove.className = 'vm-box-del';
   remove.textContent = 'X';
   remove.title = 'Remove voicemail';
-  remove.onclick = () => { if (confirm('Delete this voicemail from this browser?')) _vmRemoveEntry(item); };
+  remove.onclick = () => { _vmRemoveEntry(item); };
   row.append(time, audio, download, remove);
   return row;
 }
@@ -13242,7 +13252,25 @@ function _startRadioSpeech(text, lang, receivedAt) {
  move(id('chatHead139'),'saveChatBtn','screenRefreshChatBtn');
  id('saveChatBtn').textContent='Save';
  const tools=make(id('chatHead139'),'button','tools139','•••');tools.title='Chat tools';
- make(id('chatHead139'),'button','closeChat139','×').title='Close chat';
+
+ const windowButtons=document.createElement('span');
+ windowButtons.className='windowButtons';
+ id('chatHead139').appendChild(windowButtons);
+ const maximize=make(windowButtons,'button','maximizeChat','');
+ maximize.setAttribute('aria-controls',chat.id);
+ function setChatSize(expanded){
+   const log=id('chat');
+   const atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<4;
+   chat.classList.toggle('chatMax',expanded);
+   maximize.title=expanded?'Restore chat':'Maximize chat';
+   maximize.setAttribute('aria-label',maximize.title);
+   maximize.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">'+
+     (expanded?'<path d="M5 4V2h9v9h-2"/><rect x="2" y="5" width="9" height="9" rx="1"/>':'<rect x="2" y="2" width="12" height="12" rx="1"/>')+'</svg>';
+   if(atEnd)log.scrollTop=log.scrollHeight;
+ }
+ maximize.onclick=()=>setChatSize(!chat.classList.contains('chatMax'));
+ setChatSize(false);
+ make(windowButtons,'button','closeChat139','×').title='Close chat';
  move(chat,'translateBar');
  const menu=make(chat,'div','menu139');
  move(menu,'findChatBtn','exportSessionBtn','restoreChatBtn','clearChatBtn');
@@ -13288,6 +13316,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
    new MutationObserver(update).observe(btn,{childList:true,attributes:true,attributeFilter:['class']});update();
  }
  function panels(){
+   if(chat.hidden && chat.classList.contains("chatMax"))setChatSize(false);
    shell.classList.toggle('with-chat',!chat.hidden);
    shell.classList.toggle('with-setup',!setup.hidden);
    id('setupToggle139').setAttribute('aria-expanded',!setup.hidden);
