@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-27 18:01 UTC | BRAVO V.150 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-27 18:15 UTC | BRAVO V.151 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -13,7 +13,13 @@
    The ALPHA and BRAVO keys identify fixed roles. Change the names on the right.
    These files are public. Never include a private key, password or shared code.
    Enter the shared code on the login screen. */
+
 const RADIO = {
+  // Optional dictation corrections, by language. Match whole phrases, ignoring case.
+  // Example: en: { "whiskey one": "W1" }, pt: { "joão silva": "João Silva" }
+  speechCorrections: { en: {}, pt: {} },
+  speechPauseMs: 1600, // Longer pauses can start a sentence. Set to 0 to disable.
+
   // Short labels fit phone headers best. Spaces, numbers and call signs are OK.
   names: { ALPHA: 'ALPHA', BRAVO: 'BRAVO' },
   appName: 'Field Radio',                 // browser title and exported chat headings
@@ -2669,7 +2675,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.150";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.151";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3670,7 +3676,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '150'; // login screen shows generated version beside station label
+const VERSION = '151'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -6310,9 +6316,8 @@ const VOICE_PUNCT_MAPS = {
   // ── English (shared by en-US and en-GB) ──────────────────────────────
   'en': [
     [/\bfull stop\b/gi,         '.'],
-    [/\bstop\b/gi,              '.'],
+    [/^stop$/i, '.'],
     [/\bperiod\b/gi,            '.'],
-    [/\bpoint\b/gi,             '.'],
     [/\bdot\b/gi,               '.'],
     [/\bcomma\b/gi,             ','],
     [/\bquestion[ -]mark\b/gi,     '?'],
@@ -6320,6 +6325,7 @@ const VOICE_PUNCT_MAPS = {
     [/\bexclamation[ -](point|mark)\b/gi, '!'],
     [/\bexclamation\b/gi,       '!'],
     [/\bexplanation[ -](point|mark)\b/gi, '!'],
+    [/\bpoint\b/gi, '.'],
     [/\bcolon\b/gi,             ':'],
     [/\bsemicolon\b/gi,         ';'],
     [/\bopen quote(s)?\b/gi,    '"'],
@@ -6512,12 +6518,13 @@ const VOICE_PUNCT_MAPS = {
 
   // ── Portuguese / Brazil (pt-BR) ───────────────────────────────────────
   'pt': [
-    [/\bponto\b/gi,             '.'],
-    [/\bv[ií]rgula\b/gi,        ','],
     [/\bponto de interroga[cç][aã]o\b/gi, '?'],
     [/\bponto de exclama[cç][aã]o\b/gi,   '!'],
     [/\bdois pontos\b/gi,       ':'],
     [/\bponto e v[ií]rgula\b/gi,';'],
+    [/\bponto final\b/gi, '.'],
+    [/\bponto\b/gi, '.'],
+    [/\bv[ií]rgula\b/gi, ','],
     [/\babrir aspas\b/gi,       '"'],
     [/\bfechar aspas\b/gi,      '"'],
     [/\baspas\b/gi,             '"'],
@@ -6531,10 +6538,10 @@ const VOICE_PUNCT_MAPS = {
     [/\bh[ií]fen\b/gi,          '-'],
     [/\btraço\b/gi,             '-'],
     [/\bsublinhar\b/gi,         '_'],
-    [/\retic[eê]ncias\b/gi,     '...'],
-    [/\bmais\b/gi,              '+'],
-    [/\bmenos\b/gi,             '-'],
-    [/\bigual\b/gi,             '='],
+    [/\bretic[eê]ncias\b/gi,     '...'],
+    [/\bsinal de mais\b/gi, '+'],
+    [/\bsinal de menos\b/gi, '-'],
+    [/\bsinal de igual\b/gi, '='],
     [/\bporcento\b/gi,          '%'],
     [/\barroba\b/gi,            '@'],
     [/\bcerquilha\b/gi,         '#'],
@@ -6667,7 +6674,18 @@ function _removeLastSentences(text, n) {
 
 // Process a finalized voice transcript chunk against the current box text.
 // Returns the new full text for the box.
-function processVoiceChunk(currentText, chunk) {
+
+function correctDictation(text) {
+  const lang = document.getElementById('speechLangSelect').value.split('-')[0];
+  const pairs = Object.entries(RADIO.speechCorrections?.[lang] || {})
+    .filter(([k,v]) => k.trim() && typeof v === 'string')
+    .sort((a,b)=>b[0].length-a[0].length);
+  if (!pairs.length) return text;
+  const phrases = pairs.map(([k])=>k.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&'));
+  const re = new RegExp('(^|[^\\p{L}\\p{N}])('+phrases.join('|')+')(?=$|[^\\p{L}\\p{N}])','giu');
+  return text.replace(re,(all,before,word)=>before+(pairs.find(([k])=>k.toLowerCase()===word.toLowerCase())?.[1] ?? word));
+}
+function processVoiceChunk(currentText, chunk, paused=false) {
   let text = chunk.trim();
   if (!text) return currentText;
   entry('VOICE chunk: ' + JSON.stringify(text), 'sys');
@@ -6737,39 +6755,19 @@ function processVoiceChunk(currentText, chunk) {
     if (rebuiltPrefix) acc += rebuiltPrefix;
     return acc;
   }
-  // Speech recognition sometimes re-finalizes an overlapping result, producing
-  // an immediate duplicate run within a single chunk (e.g. "Five% Five%" or
-  // "Five percent Five percent"). Collapse consecutive duplicate single tokens...
-  cleaned = cleaned.replace(/\b(\S+)(\s+\1)+\b/gi, '$1');
-  // ...and collapse a whole-chunk doubled phrase ("X X" -> "X"), comparing
-  // by word tokens rather than raw character length.
-  {
-    const wordsC = cleaned.trim().split(/\s+/);
-    if (wordsC.length >= 2 && wordsC.length % 2 === 0) {
-      const half = wordsC.length / 2;
-      const a = wordsC.slice(0, half).join(' ');
-      const b = wordsC.slice(half).join(' ');
-      if (a.toLowerCase() === b.toLowerCase()) cleaned = a;
-    }
-  }
-  const base = currentText;
-  // At a pause boundary (new finalized chunk being appended to existing text),
-  // insert a period if the prior text doesn't already end in sentence/clause
-  // punctuation and the new chunk doesn't look like a continuation of the
-  // same sentence (starts with a conjunction/connector, or with punctuation).
-  const CONTINUATION_WORDS = /^(and|but|or|nor|so|yet|because|since|although|though|while|if|when|then|also|plus|with|that|which|who|whom|whose)\b/i;
-  let joiner = '';
-  let outBase = base;
-  const trimmedBase = base.replace(/[ \t]+$/, '');
-  if (trimmedBase
-      && !/[.!?,:;\-—([{"'\n]$/.test(trimmedBase)
-      && !/^[.,!?:;)\]}\n"']/.test(cleaned)
-      && !CONTINUATION_WORDS.test(cleaned)) {
+  cleaned = correctDictation(cleaned);
+  const lang = document.getElementById('speechLangSelect').value.split('-')[0];
+  const connector = lang==='pt' ? /^(e|ou|mas|porque|que|com|para|quando|se|também|por|de)(?=\s|$)/i
+    : /^(and|but|or|nor|so|yet|because|since|although|though|while|if|when|then|also|plus|with|that|which|who|whom|whose|to|for|of)\b/i;
+  let outBase = currentText, joiner = '';
+  if (paused && /[\p{L}\p{N}]$/u.test(outBase.trimEnd()) && !/\n$/.test(outBase)
+      && /^\p{L}/u.test(cleaned) && !connector.test(cleaned)) {
+    outBase = outBase.trimEnd();
     joiner = '.';
-    outBase = trimmedBase;
-    // Capitalize the first letter of the new chunk since it now starts a sentence.
-    cleaned = cleaned.replace(/^([a-z])/, (m, c) => c.toUpperCase());
   }
+  if (!outBase || joiner || /[.!?\n]\s*$/.test(outBase))
+    cleaned = cleaned.replace(/^\p{Ll}/u,c=>c.toUpperCase());
+  cleaned = cleaned.replace(/([.!?]\s+)(\p{Ll})/gu,(_,sep,c)=>sep+c.toUpperCase());
   const needsSpace = outBase && !outBase.endsWith(' ') && !outBase.endsWith('\n')
     && !/[(\[{"]$/.test(outBase)
     && !/^[.,!?:;)\]}\n]/.test(cleaned);
@@ -6792,11 +6790,14 @@ function sendSpeechToChat() {
 }
 
 function toggleListening() {
-  if (_listening) { stopListening(); } else { startListening(); }
+  if (_listening || pendingTalk || _recognition) { stopListening(); } else { startListening(); }
 }
 
 let pendingTalk = null;
+let lastVoiceTime = 0;
+let talkEpoch = 0;
 function finishTalkOnSend() {
+  ++talkEpoch;
   if (!pendingTalk && !_listening && !_recognition) return;
   pendingTalk = null;
   _interimText = '';
@@ -6810,6 +6811,8 @@ function finishTalkOnSend() {
 }
 
 function startListening() {
+  if (!_listening) lastVoiceTime = 0;
+  const epoch = ++talkEpoch;
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) { setSpeechStatus('NOT SUPPORTED'); return; }
   if (_recognition) { try { _recognition.abort(); } catch(e){} _recognition = null; }
@@ -6832,6 +6835,7 @@ function startListening() {
     if (_sl) _sl.value = _savedLang;
 
     _recognition.onstart = () => {
+      if (epoch !== talkEpoch || _recognition !== session) return;
       _listening = true;
       _interimText = '';
       setSpeechStatus('#' + _sttStartCount + ' START lang=' + _recognition.lang);
@@ -6841,39 +6845,54 @@ function startListening() {
       if (ss) ss.classList.add('listening');
     };
 
-    _recognition.onresult = (e) => {
+    const session = _recognition;
+    let committed = 0, partial = '', paused = false, draft = '';
+    function renderVoice(results, ending=false) {
       const box = document.getElementById('speechEditBox');
       if (!box) return;
-      let finalChunk = '';
-      let interimChunk = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) { finalChunk   += e.results[i][0].transcript; }
-        else                      { interimChunk += e.results[i][0].transcript; }
+      let base = box.value;
+      if (_interimText && base === draft) base = base.slice(0,-_interimText.length);
+      else if (_interimText && base !== draft) {
+        // A manual correction takes precedence over a pending hypothesis.
+        committed += 1;
+        partial = '';
       }
-      setSpeechStatus('RESULT f=[' + finalChunk + '] i=[' + interimChunk + ']');
-      if (finalChunk) {
-        const base = (_interimText && box.value.endsWith(_interimText))
-          ? box.value.slice(0, box.value.length - _interimText.length) : box.value;
-        box.value = processVoiceChunk(base, finalChunk);
-        _interimText = '';
-      } else if (interimChunk) {
-        const base = (_interimText && box.value.endsWith(_interimText))
-          ? box.value.slice(0, box.value.length - _interimText.length) : box.value;
-        const cleanedInterim = applyVoicePunctuation(interimChunk.trim());
-        const sep = (base && !base.endsWith(' ') && !base.endsWith('\n')
-          && !/[([{"]]$/.test(base) && !/^[.,!?:;)\]}\n]/.test(cleanedInterim)) ? ' ' : '';
-        _interimText = sep + cleanedInterim;
-        box.value = base + _interimText;
+      _interimText = '';
+      if (ending) {
+        if (partial) base = processVoiceChunk(base,partial,paused);
+      } else {
+        const now = Date.now();
+        if (!partial) paused = !!(lastVoiceTime && RADIO.speechPauseMs > 0 && now-lastVoiceTime >= RADIO.speechPauseMs);
+        const preview = [];
+        // The Web Speech results list includes earlier finals and all current interim slots.
+        for (let i=committed;i<results.length;i++) {
+          const text = results[i][0].transcript.trim();
+          if (results[i].isFinal) {
+            committed = i+1;
+            if (text) base = processVoiceChunk(base,text,paused);
+            paused = false;
+          } else if (text) preview.push(text);
+        }
+        partial = preview.join(' ');
+        if (partial) {
+          const shown = correctDictation(applyVoicePunctuation(partial)).replace(/\x7f(?:ALL|\d+[WS])/g,'');
+          _interimText = (base && !/\s$/.test(base) && !/^[.,!?:;]/.test(shown) ? ' ' : '') + shown;
+        }
+        lastVoiceTime = now;
       }
+      draft = box.value = base + _interimText;
       updateSpeechSendBtn();
       box.scrollTop = box.scrollHeight;
+    }
+    _recognition.onresult = (e) => {
+      if (epoch === talkEpoch) renderVoice(e.results);
     };
-
     _recognition.onspeechstart = () => { setSpeechStatus('SPEECH DETECTED'); };
     _recognition.onspeechend   = () => { setSpeechStatus('SPEECH ENDED'); };
     _recognition.onnomatch     = () => { setSpeechStatus('NO MATCH'); };
 
     _recognition.onerror = (e) => {
+      if (epoch !== talkEpoch || _recognition !== session) return;
       _sttLastError = e.error;
       // Routine, expected conditions — don't spam the status display with them.
       if (e.error !== 'no-speech' && e.error !== 'aborted') {
@@ -6883,32 +6902,24 @@ function startListening() {
       stopListening();
     };
 
-    _recognition.onend = () => {
-      setSpeechStatus('END #' + _sttStartCount + ' err=[' + (_sttLastError||'none') + '] i=[' + _interimText + ']');
-      _sttLastError = null;
-
-      // Commit any pending interim
-      if (_interimText) {
-        const box = document.getElementById('speechEditBox');
-        if (box) {
-          const base = box.value.endsWith(_interimText)
-            ? box.value.slice(0, box.value.length - _interimText.length) : box.value;
-          box.value = processVoiceChunk(base, _interimText.trim());
-          _interimText = '';
-          updateSpeechSendBtn();
-          box.scrollTop = box.scrollHeight;
-        }
-      }
-
-      // Restore WebRTC sender (mic was released before STT started)
+    session.onend = () => {
+      if (epoch !== talkEpoch) return;
+      session.onresult = session.onend = session.onstart = session.onerror = null;
+      if (partial || _interimText) renderVoice([],true);
+      if (_recognition === session) _recognition=null;
       _restoreAndroidMic().then(() => {
-        if (_listening) {
-          setTimeout(() => { if (_listening) try { startListening(); } catch(ex) { stopListening(); } }, 250);
-        }
+        if (!_listening || epoch !== talkEpoch) return;
+        setSpeechStatus('LISTENING');
+        setTimeout(() => {
+          if (_listening && epoch === talkEpoch) startListening();
+        },250);
       });
     };
-
-    try { _recognition.start(); } catch(e) { setSpeechStatus('ERR: START FAILED: ' + e.message); }
+    try { session.start(); } catch(e) {
+      _recognition=null;
+      stopListening();
+      setSpeechStatus('ERR: START FAILED: ' + e.message);
+    }
   }
 
   // Always swap the WebRTC sender to silence before STT — on all platforms
@@ -6959,12 +6970,17 @@ async function _restoreAndroidMic() {
 }
 
 function setSpeechLang(code) {
-  try { localStorage.setItem('alpha_speech_lang', code); } catch(e) {}
+  try { localStorage.setItem('bravo_speech_lang', code); } catch(e) {}
   // If currently listening, restart with new language
-  if (_listening) { stopListening(); setTimeout(startListening, 150); }
+  if (_listening || pendingTalk) {
+    stopListening();
+    const epoch=talkEpoch;
+    setTimeout(()=>{if(epoch===talkEpoch)startListening()},150);
+  }
 }
 
 function stopListening() {
+  pendingTalk = null;
   const _wasListening = _listening;
   _listening = false;
   if (_recognition) { try { _recognition.stop(); } catch(e){} _recognition = null; }
@@ -7054,7 +7070,7 @@ document.addEventListener('DOMContentLoaded', () => {
     _systemSpeechLang = (sysExact || sysPrefix || opts[0]).value;
 
     // Select saved preference, or fall back to system language
-    const saved = localStorage.getItem('alpha_speech_lang');
+    const saved = localStorage.getItem('bravo_speech_lang');
     const target = saved || RADIO.speechLanguage || _systemSpeechLang;
     const exact  = opts.find(o => o.value.toLowerCase() === target.toLowerCase());
     const prefix = !exact && opts.find(o => o.value.toLowerCase().startsWith(target.split('-')[0].toLowerCase()));
