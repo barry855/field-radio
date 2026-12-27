@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-27 18:15 UTC | BRAVO V.151 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-27 19:07 UTC | BRAVO V.153 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2675,7 +2675,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.151";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.153";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3041,6 +3041,18 @@ body.syslog-visible #radio139 #view139{display:none!important}
  #radio139 #miniChatOverlay{width:115px} #radio139 #dock139 #extra139.expanded{display:flex} #radio139 #chatPanel:has(#chatUnderlay.no-stream):before{display:none}
  #radio139 #setup139,#radio139 #messages139{width:min(345px,46%)}
 }
+
+#radio139 #dictionaryOpen{flex:none;min-height:36px}
+#speechDict{color:#ebf5ff;background:#152133;border:1px solid #49617c;border-radius:14px;width:min(520px,94vw);max-height:90dvh;box-sizing:border-box;padding:16px;overflow:auto;font:15px/1.4 system-ui;margin:auto}
+#speechDict::backdrop{background:#020815bb}
+#speechDict h3{font:600 18px system-ui;margin:0 0 12px}
+#speechDict :is(input,select,button){min-width:0;box-sizing:border-box;padding:7px;border:1px solid #526783;border-radius:6px;background:#22334b;color:white;font:15px system-ui;min-height:38px}
+#speechDict input{width:100%;font-size:16px}
+#speechDict .pair{display:grid;grid-template-columns:1fr 1fr 36px;gap:6px;margin-top:8px}
+#speechDict footer{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+#speechDict #dictSave{background:#126657}
+#speechDict #dictCancel{margin-left:auto}
+#speechDict #dictError{color:#ffb998}
 </style></head>
 <body>
 
@@ -3676,7 +3688,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '151'; // login screen shows generated version beside station label
+const VERSION = '153'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -6675,9 +6687,18 @@ function _removeLastSentences(text, n) {
 // Process a finalized voice transcript chunk against the current box text.
 // Returns the new full text for the box.
 
+
+const speechListKey = lang => 'bravo_speech_dictionary_' + lang;
+function speechList(lang) {
+  try {
+    const saved=JSON.parse(localStorage.getItem(speechListKey(lang)));
+    if(saved && typeof saved==='object' && !Array.isArray(saved))return saved;
+  } catch {}
+  return RADIO.speechCorrections?.[lang] || {};
+}
 function correctDictation(text) {
   const lang = document.getElementById('speechLangSelect').value.split('-')[0];
-  const pairs = Object.entries(RADIO.speechCorrections?.[lang] || {})
+  const pairs = Object.entries(speechList(lang))
     .filter(([k,v]) => k.trim() && typeof v === 'string')
     .sort((a,b)=>b[0].length-a[0].length);
   if (!pairs.length) return text;
@@ -7189,35 +7210,7 @@ function speechOriginalLang() {
   speechClearText();
 }
 
-let _miniChatWasVisible = null;  // null = not currently suppressed
-
-function _hideMiniChatForInput() {
-  if (_miniChatWasVisible !== null) return; // already suppressed
-  _miniChatWasVisible = miniChatVisible;
-  if (miniChatVisible) {
-    const overlay = document.getElementById('miniChatOverlay');
-    if (overlay) overlay.classList.add('hidden');
-    // Don't flip the flag — we want toggleMiniChat() still in sync
-  }
-}
-
-function _restoreMiniChatAfterInput() {
-  if (_miniChatWasVisible === null) return; // nothing to restore
-  const wasOn = _miniChatWasVisible;
-  _miniChatWasVisible = null;
-  if (wasOn && miniChatVisible) {
-    // It was on and user hasn't toggled it off while typing — restore
-    const overlay = document.getElementById('miniChatOverlay');
-    if (overlay) overlay.classList.remove('hidden');
-  }
-}
-
-(function attachSpeechBoxFocusHandlers() {
-  const box = document.getElementById('speechEditBox');
-  if (!box) return;
-  box.addEventListener('focus', _hideMiniChatForInput);
-  box.addEventListener('blur',  _restoreMiniChatAfterInput);
-})();
+// Mini Cam visibility follows the Mini Cam switch even when the editor has focus.
 // Force the camera track to crop to 16:9, regardless of native sensor AR
 // (e.g. Windows webcams often default to 5:4/4:3). applyConstraints often
 // succeeds in triggering a hardware/driver crop even when getUserMedia's
@@ -12854,7 +12847,132 @@ function _startRadioSpeech(text, lang, receivedAt) {
  move(devices,'flipWrapChat','micInputSelect');
  move(setup,id('micGainSliderChat').parentElement,id('remoteGainSliderChat').parentElement,id('zoomSliderChat').parentElement);
  const mix=make(setup,'div','mix139');move(mix,'ttsChatBtn');
+
  move(setup,'speechBtnRow3');
+ const dictOpen=make(setup,'button','dictionaryOpen','Speech dictionary');
+ const dialog=make(document.body,'dialog','speechDict',
+   '<h3 id="dictTitle">Speech-to-text dictionary</h3><label>Language <select id="dictLang"></select></label>'+
+   '<div style="display:flex;gap:8px;margin:12px 0"><button id="dictExport">Export</button><button id="dictImport">Import</button><input type="file" id="dictFile" accept=".json,application/json" hidden style="display:none!important"></div>'+
+   '<div role="status" id="dictInfo" style="color:#8fe5da;font-size:14px"></div>'+
+   '<div class="pair"><span>Heard as</span><span>Replace with</span></div><div id="dictRows"></div>'+
+   '<div role="alert" id="dictError"></div><footer><button id="dictAdd">+ Add phrase</button><button id="dictCancel">Cancel</button><button id="dictSave">Save</button></footer>');
+ dialog.setAttribute('aria-labelledby','dictTitle');
+ const language=id('dictLang'), rows=id('dictRows'), error=id('dictError');
+ for(const opt of id('speechLangSelect').options){
+   const lang=opt.value.split('-')[0];
+   if(lang && !Array.from(language.options).some(o=>o.value===lang))
+     language.add(new Option(opt.text.split(' (')[0],lang));
+ }
+ function addPair(from='',to=''){
+   const row=document.createElement('div');row.className='pair';
+   row.innerHTML='<input aria-label="Heard as" placeholder="whiskey one"><input aria-label="Replace with" placeholder="W1"><button aria-label="Remove phrase">×</button>';
+   row.children[0].value=from;row.children[1].value=to;
+   row.lastChild.onclick=()=>row.remove();
+   rows.append(row);return row.firstChild;
+ }
+ const langs=Array.from(language.options,o=>o.value);
+ let lists,activeLang;
+ const info=id('dictInfo'),fileInput=id('dictFile');
+ function loadPairs(){
+   activeLang=language.value;
+   error.textContent='';rows.replaceChildren();
+   for(const [from,to] of Object.entries(lists[activeLang]))addPair(from,to);
+   if(!rows.children.length)addPair();
+ }
+ dictOpen.onclick=()=>{
+   language.value=id('speechLangSelect').value.split('-')[0]||'en';
+   lists=Object.fromEntries(langs.map(lang=>[lang,speechList(lang)]));
+   info.textContent='Export and Import cover all languages.';
+   loadPairs();dialog.showModal();
+ };
+ language.onchange=()=>{
+   if(!capturePairs()){language.value=activeLang;return}
+   loadPairs();
+ };
+ dialog.onkeydown=e=>e.stopPropagation();
+ id('dictAdd').onclick=()=>addPair().focus();
+ id('dictCancel').onclick=()=>dialog.close();
+ function capturePairs(){
+   const pairs=Object.create(null),seen=new Set();
+   for(const row of rows.children){
+     const [a,b]=row.children,from=a.value.trim(),to=b.value.trim();
+     if(!from&&!to)continue;
+     if(!from||!to||seen.has(from.toLowerCase())){
+       error.textContent=!from||!to?'Fill in both fields or remove the row.':'Each heard phrase must be unique.';
+       (!to?b:a).focus();return;
+     }
+     pairs[from]=to;seen.add(from.toLowerCase());
+   }
+
+   lists[activeLang]=pairs;
+   error.textContent='';
+   return true;
+ }
+ const format='field-radio-speech-v1';
+ id('dictExport').onclick=()=>{
+   if(!capturePairs())return;
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({format,languages:lists},null,2)],{type:'application/json'}));
+   a.download='field-radio-dictionary.json';
+   dialog.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+ id('dictImport').onclick=()=>{
+   if(!capturePairs())return;
+   fileInput.value='';fileInput.click();
+ };
+ fileInput.onchange=async()=>{
+   const file=fileInput.files[0],draft=lists;
+   if(!file)return;
+   try{
+     const data=JSON.parse(await file.text());
+     if(!dialog.open||draft!==lists||!capturePairs())return;
+     const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
+     if(data?.format!==format||!object(data.languages))throw Error();
+     const next={...lists};
+     let added=0,changed=0,total=0,first;
+     for(const [lang,entries] of Object.entries(data.languages)){
+       if(!langs.includes(lang)||!object(entries))throw Error();
+       const merged=new Map(Object.entries(lists[lang]).map(pair=>[pair[0].toLowerCase(),pair]));
+       const seen=new Set();
+       for(const [key,value] of Object.entries(entries)){
+         if(typeof value!=='string'||!key.trim()||!value.trim()||/[\r\n]/.test(key+value))throw Error();
+         const k=key.trim().toLowerCase();
+         if(seen.has(k))throw Error();
+         seen.add(k);
+         if(!merged.has(k))added++;
+         else if(merged.get(k)[1]!==value.trim())changed++;
+         merged.set(k,[key.trim(),value.trim()]);
+         total++;first=first||lang;
+       }
+       next[lang]=Object.fromEntries(merged.values());
+     }
+     if(!total){error.textContent='This dictionary contains no phrases.';return}
+     lists=next;
+     language.value=Object.keys(data.languages[activeLang]||{}).length?activeLang:first;
+     loadPairs();
+     info.textContent=total+' phrases read. '+added+' new, '+changed+' changed. Save to apply or Cancel to discard.';
+   }catch{error.textContent='Invalid dictionary. Select a JSON file exported by Field Radio.'}
+ };
+ id('dictSave').onclick=()=>{
+   if(!capturePairs())return;
+   const undo=[];
+   try{
+     for(const lang of langs){
+       const value=JSON.stringify(lists[lang]);
+       if(value===JSON.stringify(speechList(lang)))continue;
+       const key=speechListKey(lang),old=localStorage.getItem(key);
+       localStorage.setItem(key,value);
+       undo.push([key,old]);
+     }
+   }catch{
+     for(const [key,old] of undo){
+       if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);
+     }
+     error.textContent='Could not save. Check browser storage.';return;
+   }
+   dialog.close();
+ };
  const settings=make(stage,'aside','settings139','<div class="head139">Settings<button id="settingsClose139">×</button></div>');
  move(settings,'syslogToggleBtn');
  id('syslogToggleBtn').append(' System log');
