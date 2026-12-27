@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-27 13:37 UTC | ALPHA V.149 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-27 18:01 UTC | ALPHA V.150 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2716,7 +2716,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.149";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.150";display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3718,7 +3718,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '149'; // login screen shows generated version beside station label
+const VERSION = '150'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -6765,6 +6765,7 @@ function sendSpeechToChat() {
   if (!box) return;
   const txt = box.value.trim();
   if (!txt && pendingFiles.length === 0) return;
+  if (txt) finishTalkOnSend();
   sendChat(txt);
   box.value = '';
   if (chatInput) chatInput.value = '';
@@ -6776,6 +6777,20 @@ function sendSpeechToChat() {
 
 function toggleListening() {
   if (_listening) { stopListening(); } else { startListening(); }
+}
+
+let pendingTalk = null;
+function finishTalkOnSend() {
+  if (!pendingTalk && !_listening && !_recognition) return;
+  pendingTalk = null;
+  _interimText = '';
+  if (_recognition) {
+    const rec = _recognition;
+    _recognition = null;
+    rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
+    try { rec.abort(); } catch {}
+  }
+  stopListening();
 }
 
 function startListening() {
@@ -6884,7 +6899,15 @@ function startListening() {
   // (Mac, Android, Chromebook) WebRTC holds the mic hardware, preventing the
   // Speech API from getting audio. Swap to a silent track first, then restore
   // in onend via _restoreAndroidMic().
-  _releaseAndroidMic().then(_doStart);
+  const request = pendingTalk = {};
+  _releaseAndroidMic().then(() => {
+    if (pendingTalk !== request) {
+      if (!pendingTalk && !_recognition) _restoreAndroidMic();
+      return;
+    }
+    pendingTalk = null;
+    _doStart();
+  });
 }
 
 // Swap WebRTC sender to silence during Android STT (mic hardware stays alive for STT)
