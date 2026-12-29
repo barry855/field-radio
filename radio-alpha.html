@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 19:46 UTC | ALPHA V.211 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 20:21 UTC | ALPHA V.214 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2759,7 +2759,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.211" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.214" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3298,7 +3298,25 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #keys139 #sfSettings{margin:0;min-height:30px}
 #vmPickerOverlay .vm-picker-panel{max-height:94dvh}
 }</style>
-</head>
+<style>
+#sfPane [hidden]{display:none!important}
+#sfTabs{padding:6px;gap:4px}
+#sfTabs button{padding-inline:4px;white-space:nowrap;font-size:13px}
+#sfPane .sfFileCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;overflow-wrap:anywhere}
+.sfFileCard img{grid-column:1/-1;width:100%;max-height:170px;object-fit:contain;border-radius:6px;background:#111e2b}
+.sfFileCard a{color:#71e5d3;padding:9px}
+#sfPane .sfLine{justify-content:space-between}
+#sfHint{overflow-wrap:anywhere}
+#sfTools button{flex:auto}
+</style><style>
+#outSummary{flex:1 0 100%;font-size:14px;color:#8ee8db}
+#sfRows p{overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0}
+#sfRows article[data-state="Unconfirmed"] strong{color:#ffd078}
+#sfRows article>.sfLine:last-child{margin-top:7px}
+#sfTools label{flex:auto}
+#sfPane #outRetry{background:#17544f}
+#sfPane{overflow-anchor:none}
+</style></head>
 <body>
 
 <div class="session-overlay" id="sessionOverlay">
@@ -3533,16 +3551,25 @@ body.syslog-visible #radio139 #view139{display:none!important}
             </div>
             <div id="sfTabs">
   <button id="sfInbox" onclick="sfTab(false)" aria-pressed="true">Inbox</button>
+  <button id="sfFiles" onclick="sfTab(false,true)" aria-pressed="false">Files</button>
   <button id="sfOutbox" onclick="sfTab(true)" aria-pressed="false">Outbox</button>
 </div>
 <div id="sfPane" hidden>
-  <div class="sfLine">
+  <div class="sfLine" id="sfTools">
+    <button id="sfPhotos" onclick="sfEl('sfPhotoInput').click()">Photos</button>
+    <button id="sfAttach" onclick="sfEl('sfFileInput').click()">Attach files</button>
+    <input type="file" hidden multiple accept="image/*" id="sfPhotoInput" onchange="sfChoose(this)">
+    <input type="file" hidden multiple id="sfFileInput" onchange="sfChoose(this)">
     <button id="sfRecord" onclick="sfRecordClick()">Record voice message</button>
-    <label><input id="sfAuto" type="checkbox" onchange="sfSetAuto(this.checked)"> Auto-send</label>
+    <label><input id="sfAuto" type="checkbox" onchange="sfSetAuto(this.checked)"> Auto-send media</label>
+    <label><input id="outTextAuto" type="checkbox" onchange="queuePaused=!this.checked;localStorage.setItem('paused_'+chatQueueKey,queuePaused?'1':'0');flushChatMessages()"> Auto-send text</label>
+    <button id="outChat" onclick="sfEl('queuedCount').click()">Manage texts</button>
+    <button id="outRetry" onclick="outRetryAll()">Retry all</button>
+    <small id="outSummary" aria-live="polite"></small>
   </div>
   <div id="sfHint" role="status"></div>
   <div id="sfDraft" hidden>
-    <audio id="sfPlayer" controls></audio>
+    <div id="sfReview"></div><audio id="sfPlayer" controls></audio>
     <div class="sfLine"><button id="sfQueue" onclick="sfQueueDraft()">Queue message</button><button onclick="sfDiscard()">Discard</button></div>
   </div>
   <div id="sfRows"></div>
@@ -3958,7 +3985,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '211'; // login screen shows generated version beside station label
+const VERSION = '214'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -5286,7 +5313,7 @@ document.getElementById('speechEditBox').addEventListener('input',saveSpeechDraf
 function activateMessageStorage(code){
   if(!code||messageCode===code)return;
   saveSpeechDraft();
-  messageCode=code;
+  messageCode=code;sfFileCount=0;sfLoadFiles();
   const box=document.getElementById('speechEditBox');
   box.value='';
   try{box.value=localStorage.getItem(draftKey())||''}catch{}
@@ -5869,9 +5896,9 @@ function restoreChatQueue(code){
   try{
     const saved=JSON.parse(localStorage.getItem(key)||'[]');
     function message(m){
-      if(typeof m==='string')return m;
+      if(typeof m==='string')return outText(m);
       if(m?.__chat===true && typeof m.text==='string' && typeof m.lang==='string')
-        return {__chat:true,text:m.text,lang:m.lang};
+        return outText(m.text,m.lang,m);
       throw Error('Invalid chat item');
     }
     if(Array.isArray(saved)){
@@ -5931,23 +5958,126 @@ function discardChatQueue(){
   pendingChatMessages.length=0;
   saveChatQueue();
 }
-function flushChatMessages(){
-  clearTimeout(chatRetryTimer);
-  if(queuePaused||document.getElementById('queueReview')?.open){saveChatQueue();return}
-  const before=pendingChatMessages.length;
-  while (pendingChatMessages.length && dataConn?.open) {
-    try {
-      dcSend(pendingChatMessages[0]);
-    } catch (error) {
-      entry('Chat send deferred: '+error.message,'err');
-      saveChatQueue();
-      chatRetryTimer=setTimeout(flushChatMessages,1500);
-      return;
-    }
-    queueUndoHistory.length=queueRedoHistory.length=0;
-    pendingChatMessages.shift();
+// Unified Outbox uses existing chat order and media storage. Only an acknowledged send is delivered.
+const outId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+function outText(text,lang='',old={}){
+  return {__chat:true,text,lang,id:old.id||outId(),ts:old.ts||Date.now(),attempts:old.attempts||0};
+}
+const textHistory=()=> 'text-out/'+voicemailScope();
+let textJob=null,outBatch=false;
+function outRefresh(){
+  if(!sfFilesOpen&&sfEl('vmPickerOverlay')?.classList.contains('open'))sfRefresh();
+}
+async function acceptText213(dc,f,at){
+  if(dc!==dataConn||!dc.out213||!sfReady()||!/^[0-9a-f]{32}$/.test(f.id))return;
+  if(f.ack===true){
+    if(textJob?.dc===dc&&textJob.item.id===f.id)textJob.resolve(true);
+    return;
   }
-  if(before)saveChatQueue();
+  if(typeof f.text!=='string'||!f.text||typeof f.lang!=='string')return;
+  const key='radio213-received/'+voicemailScope();
+  try{
+    const seen=JSON.parse(localStorage.getItem(key)||'[]');
+    if(!seen.includes(f.id)){
+      receiveChatText(f.text,f.lang||null,_myLang||((RADIO.language||navigator.language)||'en').split('-')[0],at);
+      localStorage.setItem(key,JSON.stringify([...seen.slice(-999),f.id]));
+    }
+    dcSend({__control:'text213',id:f.id,ack:true});
+  }catch(e){entry('Text confirmation unavailable: '+e.message,'err')}
+}
+async function sendText213(item){
+  const dc=dataConn,scope=textHistory();
+  if(!dc?.open||!dc.outVersion||textJob||!pendingChatMessages.includes(item))return false;
+  item.attempts++;
+  const job=textJob={item,dc};
+  const ack=new Promise(resolve=>job.resolve=resolve);
+  saveChatQueue();outRefresh();
+  try{
+    if(dc.out213){
+      dcSend({__control:'text213',id:item.id,text:item.text,lang:item.lang});
+      if(!await Promise.race([ack,copySleep(10000).then(()=>false)]))return false;
+    }else dcSend(item.lang?{__chat:true,text:item.text,lang:item.lang}:item.text);
+    const index=pendingChatMessages.indexOf(item);
+    if(index<0||scope!==textHistory())return false;
+    pendingChatMessages.splice(index,1);
+    queueUndoHistory.length=queueRedoHistory.length=0;
+    saveChatQueue();
+    try{await _vmWriteStored({id:'text-'+item.id,station:scope,ts:item.ts,text:item.text,attempts:item.attempts,delivered:Date.now(),unconfirmed:!dc.out213})}
+    catch(e){sfError(e)}
+    return true;
+  }catch(e){entry('Text pending: '+e.message,'sys');return false}
+  finally{textJob=null;outRefresh();if(dc!==dataConn)setTimeout(flushChatMessages,100)}
+}
+async function flushChatMessages(){
+  clearTimeout(chatRetryTimer);saveChatQueue();outRefresh();
+  if(queuePaused||textJob||outBatch||document.getElementById('queueReview')?.open)return;
+  const item=pendingChatMessages[0];
+  if(!item||!dataConn?.open||!dataConn.outVersion)return;
+  const ok=await sendText213(item);
+  if(pendingChatMessages.length)chatRetryTimer=setTimeout(flushChatMessages,ok?0:10000);
+}
+async function outRetryAll(){
+  if(outBatch||!sfReady()||sfSending||textJob)return;
+  const scope=sfScope(),dc=dataConn;
+  outBatch=true;outRefresh();
+  try{
+    const texts=pendingChatMessages.slice();
+    const rows=(await _vmReadStored(scope)).filter(x=>!x.delivered).sort((a,b)=>a.ts-b.ts);
+    for(const item of texts){
+      if(dc!==dataConn||scope!==sfScope())return;
+      if(!await sendText213(item))break;
+    }
+    for(const row of rows){
+      if(dc!==dataConn||scope!==sfScope())return;
+      await sfPump(row.id);
+    }
+  }catch(e){sfError(e)}
+  finally{outBatch=false;outRefresh();setTimeout(()=>{flushChatMessages();sfPump()},10000)}
+}
+function outDraw(rows){
+  const ready=sfReady(),pending=rows.filter(x=>!x.delivered).length;
+  sfEl('outSummary').textContent=(ready?'Connected':'Offline')+' · '+pending+' pending · '+(rows.length-pending)+' sent';
+  sfEl('outRetry').disabled=!ready||!pending||!!sfSending||!!textJob||outBatch;
+  sfEl('outChat').disabled=!!textJob||outBatch||!pendingChatMessages.length;
+  sfEl('outTextAuto').checked=!queuePaused;
+  const list=sfEl('sfRows');
+  if(!rows.length)list.textContent='No outgoing messages for this shared code.';
+  const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+  rows.sort((a,b)=>Number(!!a.delivered)-Number(!!b.delivered)||b.ts-a.ts);
+  for(const row of rows){
+    const text=typeof row.text==='string',busy=text?textJob?.item===row:sfSending?.id===row.id;
+    const kind=text?'Text':!row.filename?'Voice':row.blob.type.startsWith('image/')?'Photo':'File';
+    const status=row.unconfirmed?'Sent · unconfirmed':row.delivered?'Delivered':busy?'Sending…':row.attempts?'Unconfirmed':'Pending';
+    const item=node('article',''),line=node('div',''),controls=node('div','');
+    line.className=controls.className='sfLine';item.dataset.kind=kind;item.dataset.state=status;
+    line.append(node('strong',kind+' · '+status),node('small',new Date(row.ts).toLocaleString()));
+    item.append(line);
+    if(text){const p=node('p',row.text);p.dir='auto';item.append(p)}
+    else if(row.filename)item.append(sfCard(row));
+    else{
+      const audio=node('audio','');audio.controls=true;audio.preload='metadata';audio.src=URL.createObjectURL(row.blob);sfURLs.push(audio.src);item.append(audio);
+    }
+    if(row.attempts) item.append(node('small','Attempts '+row.attempts+(row.delivered&&!row.unconfirmed?' · Confirmed '+new Date(row.delivered).toLocaleTimeString():'')));
+    if(!row.delivered){
+      const send=node('button',row.attempts?'Retry':'Send now');
+      send.disabled=!ready||outBatch||(text?!!textJob:!!sfSending)||!!(row.filename&&!dataConn?.sfFiles);
+      send.onclick=async()=>{if(text){await sendText213(row);if(!queuePaused)chatRetryTimer=setTimeout(flushChatMessages,10000)}else await sfPump(row.id)};
+      controls.append(send);
+    }
+    const del=node('button','Delete');del.className='sfDelete';del.disabled=busy||outBatch;
+    del.onclick=async()=>{
+      if(outBatch||sfSending?.id===row.id||textJob?.item===row)return;
+      try{
+        if(text&&!row.delivered){
+          const i=pendingChatMessages.indexOf(row);
+          if(i<0)return;
+          rememberQueueChange(pendingChatMessages.length-1);pendingChatMessages.splice(i,1);saveChatQueue();
+        }else await _vmDeleteStored([{...row,stored:true}],row.station);
+        sfRefresh();
+      }catch(e){sfError(e)}
+    };
+    controls.append(del);item.append(controls);list.append(item);
+  }
 }
 // Translate concurrently, but display and speak in arrival order.
 let incomingChat = Promise.resolve();
@@ -5990,7 +6120,7 @@ async function sendChat(overrideText) {
   const hasFiles = pendingFiles.length > 0;
   if (!txt && !hasFiles) return;
   if (txt) {
-    pendingChatMessages.push(_myLang ? { __chat:true, text:txt, lang:_myLang } : txt);
+    pendingChatMessages.push(outText(txt,_myLang||''));
     flushChatMessages();
   }
   // Always show the sender's own bubble immediately — regardless of DC state.
@@ -6013,7 +6143,6 @@ async function sendChat(overrideText) {
     }
     return;
   }
-  if (pendingChatMessages.length) return;
   if (hasFiles) {
     sendPendingFiles();
   }
@@ -6302,7 +6431,8 @@ const MAX_FILE_CHUNKS = Math.ceil(MAX_ENCODED_FILE_BYTES / FILE_CHUNK);
 const MAX_INCOMING_TRANSFERS = RADIO.incomingTransfers;
 
 function sendPendingFiles() {
-  [...pendingFiles].forEach(item => sendFileChunked(item));
+  if(dataConn?.resume214&&sfReady())queueChat214([...pendingFiles]);
+  else [...pendingFiles].forEach(item => sendFileChunked(item));
   pendingFiles.length = 0;
   filePreviewStrip.innerHTML = '';
   filePreviewStrip.classList.remove('has-files');
@@ -8530,7 +8660,8 @@ function attachDataConn(dc) {
     const { text, obj } = decoded;
     const f = obj || decodeEmbeddedControl(text);
     if (f) {
-      if (f.__control === 'voiceMail211') {sfReceive(dc,f).catch(sfError);return}
+      if(f.__control==='text213'){acceptText213(dc,f,receivedAt);return}
+      if (f.__control === 'voiceMail211') {receiveOrdered(dc,f);return}
       if (f.__control === 'vmCopy') {receiveCopy(dc,f).catch(copyError);return}
       if(dc===dataConn && callerCopy){
         if(f.__control==='liveSession'||(f.__control==='answeringMode'&&!f.active))finishCallerCopy(true);
@@ -8694,7 +8825,9 @@ function attachDataConn(dc) {
     }
   });
   dc.on('close', () => {
-    if(sfSending?.dc===dc)sfSending.resolve?.(false);
+    if(textJob?.dc===dc)textJob.resolve(false);
+    if(sfSending?.dc===dc){sfSending.resolve?.(false);sfSending.offset?.(-1)}
+    dc.voiceScope=null;outRefresh();
     if (dataConn !== dc) return; // stale handler — a newer DC already took over
     pendingDC = false;
     dataConn = null;
@@ -8857,8 +8990,12 @@ function acceptStationHello(frame, expectedStation) {
     return false;
   }
   _remoteHelloOk = true;
+  if(dataConn){
+    dataConn.outVersion=Number(frame.version)||1;dataConn.out213=dataConn.outVersion>=213;
+    setTimeout(flushChatMessages,0);
+  }
   if(dataConn&&Number(frame.version)>=211){
-    dataConn.voiceScope=sfScope();
+    dataConn.voiceScope=sfScope();dataConn.sfFiles=Number(frame.version)>=212;dataConn.resume214=Number(frame.version)>=214;
     setTimeout(()=>sfPump(),300);sfRefresh();
   }
   if(Number(frame.version)>=210)retryCopies().catch(copyError);
@@ -8940,7 +9077,7 @@ function dcDecode(raw) {
 }
 
 let _dcWatchdog = null;
-function openDataConn() {
+function openDataConn() { if(!peer||peer.destroyed||peer.disconnected)return;
   // Alpha is the receiver. Bravo owns data-channel creation so both peers do
   // not repeatedly collide while the media call is already connected.
   if (_answeringMachineMode) return;
@@ -9608,7 +9745,7 @@ async function leaveSession() {
   leavingCopy=true;
   const backup=callerCopy&&finishCallerCopy(false,true);
   queueUndoHistory.length=queueRedoHistory.length=0;
-  discardChatQueue();
+  saveChatQueue();
   _pendingCue = null;
   _stopRemoteRingTone();
   _stopVoicemailPrompt();
@@ -10243,6 +10380,7 @@ async function _vmDeleteStored(items,scope){
 function _vmUpdateSummary() {
   const parts = [];
   if (_vmEntries.length) parts.push(_vmEntries.length + ' saved');
+  if(sfFileCount)parts.push(sfFileCount+' files');
   if (_vmMissedCount) parts.push(_vmMissedCount + ' missed');
   const summary = document.getElementById('vmBoxSummary');
   const pickerCount = document.getElementById('vmPickerCount');
@@ -10735,34 +10873,96 @@ function toggleVmBox() {
 }
 
 
-// V.211 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+const sfFileScope=()=>voicemailScope()&&'files-in/'+voicemailScope();
+let sfFilesOpen=false,sfFileCount=0,sfFileGeneration=0;
+const sfNameOK=n=>typeof n==='string'&&n.length>0&&n.length<=255&&!/[\\/\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(n)&&!/^\.{1,2}$/.test(n);
+function sfSize(n){return n<1024?n+' B':n<1048576?Math.ceil(n/1024)+' KiB':(n/1048576).toFixed(1)+' MiB'}
+function sfCard(row){
+  const area=document.createElement('div');area.className='sfFileCard';
+  const name=document.createElement('bdi');name.textContent=row.filename+' · '+sfSize(row.blob.size);
+  const photo=/^image\/(jpeg|png|webp|gif|avif|bmp)$/i.test(row.blob.type);
+  const url=URL.createObjectURL(photo?row.blob:row.blob.slice(0,row.blob.size,'application/octet-stream'));
+  sfURLs.push(url);
+  if(photo){
+    const img=document.createElement('img');img.src=url;img.alt=row.filename;img.loading='lazy';area.append(img);
+  }
+  const save=document.createElement('a');save.href=url;save.download=row.filename;save.textContent='Save';
+  area.append(name,save);return area;
+}
+async function sfLoadFiles(){
+  const scope=sfFileScope(),gen=++sfFileGeneration;
+  if(!scope)return;
+  try{
+    const rows=await _vmReadStored(scope);
+    if(scope!==sfFileScope()||gen!==sfFileGeneration)return;
+    sfFileCount=rows.length;sfEl('sfFiles').textContent='Files ('+rows.length+')';_vmUpdateSummary();
+    if(!sfFilesOpen||!sfEl('vmPickerOverlay').classList.contains('open'))return;
+    sfReleaseRows();
+    sfHint(rows.length?'Received photos and attachments.':'No files received for this shared code.');
+    for(const row of rows.sort((a,b)=>b.ts-a.ts)){
+      const item=document.createElement('article'),line=document.createElement('div'),del=document.createElement('button');
+      line.className='sfLine';line.textContent=new Date(row.ts).toLocaleString();
+      del.className='sfDelete';del.textContent='Delete';
+      del.onclick=async()=>{try{await _vmDeleteStored([{...row,stored:true}],scope);sfLoadFiles()}catch(e){sfError(e)}};
+      line.append(del);item.append(line,sfCard(row));sfEl('sfRows').append(item);
+    }
+  }catch(e){sfError(e)}
+}
+function sfChoose(input){
+  const files=Array.from(input.files);input.value='';
+  if(!files.length||sfCapture||sfDraft||!sfScope())return;
+  const bad=files.find(f=>!sfNameOK(f.name)||!f.size||f.size>MAX_FILE_BYTES);
+  if(bad){sfHint('Choose nonempty files up to '+RADIO.attachmentMB+' MiB each. Check the name of '+bad.name);return}
+  sfDraft={scope:sfScope(),files};
+  sfEl('sfDraft').hidden=false;sfRefresh();
+}
+async function sfSaveFiles(d){
+  const db=await _vmOpenDb();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(_VM_DB_STORE,'readwrite'),store=tx.objectStore(_VM_DB_STORE);
+      tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Not enough local storage'));
+      const now=Date.now();
+      for(const [index,file] of d.files.entries()){
+        const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+        store.add({id:'voice-'+id,station:d.scope,ts:now+index/1000,filename:file.name,chat:!!d.chat,blob:file.slice(0,file.size,file.type||'application/octet-stream')});
+      }
+    });
+  }finally{db.close()}
+}
+// V.214 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
 let sfCapture=null,sfDraft=null,sfSending=null,sfGeneration=0,sfURLs=[];
 function sfHint(text){sfEl('sfHint').textContent=text}
-function sfError(e){entry('Voice outbox: '+e.message,'err');sfHint('Voice message error: '+e.message)}
+function sfError(e){entry('Outbox: '+e.message,'err');sfHint('Voice message error: '+e.message)}
 function sfSetAuto(value){
   localStorage.setItem(sfScope()+'/auto',value?'on':'off');
   sfRefresh();if(value)sfPump();
 }
-function sfTab(out){
+function sfTab(out,files=false){
   if(!out&&sfCapture){sfStop();return}
-  sfEl('sfInbox').setAttribute('aria-pressed',String(!out));
+  sfFilesOpen=files;sfEl('sfFiles').setAttribute('aria-pressed',String(files));
+  sfEl('sfTools').hidden=files;sfEl('sfDraft').hidden=files||!sfDraft;
+  // Recording stops when leaving Outbox.
+  sfEl('sfInbox').setAttribute('aria-pressed',String(!out&&!files));
   sfEl('sfOutbox').setAttribute('aria-pressed',String(out));
-  for(const id of ['vmBatch','vmPickerBody','vmPickerCount'])sfEl(id).hidden=out;
+  for(const id of ['vmBatch','vmPickerBody','vmPickerCount'])sfEl(id).hidden=out||files;
+  sfEl('outTextAuto').checked=!queuePaused;
   sfEl('sfAuto').checked=sfAutomatic();
-  sfEl('sfPane').hidden=!out;
+  sfEl('sfPane').hidden=!out&&!files;
   sfEl('vmPickerOverlay').querySelectorAll('audio').forEach(a=>a.pause());
+  sfReleaseRows();sfLoadFiles();
   sfRefresh();
 }
 function sfReleaseRows(){
   sfGeneration++;
   sfURLs.forEach(url=>URL.revokeObjectURL(url));sfURLs=[];
-  sfEl('sfRows').replaceChildren();
+  sfEl('sfRows').replaceChildren();sfEl('sfReview').replaceChildren();
 }
 function sfDiscard(){
-  if(sfDraft)URL.revokeObjectURL(sfDraft.url);
+  if(sfDraft?.url)URL.revokeObjectURL(sfDraft.url);
   sfDraft=null;sfEl('sfPlayer').removeAttribute('src');sfEl('sfPlayer').load();
   sfEl('sfDraft').hidden=true;sfRefresh();
 }
@@ -10808,6 +11008,11 @@ async function sfQueueDraft(){
   if(!d||d.scope!==sfScope()||d.saving)return;
   d.saving=true;sfEl('sfQueue').disabled=true;
   try{
+    if(d.files){
+      await sfSaveFiles(d);
+      if(d===sfDraft)sfDiscard();
+      sfPump();return;
+    }
     if(d.blob.size>copyLimit)throw Error('Recording too large. Record a shorter message.');
     const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
     await _vmWriteStored({id:'voice-'+id,station:d.scope,ts:Date.now(),blob:d.blob});
@@ -10819,39 +11024,86 @@ async function sfRefresh(){
   const scope=sfScope(),gen=++sfGeneration;
   if(!scope)return;
   try{
-    const rows=(await _vmReadStored(scope)).sort((a,b)=>a.ts-b.ts);
+    const [media,sent]=await Promise.all([_vmReadStored(scope),_vmReadStored(textHistory())]);
+    const rows=[...pendingChatMessages,...media,...sent];
     if(scope!==sfScope()||gen!==sfGeneration)return;
     const pending=rows.filter(r=>!r.delivered).length;
     sfEl('sfInbox').textContent='Inbox ('+_vmEntries.length+')';
     sfEl('sfOutbox').textContent='Outbox ('+pending+')';
-    if(sfEl('sfPane').hidden||!sfEl('vmPickerOverlay').classList.contains('open'))return;
+    if(sfFilesOpen||sfEl('sfPane').hidden||!sfEl('vmPickerOverlay').classList.contains('open'))return;
     sfReleaseRows();
     const auto=sfAutomatic(),btn=sfEl('sfRecord');
-    sfEl('sfAuto').checked=auto;
+    sfEl('sfAuto').checked=auto;sfEl('outTextAuto').checked=!queuePaused;
+    sfEl('sfPhotos').disabled=sfEl('sfAttach').disabled=!!(sfCapture||sfDraft);
+    sfEl('sfPlayer').hidden=!!sfDraft?.files;
+    sfEl('sfQueue').textContent=sfDraft?.files?'Queue files':'Queue message';
+    if(sfDraft?.files)for(const file of sfDraft.files)sfEl('sfReview').append(sfCard({filename:file.name,blob:file}));
     btn.textContent=sfCapture?'Stop recording':'Record voice message';
     btn.classList.toggle('busy',!!sfCapture);
     btn.disabled=!sfCapture&&!!(linked||sfDraft||loginDisableAudioFlag);
-    sfHint(sfCapture?'Opening microphone…':sfDraft?'Review before queuing. Unqueued audio is lost on reload.':
+    sfHint(sfCapture?'Opening microphone…':sfDraft?'Review before queuing. Unqueued items are lost on reload.':
       linked?'Record while disconnected.':loginDisableAudioFlag?'Enable the microphone at login to record.':
       auto?'Pending messages send when both stations connect.':'Automatic sending paused.');
-    for(const row of rows.reverse()){
-      const item=document.createElement('article'),line=document.createElement('div'),audio=document.createElement('audio');
-      line.className='sfLine';const status=document.createElement('strong'),date=document.createElement('small');
-      const busy=sfSending?.id===row.id;
-      status.textContent=row.delivered?'Delivered':busy?'Sending…':'Pending';
-      date.textContent=new Date(row.ts).toLocaleString();
-      audio.controls=true;audio.preload='metadata';audio.src=URL.createObjectURL(row.blob);sfURLs.push(audio.src);
-      line.append(status,date);item.append(line,audio);
-      const controls=document.createElement('div');controls.className='sfLine';item.append(controls);
-      if(!row.delivered){
-        const send=document.createElement('button');send.textContent='Send now';send.disabled=!sfReady()||!!sfSending;
-        send.onclick=()=>sfPump(row.id);controls.append(send);
-      }
-      const del=document.createElement('button');del.className='sfDelete';del.textContent='Delete';del.disabled=busy;
-      del.onclick=async()=>{if(sfSending?.id===row.id)return;try{await _vmDeleteStored([{...row,stored:true}],scope);sfRefresh()}catch(e){sfError(e)}};
-      controls.append(del);sfEl('sfRows').append(item);
-    }
+    outDraw(rows);
   }catch(e){sfError(e)}
+}
+// Receiver owns the offset. A data-channel message arrives whole or not at all.
+// Keep confirmed chunks separate from the Inbox until the final transaction.
+const partialScope=(scope,id)=>'partial214/'+scope+'/'+id;
+async function requestOffset(job,id,row){
+  const offset=new Promise(resolve=>job.offset=resolve);
+  sfSend(job.dc,id,'resume',{size:row.blob.size,type:row.blob.type,filename:row.filename,chat:!!row.chat});
+  const n=await Promise.race([offset,copySleep(20000).then(()=>-1)]);
+  job.offset=null;
+  if(!Number.isSafeInteger(n)||n<0||n>row.blob.size)throw Error('Resume position unavailable');
+  if(n)entry('Resuming '+row.filename+' at byte '+n+' of '+row.blob.size,'sys');
+  return n;
+}
+async function offerOffset(dc,f,scope){
+  const {id,filename,type,size}=f;
+  if(dataConn!==dc||!dc.resume214||!sfNameOK(filename)||typeof type!=='string'||type.length>128||
+     !Number.isSafeInteger(size)||size<1||size>MAX_FILE_BYTES)return;
+  const db=await _vmOpenDb();
+  let done;
+  try{
+    done=await new Promise((resolve,reject)=>{
+      const req=db.transaction(_VM_DB_STORE).objectStore(_VM_DB_STORE).get('receipt-in-'+scope+'-'+id);
+      req.onsuccess=()=>resolve(!!req.result);req.onerror=()=>reject(req.error);
+    });
+  }finally{db.close()}
+  if(done){sfSend(dc,id,'offset',{i:size});sfSend(dc,id,'ack');return}
+  const station=partialScope(scope,id),chunks=(await _vmReadStored(station)).sort((a,b)=>a.i-b.i);
+  const b={id,filename,type,scope,station,total:size,size:0,parts:[],keys:[],chat:f.chat===true};
+  for(const chunk of chunks){
+    if(chunk.i!==b.size||chunk.total!==size||chunk.filename!==filename||chunk.type!==type||
+       chunk.bytes.length!==Math.min(8192,size-b.size))throw Error('Invalid partial attachment');
+    b.parts.push(chunk.bytes);b.keys.push(chunk.id);b.size+=chunk.bytes.length;
+  }
+  if(dc!==dataConn||scope!==voicemailScope())return;
+  dc.sfIn=b;
+  sfSend(dc,id,'offset',{i:b.size});
+}
+function receiveOrdered(dc,f){
+  if(f.action==='offset'||f.action==='ack')return sfReceive(dc,f).catch(sfError);
+  // Finish in-flight local writes before reading a checkpoint on a new channel.
+  sfWrites=sfWrites.then(()=>sfReceive(dc,f)).catch(sfError);
+}
+let sfWrites=Promise.resolve();
+function chatFile214(row,id){
+  const reader=new FileReader();
+  reader.onload=()=>{if(row.station===sfFileScope()&&isSafeReceivedFile(row.filename,row.blob.type,reader.result))
+    addMediaBubble(row.filename,row.blob.type,reader.result,false,id)};
+  reader.readAsDataURL(row.blob);
+}
+async function queueChat214(items){
+  const scope=sfScope();
+  try{
+    if(items.some(x=>!sfNameOK(x.file.name)||!x.file.size||x.file.size>MAX_FILE_BYTES))throw Error('Check file name and size');
+    await sfSaveFiles({scope,files:items.map(x=>x.file),chat:true});
+    if(sfScope()!==scope)return;
+    for(const item of items)addMediaBubble(item.file.name,item.file.type,item.dataUrl,true,outId());
+    outRefresh();sfPump();
+  }catch(e){entry('Attachment not queued: '+e.message,'err');if(sfScope()===scope)addFiles(items.map(x=>x.file))}
 }
 function sfReady(){return dataConn?.open&&dataConn.voiceScope===sfScope()&&!!sfScope()&&!leftPermanently}
 function sfSend(dc,id,action,fields={}){
@@ -10859,31 +11111,34 @@ function sfSend(dc,id,action,fields={}){
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
 async function sfPump(only){
-  if(sfSending||!sfReady()||(!only&&!sfAutomatic()))return;
+  if(sfSending||!sfReady()||(!only&&(outBatch||!sfAutomatic())))return;
   const dc=dataConn,scope=sfScope(),job=sfSending={dc};
   let delivered=false;
   try{
-    const row=(await _vmReadStored(scope)).filter(r=>!r.delivered&&(!only||r.id===only)).sort((a,b)=>a.ts-b.ts)[0];
+    const row=(await _vmReadStored(scope)).filter(r=>!r.delivered&&(!only||r.id===only)&&(!r.filename||dc.sfFiles)).sort((a,b)=>a.ts-b.ts)[0];
     if(!row||dc!==dataConn||scope!==sfScope())return;
-    job.id=row.id;sfRefresh();
-    const id=row.id.slice(6),bytes=new Uint8Array(await row.blob.arrayBuffer());
+    job.id=row.id;row.attempts=(row.attempts||0)+1;
+    await _vmWriteStored(row);sfRefresh();
+    const id=row.id.slice(6);
     const ack=new Promise(resolve=>job.resolve=resolve);
-    for(let i=0;i<bytes.length;i+=8192){
+    const start=row.filename&&dc.resume214?await requestOffset(job,id,row):0;
+    for(let i=start;i<row.blob.size;i+=8192){
       if(!only&&!sfAutomatic())return;
       const deadline=Date.now()+20000;
       while((dc.dataChannel?.bufferedAmount||dc.bufferSize||0)>32768){
         if(dc!==dataConn||Date.now()>deadline)throw Error('Transfer interrupted');
         await copySleep(100);
       }
-      sfSend(dc,id,'part',{i,data:btoa(String.fromCharCode(...bytes.subarray(i,i+8192))),type:row.blob.type});
-      await copySleep(30);
+      const part=new Uint8Array(await row.blob.slice(i,i+8192).arrayBuffer());
+      sfSend(dc,id,'part',{i,data:btoa(String.fromCharCode(...part)),type:row.blob.type,filename:i===0?row.filename:undefined});
+      await copySleep(row.filename?8:30);
     }
-    sfSend(dc,id,'end',{size:bytes.length});
+    sfSend(dc,id,'end',{size:row.blob.size});
     const ok=await Promise.race([ack,copySleep(30000).then(()=>false)]);
     if(!ok)throw Error('Waiting for confirmation');
     await _vmWriteStored({...row,delivered:Date.now()});
-    delivered=true;entry('Voice message delivered','ok');
-  }catch(e){entry('Voice message pending: '+e.message,'sys')}
+    delivered=true;entry('Outbox item delivered','ok');
+  }catch(e){entry('Outbox item pending: '+e.message,'sys')}
   finally{
     sfSending=null;if(job.id)sfRefresh();
     if(job.id||dc!==dataConn)setTimeout(()=>sfPump(),delivered||dc!==dataConn?200:10000);
@@ -10892,27 +11147,42 @@ async function sfPump(only){
 async function sfReceive(dc,f){
   if(dc!==dataConn||!sfReady()||!/^[a-f0-9]{32}$/.test(f.id))return;
   const {id,action}=f,scope=voicemailScope();
+  if(action==='resume')return offerOffset(dc,f,scope);
+  if(action==='offset'){
+    if(sfSending?.dc===dc&&sfSending.id==='voice-'+id)sfSending.offset?.(f.i);
+    return;
+  }
   if(action==='ack'){
     if(sfSending?.dc===dc&&sfSending.id==='voice-'+id)sfSending.resolve(true);
     return;
   }
   if(action==='part'){
-    if(f.i===0){
-      if(typeof f.type!=='string'||f.type.length>128||!/^audio\/(webm|ogg|mp4|mpeg)(;.*)?$/i.test(f.type))return;
-      dc.sfIn={id,scope,type:f.type,parts:[],size:0};
+    if(f.i===0&&!(dc.sfIn?.station&&dc.sfIn.id===id)){
+      if(f.filename&&dc.resume214)return;
+      if(typeof f.type!=='string'||f.type.length>128)return;
+      if(f.filename!==undefined){
+        if(!dc.sfFiles||!sfNameOK(f.filename))return;
+      }else if(!/^audio\/(webm|ogg|mp4|mpeg)(;.*)?$/i.test(f.type))return;
+      dc.sfIn={id,scope,type:f.type,filename:f.filename,parts:[],size:0};
     }
     const b=dc.sfIn;
     if(!b||b.id!==id||scope!==b.scope||f.i!==b.size||typeof f.data!=='string'||!f.data.length||f.data.length>10924)return;
     const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));
-    if(!bytes.length||bytes.length>8192||b.size+bytes.length>copyLimit)return;
+    if(!bytes.length||bytes.length>8192||b.size+bytes.length>(b.filename?MAX_FILE_BYTES:copyLimit))return;
+    if(b.station){
+      if(bytes.length!==Math.min(8192,b.total-b.size))throw Error('Invalid attachment length');
+      const key=b.station+'/'+f.i;
+      await _vmWriteStored({id:key,station:b.station,i:f.i,total:b.total,filename:b.filename,type:b.type,bytes});
+      b.keys.push(key);
+    }
     b.parts.push(bytes);b.size+=bytes.length;return;
   }
   const b=dc.sfIn;
-  if(action!=='end'||!b||b.scope!==scope||b.id!==id||!b.size||b.size!==f.size)return;
+  if(action!=='end'||!b||b.scope!==scope||b.id!==id||!b.size||b.size!==f.size||(b.station&&b.total!==f.size))return;
   dc.sfIn=null;
   const blob=new Blob(b.parts,{type:b.type}),ts=Date.now();
   const ext=/mpeg/i.test(b.type)?'mp3':/mp4/i.test(b.type)?'mp4':/ogg/i.test(b.type)?'ogg':'webm';
-  const filename=radioFileLabel+'-voice-'+ts+'.'+ext;
+  const filename=b.filename||radioFileLabel+'-voice-'+ts+'.'+ext;
   const key='in-'+scope+'-'+id,receipt='receipt-'+key;
   // Store the receipt and message atomically. Repeated delivery after deletion only re-sends the ACK.
   const db=await _vmOpenDb();let added=false;
@@ -10921,14 +11191,18 @@ async function sfReceive(dc,f){
       const tx=db.transaction(_VM_DB_STORE,'readwrite'),store=tx.objectStore(_VM_DB_STORE);
       const read=store.get(receipt);
       read.onsuccess=()=>{
+        if(b.keys)for(const k of b.keys)store.delete(k);
         if(read.result)return;
-        store.add({id:key,station:scope,ts,filename,blob});
+        store.add({id:key,station:b.filename?'files-in/'+scope:scope,ts,filename,blob});
         store.add({id:receipt,station:'voice-receipts/'+scope,ts});added=true;
       };
       tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Inbox unavailable'));
     });
   }finally{db.close()}
   if(scope!==voicemailScope())return;
+  if(b.filename){
+    sfSend(dc,id,'ack');if(added){if(b.chat)chatFile214({filename,blob,station:sfFileScope()},id);sfLoadFiles();entry('Attachment saved to Files','ok')}return;
+  }
   if(added&&!_vmEntries.some(x=>x.id===key)){
     _vmEntries.unshift({id:key,ts,filename,blobUrl:URL.createObjectURL(blob),stored:true});
     _vmBoxRender();sfEl('sfInbox').textContent='Inbox ('+_vmEntries.length+')';
@@ -10949,6 +11223,7 @@ async function openVoicemailPicker(out=false) {
 }
 
 function closeVoicemailPicker() {
+  sfFilesOpen=false;
   if(sfCapture)sfStop(sfCapture.scope!==sfScope());
   if(sfDraft&&sfDraft.scope!==sfScope())sfDiscard();
   sfReleaseRows();
@@ -11233,7 +11508,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.211. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.214. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -14512,7 +14787,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
  const top=header.querySelector('.header-right-btns');
  const inbox=make(top,'button','inbox139','Voicemail <b></b>');
  inbox.onclick=()=>openVoicemailPicker();
- const count=()=>{inbox.querySelector('b').textContent=_vmEntries.length||'';inbox.title=id('vmBoxSummary').textContent||'Voicemail'};
+ const count=()=>{inbox.querySelector('b').textContent=(_vmEntries.length+sfFileCount)||'';inbox.title=id('vmBoxSummary').textContent||'Voicemail'};
  new MutationObserver(count).observe(id('vmBoxSummary'),{childList:true});count();
  move(top,'headerRefreshBtn','helpTouchBtn');
  id('headerRefreshBtn').textContent='↻ Reconnect';
@@ -14617,7 +14892,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
    deleteBatch.disabled=batch.disabled=!n || id('queueDone').disabled;
    batch.textContent='Send Selected'+(n?' ('+n+')':'');
  }
- batch.onclick=()=>{
+ batch.onclick=async()=>{
    if(!queuePaused||!review.open||batch.disabled||id('queueDone').disabled)return;
    const picks=Array.from(review.querySelectorAll('.queuePick:checked'),el=>Number(el.value));
    const summary=id('queueSummary');
@@ -14625,9 +14900,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
    for(const index of picks){
      if(!dataConn?.open)break;
      const pos=index-sent;
-     try{dcSend(pendingChatMessages[pos])}catch{break}
-     queueUndoHistory.length=queueRedoHistory.length=0;
-     pendingChatMessages.splice(pos,1);
+     if(!await sendText213(pendingChatMessages[pos]))break;
      sent++;
    }
    if(sent){saveChatQueue();drawQueue()}
@@ -14801,7 +15074,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
          const value=field.value.trim();
          if(!value||!li.isConnected||!review.open)return;
          queueUndoHistory.length=queueRedoHistory.length=0;
-         pendingChatMessages[index]=typeof item==='string'?value:{...item,text:value};
+         pendingChatMessages[index]=outText(value,item.lang||'');
          saveChatQueue();
          finish();
        };
@@ -14849,17 +15122,14 @@ function _startRadioSpeech(text, lang, receivedAt) {
        single.className='queueSendOne';
        single.textContent='Send';
        single.setAttribute('aria-label','Send only message '+(index+1));
-       single.onclick=()=>{
+       single.onclick=async()=>{
          if(!queuePaused || !review.open || !li.isConnected || pendingChatMessages[index]!==item)return;
          const summary=id('queueSummary');
          if(!dataConn?.open){
            summary.textContent='Offline · still queued. Try Send after reconnecting.';
            return;
          }
-         try {dcSend(item)}
-         catch(e){summary.textContent='Send failed · still queued. Try again.';return}
-         queueUndoHistory.length=queueRedoHistory.length=0;
-         pendingChatMessages.splice(index,1);
+         if(!await sendText213(item)){summary.textContent='Not confirmed · still queued';return}
          saveChatQueue();
          drawQueue();
          summary.textContent='Sent one · '+pendingChatMessages.length+' pending · paused';
@@ -14870,7 +15140,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
      li.append(remove);list.append(li);
    });
  }
- id('queuedCount').onclick=()=>{drawQueue();review.showModal();id('queueRows').scrollTop=0};
+ id('queuedCount').onclick=()=>{if(textJob||outBatch){openVoicemailPicker(true);return}drawQueue();review.showModal();id('queueRows').scrollTop=0};
  id('queueClear').onclick=()=>{
    const n=pendingChatMessages.length;
    if(!n || !review.open || id('queueDone').disabled)return;
@@ -14888,7 +15158,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
      id('queueSummary').textContent='Could not save setting. Check browser storage.';
      return;
    }
-   queuePaused=!queuePaused;
+   queuePaused=!queuePaused;outRefresh();
    updateQueueCount();
    if(queuePaused){clearTimeout(chatRetryTimer);drawQueue();id('queueDone').focus()}
    else review.close();
@@ -15036,7 +15306,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
  move(settings,'syslogToggleBtn');
  id('syslogToggleBtn').append(' System log');
  id('syslogToggleBtn').addEventListener('click',()=>settings.hidden=true);
- make(settings,'p','keys139','<button type="button" id="sfSettings">Voice outbox</button> Alt+S &nbsp; Refresh local chat<br>Alt+X &nbsp; Hang up');
+ make(settings,'p','keys139','<button type="button" id="sfSettings">Outbox</button> Alt+S &nbsp; Refresh local chat<br>Alt+X &nbsp; Hang up');
  settings.hidden=true;
  id('sfSettings').onclick=()=>{settings.hidden=true;openVoicemailPicker(true)};
  gear.onclick=()=>settings.hidden=!settings.hidden;
