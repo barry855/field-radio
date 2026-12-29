@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 09:14 UTC | ALPHA V.171 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 12:48 UTC | ALPHA V.181 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2723,7 +2723,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.171" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.181" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3160,6 +3160,29 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #queueReview #queueActions button{font-size:13px;flex:auto}
 @media(max-width:540px){#queueReview #queueActions{display:grid;grid-template-columns:1fr 1fr}#queueReview #queuePause{grid-row:2}#queueReview p{display:none}}
 @media(max-height:470px){#queueReview #queueActions button{font-size:12px;padding-inline:4px}}
+#queueReview #queueActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#queueReview :is(#moveCheckedUp,#moveCheckedDown){background:#203c54;color:#91eaff;border-color:#49748c}
+#queueReview #queuePause{grid-row:1}
+@media(max-width:540px){#queueReview #queueActions{grid-template-columns:repeat(2,minmax(0,1fr))}#queueReview #queuePause{grid-row:3}}
+@media(max-height:470px){#queueReview #queueActions{gap:3px}#queueReview #queueHeading{font-size:16px}}
+#queueReview :is(#moveCheckedTop,#moveCheckedBottom){background:#203c54;color:#91eaff;border-color:#49748c}
+#queueReview #queueActions{grid-template-columns:repeat(4,minmax(0,1fr))}
+#queueReview #queueClear{grid-area:1/4}
+#queueReview #queueActions button{padding-inline:2px;font-size:12px}
+@media(max-width:540px){#queueReview #queueActions{grid-template-columns:1fr 1fr}#queueReview #queuePause{grid-area:4/1}#queueReview #queueClear{grid-area:4/2}}
+#queueReview #queueRows li label{flex:0 0 calc(100% - 48px);align-items:center}
+#queueReview #queueRows .queueGrip{touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab;width:42px;padding:0;background:#233950;border-color:#526783;color:#a5ebff;font:bold 20px system-ui}
+#queueRows.queueSorting{overflow-anchor:none;user-select:none;cursor:grabbing}
+#queueReview #queueRows li.queueDragging{background:#174655;outline:2px solid #56e5ef;outline-offset:-2px}
+#queueReview #queueRows li.queueDragging .queueGrip{cursor:grabbing}
+#queueRows li.dropBefore{box-shadow:inset 0 4px #ffd166}
+#queueRows li.dropAfter{box-shadow:inset 0 -4px #ffd166}
+#queueReview #queueUndo{margin-left:auto;background:#203c54;color:#a5ebff;border-color:#49748c}
+@media(max-width:400px){#queueReview #queueHeading{font-size:15px;gap:5px}#queueReview #queueHeading button{padding-inline:8px}}
+#queueReview #queueUndo{white-space:nowrap}
+@media(max-width:380px){#queueReview #queueHeading{gap:4px;line-height:1.12}#queueReview #queueHeading button{padding-inline:6px}}
+#queueReview #queueRedo{white-space:nowrap;background:#203c54;color:#a5ebff;border-color:#49748c}
+@media(max-width:480px){#queueReview #queueHeading{flex-wrap:wrap;gap:4px}#queueReview #queueTitle{width:100%}#queueReview #queueUndo{margin-left:0}#queueReview #queueHeading button{flex:1;padding-inline:4px}}
 </style></head>
 <body>
 
@@ -3393,7 +3416,11 @@ body.syslog-visible #radio139 #view139{display:none!important}
               <span class="vm-picker-count" id="vmPickerCount"></span>
               <button class="vm-picker-close" type="button" onclick="closeVoicemailPicker()" title="Close voicemail picker" aria-label="Close voicemail picker">X</button>
             </div>
-            <div class="vm-picker-body" id="vmPickerBody">
+            <button type="button" onclick="reviewLegacy()" style="margin:8px 14px;padding:10px;background:#19283d;color:#78e1ff;border:1px solid #506981;border-radius:7px">Assign V.179 items</button>
+<dialog id="legacy181" style="background:#111c2d;color:white;border:1px solid #506981;border-radius:12px;width:min(88vw,460px);max-height:80dvh;box-sizing:border-box;overflow:auto;font:16px system-ui;overflow-wrap:anywhere">
+<button type="button" style="float:right;padding:8px" onclick="this.closest('dialog').close()">Close</button>
+<strong>V.179 items</strong><p id="target181"></p><p role="status" id="result181"></p><div id="rows181"></div></dialog>
+<div class="vm-picker-body" id="vmPickerBody">
               <div class="vm-box-empty" id="vmPickerEmpty">No voicemails saved in this browser.</div>
             </div>
           </section>
@@ -3796,7 +3823,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '171'; // login screen shows generated version beside station label
+const VERSION = '181'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3928,6 +3955,7 @@ function startSession() {
     _ensureMixContext();
     if (_mixCtx.state === 'suspended') _mixCtx.resume().catch(() => {});
   } catch(e) {}
+  activateMessageStorage(code);
   restoreChatQueue(code);
   const usingPreReg = _preRegistered && _preRegCode === code;
   if (!usingPreReg) {
@@ -5108,24 +5136,33 @@ function saveSessionSnapshot() {
 }
 const HISTORY_MAX = RADIO.historyMessages;
 
-function saveSpeechDraft() {
-  try {
-    const box = document.getElementById('speechEditBox');
-    if (!box) return;
-    localStorage.setItem('alpha_speech_draft', box.value || '');
-  } catch(e) {}
-}
 
-function restoreSpeechDraft() {
-  try {
-    const draft = localStorage.getItem('alpha_speech_draft');
-    if (!draft) return;
-    const box = document.getElementById('speechEditBox');
-    if (!box) return;
-    box.value = draft;
-    updateSpeechSendBtn();
-    box.scrollTop = box.scrollHeight;
-  } catch(e) {}
+let messageCode='';
+const draftKey=()=>'alpha_speech_draft_v180_'+messageCode;
+function saveSpeechDraft(){
+  const box=document.getElementById('speechEditBox');
+  if(!messageCode||!box)return;
+  try{
+    if(box.value)localStorage.setItem(draftKey(),box.value);
+    else localStorage.removeItem(draftKey());
+  }catch{}
+}
+document.getElementById('speechEditBox').addEventListener('input',saveSpeechDraft);
+function activateMessageStorage(code){
+  if(!code||messageCode===code)return;
+  saveSpeechDraft();
+  messageCode=code;
+  const box=document.getElementById('speechEditBox');
+  box.value='';
+  try{box.value=localStorage.getItem(draftKey())||''}catch{}
+  updateSpeechSendBtn();
+  closeVoicemailPicker();
+  for(const item of _vmEntries)URL.revokeObjectURL(item.blobUrl);
+  _vmEntries.length=0;
+  _vmMissedCount=0;
+  _vmLoading=null;
+  _vmBoxRender();
+  _vmLoadStored();
 }
 
 function saveMessage(text, mine) {
@@ -5659,27 +5696,69 @@ function addBubble(text, mine, ts, save = true, restoredStatus = null, orig = nu
 let _sendChatLast = 0;
 const pendingChatMessages = [];
 let queuePaused=false;
+const queueUndoHistory=[],queueRedoHistory=[];
+function rememberQueueChange(remaining=pendingChatMessages.length){
+  queueRedoHistory.length=0;
+  if(queueUndoHistory.length>=50)queueUndoHistory.shift();
+  queueUndoHistory.push({items:pendingChatMessages.slice(),remaining,
+    checks:Array.from(document.querySelectorAll('#queueRows .queuePick'),b=>b.checked)});
+}
 let chatRetryTimer,chatQueueKey='',queueWarning=false;
 function queueStorageWarning(){
   if(queueWarning)return;
   queueWarning=true;
   _vmNotice('Chat storage unavailable. Keep this tab open until messages send.');
 }
+// Save the queue and both stacks atomically. Reuse text across snapshots.
+function encodeChatHistory(){
+  const pool=[],ids=new Map();
+  function encode(item){
+    if(!ids.has(item)){ids.set(item,pool.length);pool.push(item)}
+    return ids.get(item);
+  }
+  function pack({items,remaining,checks}){
+    return [items.map(encode),remaining,checks.map(Number).join('')];
+  }
+  return JSON.stringify({version:2,queue:pendingChatMessages.map(encode),
+    undo:queueUndoHistory.map(pack),redo:queueRedoHistory.map(pack),pool});
+}
 function restoreChatQueue(code){
   const key='alpha_pending_chat_v1_'+code;
   if(chatQueueKey===key)return;
   clearTimeout(chatRetryTimer);
   pendingChatMessages.length=0;
+  queueUndoHistory.length=queueRedoHistory.length=0;
   chatQueueKey=key;
   queuePaused=false;
   try{queuePaused=localStorage.getItem('paused_'+key)==='1'}catch{queueStorageWarning()}
   try{
     const saved=JSON.parse(localStorage.getItem(key)||'[]');
-    if(!Array.isArray(saved))throw Error('Invalid queue');
-    for(const m of saved){
-      if(typeof m==='string')pendingChatMessages.push(m);
-      else if(m?.__chat===true && typeof m.text==='string' && typeof m.lang==='string')
-        pendingChatMessages.push({__chat:true,text:m.text,lang:m.lang});
+    function message(m){
+      if(typeof m==='string')return m;
+      if(m?.__chat===true && typeof m.text==='string' && typeof m.lang==='string')
+        return {__chat:true,text:m.text,lang:m.lang};
+      throw Error('Invalid chat item');
+    }
+    if(Array.isArray(saved)){
+      for(const item of saved)pendingChatMessages.push(message(item));
+    }else{
+      if(saved.version!==2)throw Error('Unknown queue format');
+      const pool=saved.pool.map(message);
+      function decode(i){
+        if(!Number.isInteger(i)||i<0||i>=pool.length)throw Error('Invalid message index');
+        return pool[i];
+      }
+      const live=saved.queue.map(decode);
+      for(const item of live)pendingChatMessages.push(item);
+      function unpack([ids,remaining,bits]){
+        if(!Number.isInteger(remaining)||remaining<0||typeof bits!=='string'||bits.length!==ids.length)
+          throw Error('Invalid queue history');
+        return {items:ids.map(decode),remaining,checks:Array.from(bits,c=>c==='1')};
+      }
+      if(saved.undo.length+saved.redo.length>50)throw Error('Invalid history length');
+      const undo=saved.undo.map(unpack),redo=saved.redo.map(unpack);
+      queueUndoHistory.push(...undo);
+      queueRedoHistory.push(...redo);
     }
   }catch{queueStorageWarning()}
   updateQueueCount();
@@ -5699,7 +5778,15 @@ function saveChatQueue(){
   updateQueueCount();
   if(!chatQueueKey)return;
   try{
-    if(pendingChatMessages.length)localStorage.setItem(chatQueueKey,JSON.stringify(pendingChatMessages));
+    if(queueUndoHistory.length||queueRedoHistory.length){
+      try{localStorage.setItem(chatQueueKey,encodeChatHistory())}
+      catch(error){
+        // Prioritize unsent text if browser storage cannot fit the history.
+        localStorage.setItem(chatQueueKey,JSON.stringify(pendingChatMessages));
+        queueStorageWarning();
+        return;
+      }
+    }else if(pendingChatMessages.length)localStorage.setItem(chatQueueKey,JSON.stringify(pendingChatMessages));
     else localStorage.removeItem(chatQueueKey);
     queueWarning=false;
   }catch{queueStorageWarning()}
@@ -5722,6 +5809,7 @@ function flushChatMessages(){
       chatRetryTimer=setTimeout(flushChatMessages,1500);
       return;
     }
+    queueUndoHistory.length=queueRedoHistory.length=0;
     pendingChatMessages.shift();
   }
   if(before)saveChatQueue();
@@ -6381,6 +6469,7 @@ function toggleSpeechPanel() {
 }
 
 function updateSpeechSendBtn() {
+  saveSpeechDraft();
   const box = document.getElementById('speechEditBox');
   const hasContent = box && (box.value.trim().length > 0);
   const btn = document.getElementById('speechSendBtn');
@@ -8977,7 +9066,7 @@ function markLinked() {
     // complete before the voicemail countdown is armed.
     _onCallConnected();
   }
-  restoreSpeechDraft();
+  // Draft is restored at login, never over new text on reconnect.
   clearTimeout(retryTimer);  // cancel any pending short redial
   clearTimeout(_dialWatchdogTimer); _dialWatchdogTimer = null;
   clearTimeout(_callProbeTimer); _callProbeTimer = null;
@@ -9328,6 +9417,7 @@ function exportSysLog() {
 }
 
 function leaveSession() {
+  queueUndoHistory.length=queueRedoHistory.length=0;
   discardChatQueue();
   _pendingCue = null;
   _stopRemoteRingTone();
@@ -9881,7 +9971,8 @@ const _VM_DB_STORE = 'messages';
 const _VM_STATION = 'ALPHA';
 const _vmEntries = [];
 let _vmMissedCount = 0;
-let _vmLoaded = false;
+let _vmLoading=null;
+const voicemailScope=()=>messageCode ? _VM_STATION+':'+messageCode : null;
 
 function _vmOpenDb() {
   return new Promise((resolve, reject) => {
@@ -9903,11 +9994,12 @@ function _vmOpenDb() {
   });
 }
 
-async function _vmReadStored() {
+async function _vmReadStored(scope=voicemailScope()) {
+  if(!scope)return [];
   const db = await _vmOpenDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(_VM_DB_STORE, 'readonly');
-    const request = tx.objectStore(_VM_DB_STORE).index('station').getAll(_VM_STATION);
+    const request = tx.objectStore(_VM_DB_STORE).index('station').getAll(scope);
     request.onsuccess = () => resolve(request.result || []);
     request.onerror = () => reject(request.error || new Error('could not read voicemails'));
     tx.oncomplete = () => db.close();
@@ -9945,11 +10037,16 @@ function _vmUpdateSummary() {
   if (pickerCount) pickerCount.textContent = _vmEntries.length + (_vmEntries.length === 1 ? ' message' : ' messages');
 }
 
-async function _vmLoadStored() {
-  if (_vmLoaded) return;
-  _vmLoaded = true;
-  try {
-    const records = await _vmReadStored();
+function _vmLoadStored(){
+  const scope=voicemailScope();
+  if(!scope)return;
+  if(!_vmLoading)_vmLoading=readMailbox(scope);
+  return _vmLoading;
+}
+async function readMailbox(scope){
+  try{
+    const records=await _vmReadStored(scope);
+    if(scope!==voicemailScope())return;
     records.sort((a, b) => b.ts - a.ts);
     records.forEach(record => {
       if (_vmEntries.some(item => item.id === record.id) || !record.blob) return;
@@ -9961,18 +10058,17 @@ async function _vmLoadStored() {
     _vmEntries.sort((a, b) => b.ts - a.ts);
     _vmBoxRender();
   } catch(e) {
-    _vmLoaded = false;
+    if(scope===voicemailScope())_vmLoading=null;
     entry('Voicemail picker storage unavailable: ' + e.message, 'sys');
   }
 }
 
-function _vmBoxAddEntry(ts, blobUrl, filename, blob) {
+function _vmBoxAddEntry(ts, blobUrl, filename, blob, scope=voicemailScope()) {
   const id = _VM_STATION + '-' + ts + '-' + Math.random().toString(36).slice(2, 8);
   const item = { id, ts, blobUrl, filename, stored: false };
-  _vmEntries.unshift(item);
-  _vmBoxRender();
-  if (blob) {
-    item.persistPromise = _vmWriteStored({ id, station: _VM_STATION, ts, filename, blob }).then(() => {
+  if(scope && scope===voicemailScope()){_vmEntries.unshift(item);_vmBoxRender()}
+  if (blob && scope) {
+    item.persistPromise = _vmWriteStored({ id, station: scope, ts, filename, blob }).then(() => {
       item.stored = true;
     }).catch(e => entry('Voicemail browser storage failed: ' + e.message, 'err'));
   }
@@ -10059,6 +10155,72 @@ function toggleVmBox() {
   if (opening) { _vmMissedCount = 0; _vmUpdateSummary(); }
 }
 
+
+async function moveOldRecording(id,scope){
+  const db=await _vmOpenDb();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(_VM_DB_STORE,'readwrite'), store=tx.objectStore(_VM_DB_STORE);
+      tx.oncomplete=()=>resolve();
+      tx.onabort=()=>reject(new Error('Recording unavailable. Reopen the list.'));
+      const req=store.get(id);
+      req.onsuccess=()=>{
+        const record=req.result;
+        if(record?.station!==_VM_STATION||scope!==voicemailScope()){tx.abort();return}
+        store.put({...record,station:scope});
+      };
+    });
+  }finally{db.close()}
+}
+async function reviewLegacy(){
+  const ui=document.getElementById('legacy181'), rows=document.getElementById('rows181'),
+    result=document.getElementById('result181'),scope=voicemailScope(),key='alpha_speech_draft';
+  if(!scope||ui.open)return;
+  const urls=[];
+  ui.onclose=()=>{rows.replaceChildren();urls.forEach(url=>URL.revokeObjectURL(url))};
+  document.getElementById('target181').textContent='Move items to '+_VM_STATION+' / '+messageCode+'. Each move is permanent.';
+  result.textContent='Loading…';
+  ui.showModal();
+  function row(label,content,move){
+    const section=document.createElement('section'),button=document.createElement('button');
+    section.style.cssText='border-top:1px solid #506981;padding:12px 0';
+    button.type='button';button.textContent='Assign to '+messageCode;
+    button.style.cssText='display:block;margin-top:10px;padding:10px;background:#85e5ff;color:#071624;border-radius:6px;white-space:normal;overflow-wrap:anywhere';
+    button.onclick=async()=>{
+      if(scope!==voicemailScope())return;
+      button.disabled=true;
+      try{
+        await move();
+        section.remove();result.textContent='Assigned to '+scope+'.';
+      }catch(e){button.disabled=false;result.textContent=e.message}
+    };
+    section.append(label,content,button);rows.append(section);
+  }
+  try{
+    const draft=localStorage.getItem(key);
+    result.textContent='';
+    if(draft){
+      const preview=document.createElement('p');preview.style.whiteSpace='pre-wrap';preview.textContent=draft;
+      row('Speech draft · appends to existing text',preview,()=>{
+        if(localStorage.getItem(key)!==draft)throw Error('Draft changed. Reopen the list.');
+        const box=document.getElementById('speechEditBox');
+        const value=box.value?box.value+'\n'+draft:draft;
+        localStorage.setItem(draftKey(),value);
+        box.value=value;localStorage.removeItem(key);updateSpeechSendBtn();
+      });
+    }
+    const records=await _vmReadStored(_VM_STATION);
+    if(!ui.open||scope!==voicemailScope())return;
+    for(const item of records.sort((a,b)=>b.ts-a.ts)){
+      const audio=document.createElement('audio');audio.controls=true;audio.style.cssText='display:block;width:100%;margin-top:8px';
+      audio.src=URL.createObjectURL(item.blob);urls.push(audio.src);
+      row(new Date(item.ts).toLocaleString(),audio,async()=>{
+        audio.pause();await moveOldRecording(item.id,scope);await readMailbox(scope);
+      });
+    }
+    if(!rows.children.length)result.textContent='No unassigned items for this station in this browser.';
+  }catch(e){result.textContent=e.message}
+}
 async function openVoicemailPicker() {
   // MediaRecorder.stop() completes asynchronously. Wait for its final data
   // event so the newest voicemail is present before rendering the picker.
@@ -10074,6 +10236,7 @@ async function openVoicemailPicker() {
 }
 
 function closeVoicemailPicker() {
+  document.getElementById('legacy181').close();
   const overlay = document.getElementById('vmPickerOverlay');
   if (!overlay) return;
   overlay.querySelectorAll('audio').forEach(audio => audio.pause());
@@ -10207,6 +10370,7 @@ function _finishOwnerLiveTakeover() {
   duplexBar.textContent = _noMediaMode ? '● LIVE (data only)' : '● LIVE';
   duplexBar.className = 'duplex-overlay live';
   syncControls();
+  sendVideoState();
   entry('Voicemail saved — live session started', 'ok');
   clearLocalChatDisplayForTakeover();
   const _raTk = document.getElementById('remoteAudio');
@@ -10217,6 +10381,14 @@ function _finishOwnerLiveTakeover() {
   ensureRemoteAudioPlaying();
 }
 
+let voicemailCameraPark=Promise.resolve();
+async function resumeOwnerCamera(connection){
+  await voicemailCameraPark;
+  if(!linked||call!==connection||!_attended||leftPermanently)return;
+  if(!loginDisableVideoFlag && await _setCameraActive(true,'live session'))_scheduleStartupCameraRecovery();
+  updateLocalVideoState();
+  sendVideoState();
+}
 function answerOwnVoicemailLive() {
   if (!_canTakeIncomingCall()) return;
   // Interrupt both copies before starting live media or finalizing the message.
@@ -10226,6 +10398,7 @@ function answerOwnVoicemailLive() {
   _ownerTakeoverPending = true;
   if (wasRecording) {
     _attended = true;
+    resumeOwnerCamera(call);
     _liveTakeoverRequested = true;
     _setAnsweringMicSuppressed(false);
     playLiveCueOnce();
@@ -10329,7 +10502,7 @@ function _markAttended(event, suppressCamera) {
 
 async function _startVoicemail() {
   if (_vmActive || !_answeringMachineMode || _attended || _bravoRequestedLive || _liveTakeoverRequested) return;
-  if (localStream) _setCameraActive(false, 'voicemail recording', true).catch(e => entry(e.message, 'err'));
+  voicemailCameraPark = localStream ? _setCameraActive(false, 'voicemail recording').catch(e => entry(e.message, 'err')) : Promise.resolve();
   _setOwnerLiveAvailable(true);
   let audioTracks = [];
   const pc = call && (call.peerConnection || call._pc);
@@ -10363,6 +10536,7 @@ async function _startVoicemail() {
   _vmRec = new MediaRecorder(recordStream, { mimeType });
   _vmFinalizePromise = new Promise(resolve => { _vmFinalizeResolve = resolve; });
   _vmRec.ondataavailable = e => { if (e.data.size > 0) _vmChunks.push(e.data); };
+  const recordingScope=voicemailScope();
   _vmRec.onstop = async () => {
     _vmActive = false;
     // The caller receives the matching control cue; play it locally as well so
@@ -10388,12 +10562,12 @@ async function _startVoicemail() {
       entry('📼 Voicemail saved', 'ok');
       try { dcSend({ __control: 'voicemail', active: false }); } catch(e) {}
       const blobUrl = URL.createObjectURL(blob);
-      const savedItem = _vmBoxAddEntry(Date.now(), blobUrl, filename, blob);
+      const savedItem = _vmBoxAddEntry(Date.now(), blobUrl, filename, blob, recordingScope);
       if (savedItem.persistPromise) await savedItem.persistPromise;
       // Complete any live-takeover screen clear before adding the player so
       // the newly recorded voicemail bubble remains visible.
       _finishOwnerLiveTakeover();
-      _vmNotice('— 📼 VOICEMAIL RECORDED —', blobUrl, filename);
+      if(recordingScope===voicemailScope())_vmNotice('— 📼 VOICEMAIL RECORDED —', blobUrl, filename);
     } else {
       entry('Voicemail empty — nothing saved', 'sys');
       try { dcSend({ __control: 'voicemail', active: false }); } catch(e) {}
@@ -13387,17 +13561,40 @@ function _startRadioSpeech(text, lang, receivedAt) {
  updateQueueCount();
 
  const review=make(document.body,'dialog','queueReview',
-   '<header id="queueHeading"><strong id="queueTitle">Queued messages</strong><button id="queueDone">Done</button></header>'+
-   '<p>Use ↑ or ↓ to reorder. Done keeps your sending preference.</p>'+
-   '<div id="queueBatch"><div id="queueSummary" role="status"></div><button id="sendSelected" hidden disabled>Send Selected</button><button id="deleteSelected" hidden disabled>Delete Selected</button></div><div id="queueActions"><button id="queuePause">Pause sending</button><button id="queueSelectAll">Select All</button><button id="queueDeselectAll">Deselect All</button><button id="queueClear">Delete All</button></div><ol id="queueRows"></ol>');
+   '<header id="queueHeading"><strong id="queueTitle">Queued messages</strong><button id="queueUndo" disabled>Undo</button><button id="queueRedo" disabled>Redo</button><button id="queueDone">Done</button></header>'+
+   '<p>Drag ⋮⋮ on a checked message to move the selection. Done keeps your sending preference.</p>'+
+   '<div id="queueBatch"><div id="queueSummary" role="status"></div><button id="sendSelected" hidden disabled>Send Selected</button><button id="deleteSelected" hidden disabled>Delete Selected</button></div><div id="queueActions"><button id="queuePause">Pause sending</button><button id="queueSelectAll">Select All</button><button id="queueDeselectAll">Deselect All</button><button id="moveCheckedUp">↑ Move Up</button><button id="moveCheckedDown">↓ Move Down</button><button id="moveCheckedTop">Move to Top</button><button id="moveCheckedBottom">Move to Bottom</button><button id="queueClear">Delete All</button></div><ol id="queueRows"></ol>');
  review.setAttribute('aria-labelledby','queueTitle');
 
+ function stepQueueHistory(source,destination,button){
+   if(!source.length||!review.open||id('queueDone').disabled)return;
+   const {items,remaining,checks}=source.pop();
+   // Invert only the prefix affected by this action. Later messages stay at the end.
+   destination.push({
+     items:pendingChatMessages.slice(0,remaining),
+     remaining:items.length,
+     checks:Array.from(review.querySelectorAll('.queuePick'),box=>box.checked).slice(0,remaining)
+   });
+   const added=pendingChatMessages.slice(remaining);
+   const appendedChecks=Array.from(review.querySelectorAll('.queuePick'),box=>box.checked).slice(remaining);
+   pendingChatMessages.length=0;
+   for(const item of items)pendingChatMessages.push(item);
+   for(const item of added)pendingChatMessages.push(item);
+   saveChatQueue();
+   drawQueue();
+   review.querySelectorAll('.queuePick').forEach((b,i)=>b.checked=i<items.length?!!checks[i]:!!appendedChecks[i-items.length]);
+   updateSelection();
+   id(source.length?button:'queueDone').focus({preventScroll:true});
+ }
+ id('queueUndo').onclick=()=>stepQueueHistory(queueUndoHistory,queueRedoHistory,'queueUndo');
+ id('queueRedo').onclick=()=>stepQueueHistory(queueRedoHistory,queueUndoHistory,'queueRedo');
  const batch=id('sendSelected'),deleteBatch=id('deleteSelected');
  deleteBatch.onclick=()=>{
    if(!review.open||deleteBatch.disabled||id('queueDone').disabled)return;
    const selected=Array.from(review.querySelectorAll('.queuePick:checked'),el=>Number(el.value));
    const n=selected.length;
-   if(!n||!confirm('Delete '+n+' selected queued message'+(n===1?'':'s')+'? This cannot be undone. Chat history will be kept.'))return;
+   if(!n||!confirm('Delete '+n+' selected queued message'+(n===1?'':'s')+'? Chat history will be kept.'))return;
+   rememberQueueChange(pendingChatMessages.length-n);
    for(const index of selected.reverse())pendingChatMessages.splice(index,1);
    saveChatQueue();
    drawQueue();
@@ -13410,7 +13607,47 @@ function _startRadioSpeech(text, lang, receivedAt) {
  }
  selectAll.onclick=()=>checkQueue(true);
  deselectAll.onclick=()=>checkQueue(false);
+
+ const upChecked=id('moveCheckedUp'),downChecked=id('moveCheckedDown');
+ const topChecked=id('moveCheckedTop'),bottomChecked=id('moveCheckedBottom');
+ topChecked.onclick=()=>moveChecked(-1,true);
+ bottomChecked.onclick=()=>moveChecked(1,true);
+ function moveChecked(step,edge=false){
+   if(!review.open||id('queueDone').disabled)return;
+   const list=id('queueRows'),rows=Array.from(list.children);
+   const q=pendingChatMessages;
+   if(rows.length!==q.length)return;
+   rememberQueueChange();
+   const picked=rows.map(row=>row.querySelector('.queuePick').checked);
+   if(edge){
+     const selected=[],rest=[];
+     q.forEach((item,i)=>(picked[i]?selected:rest).push(item));
+     const ordered=step<0?selected.concat(rest):rest.concat(selected);
+     ordered.forEach((item,i)=>{
+       q[i]=item;
+       picked[i]=step<0?i<selected.length:i>=rest.length;
+     });
+   }else
+   // Traverse from the destination edge so each selected row moves at most once.
+   for(let i=step<0?1:q.length-2;i>=0&&i<q.length;i-=step){
+     const j=i+step;
+     if(!picked[i]||picked[j])continue;
+     [q[i],q[j]]=[q[j],q[i]];
+     picked[i]=false;picked[j]=true;
+   }
+   saveChatQueue();
+   drawQueue();
+   list.querySelectorAll('.queuePick').forEach((box,i)=>box.checked=picked[i]);
+   updateSelection();
+   const index=step<0?picked.indexOf(true):picked.lastIndexOf(true);
+   list.children[index]?.scrollIntoView({block:'nearest'});
+ }
+ upChecked.onclick=()=>moveChecked(-1);
+ downChecked.onclick=()=>moveChecked(1);
  function updateSelection(){
+   const boxes=Array.from(review.querySelectorAll('.queuePick'));
+   topChecked.disabled=upChecked.disabled=!boxes.some((b,i)=>b.checked && i>0 && !boxes[i-1].checked);
+   bottomChecked.disabled=downChecked.disabled=!boxes.some((b,i)=>b.checked && i+1<boxes.length && !boxes[i+1].checked);
    const n=review.querySelectorAll('.queuePick:checked').length;
    deleteBatch.hidden=!pendingChatMessages.length;
    deleteBatch.textContent="Delete Selected"+(n?" ("+n+")":"");
@@ -13428,6 +13665,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
      if(!dataConn?.open)break;
      const pos=index-sent;
      try{dcSend(pendingChatMessages[pos])}catch{break}
+     queueUndoHistory.length=queueRedoHistory.length=0;
      pendingChatMessages.splice(pos,1);
      sent++;
    }
@@ -13436,10 +13674,119 @@ function _startRadioSpeech(text, lang, receivedAt) {
      ? 'Sent '+sent+' · '+pendingChatMessages.length+' pending · paused'
      : 'Sent '+sent+' of '+picks.length+'. Others still queued. Try again when connected.';
  };
+
+ let queueDrag=null;
+ function startQueueDrag(e,row){
+   if(queueDrag||!e.isPrimary||e.button!==0||pendingChatMessages.length<2||id('queueDone').disabled)return;
+   const list=id('queueRows'),original=Array.from(list.children),handle=list;
+   const pointer=e.pointerId,from=original.indexOf(row);
+   const group=row.querySelector('.queuePick').checked
+     ? original.filter(el=>el.querySelector('.queuePick').checked) : [row];
+   if(group.length===original.length)return;
+   const moving=new Set(group);
+   const siblings=original.filter(el=>!moving.has(el));
+   const summary=id('queueSummary'),previous=summary.textContent;
+   let slot=0,marker=null;
+   let frame,y=e.clientY,active=false;
+   const start=y;
+   handle.setPointerCapture(pointer);
+   function position(){
+     const rect=list.getBoundingClientRect();
+     const edge=Math.min(34,rect.height/4);
+     if(y<rect.top+edge)list.scrollTop-=8;
+     else if(y>rect.bottom-edge)list.scrollTop+=8;
+     if(group.length>1){
+       const next=siblings.findIndex(el=>{
+         const b=el.getBoundingClientRect();
+         return y<b.top+b.height/2;
+       });
+       slot=next<0?siblings.length:next;
+       const anchor=next<0?siblings[slot-1]:siblings[slot];
+       const side=next<0?'dropAfter':'dropBefore';
+       if(marker!==anchor||!anchor.classList.contains(side)){
+         marker?.classList.remove('dropAfter','dropBefore');
+         marker=anchor;
+         marker.classList.add(side);
+         summary.textContent='Move '+group.length+' messages to positions '+(slot+1)+'–'+(slot+group.length);
+       }
+       return;
+     }
+     const target=siblings.find(el=>{
+       const box=el.getBoundingClientRect();
+       return y<box.top+box.height/2;
+     })||null;
+     if(row.nextElementSibling!==target)list.insertBefore(row,target);
+   }
+   function tick(){
+     if(!review.open||!row.isConnected){finish(false);return}
+     position();frame=requestAnimationFrame(tick);
+   }
+   function move(ev){
+     if(ev.pointerId!==pointer)return;
+     y=ev.clientY;
+     if(!active && Math.abs(y-start)>=5){
+       active=true;
+       group.forEach(el=>el.classList.add('queueDragging'));
+       list.classList.add('queueSorting');
+       tick();
+     }
+   }
+   function finish(commit){
+     cancelAnimationFrame(frame);
+     handle.onpointermove=handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=null;
+     queueDrag=null;
+     if(handle.hasPointerCapture(pointer))handle.releasePointerCapture(pointer);
+     list.classList.remove('queueSorting');
+     group.forEach(el=>el.classList.remove('queueDragging'));
+     marker?.classList.remove('dropAfter','dropBefore');
+     summary.textContent=previous;
+     if(!active||!row.isConnected)return;
+     const to=Array.from(list.children).indexOf(row);
+     if(!commit){list.replaceChildren(...original);return}
+     if(group.length>1){
+       const byRow=new Map(original.map((el,i)=>[el,pendingChatMessages[i]]));
+       const order=siblings.slice(0,slot).concat(group,siblings.slice(slot));
+       if(order.every((el,i)=>el===original[i]))return;
+       rememberQueueChange();
+       order.forEach((el,i)=>pendingChatMessages[i]=byRow.get(el));
+       const offset=list.scrollTop;
+       saveChatQueue();drawQueue();
+       list.querySelectorAll('.queuePick').forEach((box,i)=>box.checked=moving.has(order[i]));
+       updateSelection();
+       list.scrollTop=offset;
+       list.children[slot]?.scrollIntoView({block:'nearest'});
+       summary.textContent='Moved '+group.length+' messages'+(queuePaused?' · paused':'');
+       return;
+     }
+     if(to===from)return;
+     const checked=Array.from(list.querySelectorAll('.queuePick'),box=>box.checked);
+     const offset=list.scrollTop;
+     rememberQueueChange();
+     queueUndoHistory[queueUndoHistory.length-1].checks=original.map(el=>el.querySelector('.queuePick').checked);
+     pendingChatMessages.splice(to,0,pendingChatMessages.splice(from,1)[0]);
+     saveChatQueue();drawQueue();
+     list.querySelectorAll('.queuePick').forEach((box,i)=>box.checked=checked[i]);
+     list.scrollTop=offset;
+     updateSelection();
+     id('queueSummary').textContent='Moved message '+(from+1)+' to '+(to+1)+(queuePaused?' · paused':'');
+   }
+   queueDrag=()=>finish(false);
+   handle.onpointermove=move;
+   handle.onpointerup=ev=>{if(ev.pointerId===pointer){if(active){y=ev.clientY;position()}finish(true)}};
+   handle.onpointercancel=handle.onlostpointercapture=()=>finish(false);
+ }
+ review.addEventListener('cancel',event=>{if(queueDrag){event.preventDefault();queueDrag()}},true);
+ review.addEventListener('click',event=>{if(queueDrag){event.preventDefault();event.stopImmediatePropagation()}},true);
  function drawQueue(){
    const list=id('queueRows');
    list.replaceChildren();
    const n=pendingChatMessages.length;
+   const redos=queueRedoHistory.length;
+   id('queueRedo').disabled=!redos;
+   id('queueRedo').textContent=redos?'Redo ('+redos+')':'Redo';
+   const steps=queueUndoHistory.length;
+   id('queueUndo').disabled=!steps;
+   id('queueUndo').textContent=steps?'Undo ('+steps+')':'Undo';
    batch.hidden=!queuePaused||!n;
    updateSelection();
    id('queueClear').hidden=!n;
@@ -13455,6 +13802,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
      remove.setAttribute('aria-label','Delete queued message '+(index+1));
      remove.onclick=()=>{
        if(!review.open||!li.isConnected)return;
+       rememberQueueChange(pendingChatMessages.length-1);
        pendingChatMessages.splice(index,1);
        saveChatQueue();
        drawQueue();
@@ -13474,8 +13822,9 @@ function _startRadioSpeech(text, lang, receivedAt) {
        save.textContent='Save';save.className='queueSave';
        cancel.textContent='Cancel';cancel.className='queueCancel';
        id('queueClear').disabled=true;
-       selectAll.disabled=deselectAll.disabled=deleteBatch.disabled=batch.disabled=true;
+       topChecked.disabled=bottomChecked.disabled=upChecked.disabled=downChecked.disabled=selectAll.disabled=deselectAll.disabled=deleteBatch.disabled=batch.disabled=true;
        list.querySelectorAll('.queuePick').forEach(el=>el.disabled=true);
+       id('queueUndo').disabled=id('queueRedo').disabled=true;
        id('queuePause').disabled=true;
        id('queueDone').disabled=true;
        for(const btn of list.querySelectorAll('button'))btn.disabled=true;
@@ -13490,6 +13839,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
        save.onclick=()=>{
          const value=field.value.trim();
          if(!value||!li.isConnected||!review.open)return;
+         queueUndoHistory.length=queueRedoHistory.length=0;
          pendingChatMessages[index]=typeof item==='string'?value:{...item,text:value};
          saveChatQueue();
          finish();
@@ -13509,6 +13859,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
        button.onclick=()=>{
          if(!review.open||!li.isConnected||button.disabled)return;
          const q=pendingChatMessages;
+         rememberQueueChange();
          [q[index],q[target]]=[q[target],q[index]];
          saveChatQueue();
          drawQueue();
@@ -13524,7 +13875,12 @@ function _startRadioSpeech(text, lang, receivedAt) {
        const label=document.createElement('label'),pick=document.createElement('input');
        pick.type='checkbox';pick.className='queuePick';pick.value=index;
        pick.onchange=updateSelection;
-       label.append(pick,text);li.append(label);
+       const grip=document.createElement('button');
+       grip.className='queueGrip';grip.type='button';grip.textContent='⋮⋮';
+       grip.title='Drag to reorder';grip.setAttribute('aria-label','Drag message '+(index+1)+' to reorder');
+       grip.disabled=n<2;grip.tabIndex=-1;
+       grip.onpointerdown=e=>startQueueDrag(e,li);
+       label.append(pick,text);li.append(grip,label);
      }
      li.append(moveButton(-1),moveButton(1),editBtn);
      if(queuePaused){
@@ -13541,6 +13897,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
          }
          try {dcSend(item)}
          catch(e){summary.textContent='Send failed · still queued. Try again.';return}
+         queueUndoHistory.length=queueRedoHistory.length=0;
          pendingChatMessages.splice(index,1);
          saveChatQueue();
          drawQueue();
@@ -13556,7 +13913,8 @@ function _startRadioSpeech(text, lang, receivedAt) {
  id('queueClear').onclick=()=>{
    const n=pendingChatMessages.length;
    if(!n || !review.open || id('queueDone').disabled)return;
-   if(!confirm('Delete all queued messages ('+n+')? This cannot be undone. Chat history will be kept.'))return;
+   if(!confirm('Delete all queued messages ('+n+')? Chat history will be kept.'))return;
+   rememberQueueChange(0);
    discardChatQueue();
    drawQueue();
    id('queueDone').focus();
