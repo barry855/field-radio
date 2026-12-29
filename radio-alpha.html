@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 12:48 UTC | ALPHA V.181 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 13:54 UTC | ALPHA V.199 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -542,6 +542,41 @@ if (RADIO.fontURL) {
     width: 28px; height: 28px; padding: 0; border: 1px solid var(--border);
     border-radius: 4px; background: var(--btn-bg); color: var(--text); cursor: pointer;
   }
+  #vmPreview187 {padding:0;box-sizing:border-box;width:min(94vw,540px);max-height:90vh;max-height:90dvh;background:#111c2c;color:#eff6ff;border:1px solid #48627b;border-radius:12px;font:15px/1.35 system-ui;overflow:hidden}
+  #vmPreview187[open]{display:flex;flex-direction:column}
+  #vmPreview187::backdrop{background:#030914bd}
+  #vmPreview187 header,#vmPreview187 footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 12px}
+  #vmPreview187 strong{color:#81e4f5;overflow-wrap:anywhere}
+  #vmPreview187 button{padding:10px;border-radius:6px;background:#30425b;color:white;border:0;font:600 14px system-ui;cursor:pointer}
+  #vmPreview187 #vmApply187{background:#127357}
+  #vmPreview187 button:disabled{opacity:.5}
+  #vmList187{overflow:auto;padding:0 12px;background:#0c1421}
+  #vmList187 [hidden]{display:none!important}
+  #vmQuick196{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 12px 8px}
+  #vmPreview187 #vmQuick196 button{padding:8px 2px;font-size:13px;min-height:36px}
+  @media(max-width:460px){#vmQuick196{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-height:760px){#vmPreview187[open]{display:block;overflow-y:auto}}
+  #vmPreview187 #vmQuick196 button[aria-pressed="true"]{background:#82e8d4;color:#09242c;box-shadow:inset 0 0 0 2px #bcfff2}
+  @media(min-width:461px){#vmQuick196 button:nth-last-child(-n+2){grid-column:span 2}}
+  #vmRange194{display:flex;flex-wrap:wrap;align-items:end;gap:6px;padding:0 12px 8px;color:#d4deec;font-size:13px}
+  #vmRange194 label{flex:1 1 118px;min-width:0}
+  #vmRange194 input{display:block;box-sizing:border-box;width:100%;min-width:0;padding:6px 3px;height:36px;border-radius:6px;border:1px solid #526980;background:#30425b;color:white;color-scheme:dark;font:13px system-ui}
+  #vmPreview187 #vmRange194 button{font-size:13px;padding:8px}
+  @media(max-height:500px){#vmPreview187[open]{display:block;overflow-y:auto}#vmList187{max-height:52dvh}}
+  #vmList187 section{padding:10px 0;border-bottom:1px solid #34455a}
+  #vmList187 label{display:flex;gap:10px;align-items:center;cursor:pointer;overflow-wrap:anywhere}
+  #vmList187 input{flex:none;width:22px;height:22px;accent-color:#29cba4}
+  #vmList187 small{display:block;color:#afc3da}
+  #vmList187 audio{width:100%;height:40px;margin-top:6px;display:block}
+  #vmBatch { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 10px }
+  #vmBatch[hidden]{display:none}
+  #vmBatch button { font:600 13px system-ui; border:1px solid var(--border); border-radius:6px; background:var(--btn-bg);color:white; padding:8px;cursor:pointer }
+  #vmBatch #vmDeleteSelected {background:#b62432}
+  #vmBatch button:disabled {opacity:.48;cursor:default}
+  #vmPickerBody .vm-box-entry {flex-wrap:wrap}
+  #vmPickerBody .vm-box-ts {display:flex;align-items:center;gap:6px;cursor:pointer;white-space:normal;min-height:34px}
+  #vmPickerBody input {width:20px;height:20px;margin:0;accent-color:#28d6c1}
+  #vmPickerBody .vm-box-entry:has(input:checked){background:#177b8538}
   .vm-picker-body { padding: 8px 10px; overflow-y: auto; min-height: 90px; }
 
   /* connection quality */
@@ -2723,7 +2758,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.181" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.199" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3416,11 +3451,15 @@ body.syslog-visible #radio139 #view139{display:none!important}
               <span class="vm-picker-count" id="vmPickerCount"></span>
               <button class="vm-picker-close" type="button" onclick="closeVoicemailPicker()" title="Close voicemail picker" aria-label="Close voicemail picker">X</button>
             </div>
-            <button type="button" onclick="reviewLegacy()" style="margin:8px 14px;padding:10px;background:#19283d;color:#78e1ff;border:1px solid #506981;border-radius:7px">Assign V.179 items</button>
-<dialog id="legacy181" style="background:#111c2d;color:white;border:1px solid #506981;border-radius:12px;width:min(88vw,460px);max-height:80dvh;box-sizing:border-box;overflow:auto;font:16px system-ui;overflow-wrap:anywhere">
-<button type="button" style="float:right;padding:8px" onclick="this.closest('dialog').close()">Close</button>
-<strong>V.179 items</strong><p id="target181"></p><p role="status" id="result181"></p><div id="rows181"></div></dialog>
-<div class="vm-picker-body" id="vmPickerBody">
+            <div id="vmBatch">
+              <button type="button" id="vmRestore" onclick="document.getElementById('vmImport').click()">Restore ZIP</button>
+              <input type="file" hidden id="vmImport" accept=".zip,application/zip" onchange="vmRestoreZip(this.files[0]);this.value=''">
+              <button type="button" id="vmSelectAll" onclick="vmToggleAll()">Select All</button>
+              <button type="button" id="vmSaveZip" style="background:#116450" disabled onclick="vmSaveSelectedZip()">Save Selected as ZIP</button>
+              <button type="button" id="vmDeleteSelected" disabled onclick="_vmRemoveEntries(_vmEntries.filter(item=>vmSelection.has(item.id)))">Delete Selected (0)</button>
+              <span role="status" id="vmBatchStatus"></span>
+            </div>
+            <div class="vm-picker-body" id="vmPickerBody">
               <div class="vm-box-empty" id="vmPickerEmpty">No voicemails saved in this browser.</div>
             </div>
           </section>
@@ -3823,7 +3862,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '181'; // login screen shows generated version beside station label
+const VERSION = '199'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -10017,14 +10056,26 @@ async function _vmWriteStored(record) {
   });
 }
 
-async function _vmDeleteStored(id) {
-  const db = await _vmOpenDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(_VM_DB_STORE, 'readwrite');
-    tx.objectStore(_VM_DB_STORE).delete(id);
-    tx.oncomplete = () => { db.close(); resolve(); };
-    tx.onerror = () => { db.close(); reject(tx.error || new Error('could not delete voicemail')); };
-  });
+async function _vmDeleteStored(items,scope){
+  await Promise.all(items.map(item=>item.persistPromise));
+  if(!items.some(item=>item.stored))return;
+  const db=await _vmOpenDb();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(_VM_DB_STORE,'readwrite');
+      const store=tx.objectStore(_VM_DB_STORE);
+      tx.oncomplete=()=>resolve();
+      tx.onabort=()=>reject(tx.error||Error('Mailbox changed'));
+      for(const item of items){
+        const read=store.get(item.id);
+        read.onsuccess=()=>{
+          if(!read.result)return;
+          if(!scope||read.result.station!==scope){tx.abort();return}
+          store.delete(item.id);
+        };
+      }
+    });
+  }finally{db.close()}
 }
 
 function _vmUpdateSummary() {
@@ -10080,7 +10131,355 @@ function _vmRecordMissedCall() {
   _vmUpdateSummary();
 }
 
-async function _vmRemoveEntry(item) {
+const vmSelection=new Set();
+let vmDeleting=false,vmSavingZip=false;
+// Classic ZIP, stored entries. Audio is already compressed. Process one file at a time.
+const vmCrcTable=Uint32Array.from({length:256},(_,v)=>{
+  for(let bit=0;bit<8;bit++)v=(v>>>1)^((v&1)?0xedb88320:0);
+  return v;
+});
+async function vmCrc(blob){
+  let crc=-1;
+  for(let pos=0;pos<blob.size;pos+=1048576){
+    const part=new Uint8Array(await blob.slice(pos,pos+1048576).arrayBuffer());
+    for(const byte of part)crc=(crc>>>8)^vmCrcTable[(crc^byte)&255];
+  }
+  return (~crc)>>>0;
+}
+// Read only the flat, uncompressed format emitted by Save Selected as ZIP.
+async function vmReadBackup(file,scope){
+  function check(ok){if(!ok)throw Error('Choose an intact Field Radio voicemail ZIP.')}
+  const view=async(pos,len)=>new DataView(await file.slice(pos,pos+len).arrayBuffer());
+  check(file.size>=22&&file.size<0xffffffff);
+  const end=await view(file.size-22,22),count=end.getUint16(10,true),start=end.getUint32(16,true);
+  check(end.getUint32(0,true)===0x06054b50&&!end.getUint32(4,true)&&!end.getUint16(20,true)&&count&&count===end.getUint16(8,true)&&start+end.getUint32(12,true)===file.size-22);
+  let pos=0,dir=start;
+  const entries=[],decoder=new TextDecoder(),types={mp3:'audio/mpeg',mp4:'audio/mp4',webm:'audio/webm'};
+  for(let i=0;i<count;i++){
+    check(dir+46<=file.size-22&&pos+30<=start);
+    const c=await view(dir,46),h=await view(pos,30);
+    check(c.getUint32(0,true)===0x02014b50&&h.getUint32(0,true)===0x04034b50&&c.getUint32(42,true)===pos);
+    for(let k=0;k<26;k++)check(c.getUint8(6+k)===h.getUint8(4+k));
+    const len=h.getUint16(26,true),size=h.getUint32(18,true),data=pos+30+len;
+    check(!h.getUint32(6,true)&&!h.getUint16(28,true)&&!c.getUint32(32,true)&&size&&size===h.getUint32(22,true)&&data+size<=start);
+    const name=decoder.decode((await view(pos+30,len)).buffer);
+    check(name===decoder.decode((await view(dir+46,len)).buffer));
+    const match=/^\d{3,5}-([\w.-]+\.(mp3|mp4|webm))$/i.exec(name);
+    check(match);
+    const filename=match[1],blob=file.slice(data,data+size,types[match[2].toLowerCase()]);
+    const crc=h.getUint32(14,true);
+    check(await vmCrc(blob)===crc);
+    const day=h.getUint16(12,true),time=h.getUint16(10,true);
+    const ts=new Date(1980+(day>>9),((day>>5)&15)-1,day&31,time>>11,(time>>5)&63,(time&31)*2).getTime();
+    entries.push({id:_VM_STATION+'-'+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2),station:scope,ts,filename,blob,crc});
+    pos=data+size;dir+=46+len;
+  }
+  check(pos===start&&dir===file.size-22);
+  return entries;
+}
+async function vmKnownRecordings(entries,scope){
+    const known=new Set();
+    const key=r=>JSON.stringify([r.filename.replace(/[^a-z0-9._-]/gi,'_'),r.blob.size,r.crc]);
+    const names=new Set(entries.map(r=>r.filename));
+    for(const r of await _vmReadStored(scope)){
+      if(!r.filename||!names.has(r.filename.replace(/[^a-z0-9._-]/gi,'_')))continue;
+      r.crc=r.crc??await vmCrc(r.blob);known.add(key(r));
+    }
+
+    return {known,key};
+}
+function vmChooseBackup(entries,{known,key}){
+  const dialog=document.createElement('dialog');
+  dialog.id='vmPreview187';
+  dialog.setAttribute('aria-labelledby','vmTitle187');
+  dialog.innerHTML='<header><strong id="vmTitle187"></strong><label style="display:flex;align-items:center;gap:6px">Date <select id="vmDate192" style="background:#30425b;color:white;font:14px system-ui;padding:7px;border:1px solid #526980;border-radius:6px;width:auto"><option value="new">Newest first</option><option value="old">Oldest first</option></select></label><button type="button" id="vmAll187">Select All</button></header><div id="vmList187"></div><footer><button type="button" id="vmCancel187">Cancel</button><button type="button" id="vmApply187" disabled>Restore Selected (0)</button></footer>';
+  const list=dialog.querySelector('#vmList187'),apply=dialog.querySelector('#vmApply187'),all=dialog.querySelector('#vmAll187');
+  dialog.querySelector('strong').textContent='Restore to '+_VM_STATION+' / '+messageCode;
+  const players=[],choices=[],seen=new Set();
+  let available=0,eligible=0;
+  function sync(){
+    const count=choices.filter(box=>box.checked).length;
+    apply.disabled=!count;apply.textContent='Restore Selected ('+count+')';
+    all.disabled=!eligible;all.textContent=count&&count===eligible?'Deselect All':'Select All';
+  }
+  for(const item of entries){
+    const section=document.createElement('section'),label=document.createElement('label');
+    const box=document.createElement('input'),description=document.createElement('span'),name=document.createElement('small');
+    box.type='checkbox';box.onchange=sync;choices.push(box);
+    description.textContent=new Date(item.ts).toLocaleString();name.textContent=item.filename;
+    const id=key(item),badge=document.createElement('small');
+    box.disabled=known.has(id)||seen.has(id);
+    if(!box.disabled)available++;
+    badge.textContent=known.has(id)?'Duplicate · Already in mailbox':seen.has(id)?'Duplicate · Repeated in ZIP':'New';
+    badge.style.cssText='font-weight:700;color:'+(box.disabled?'#ffd080':'#66edbe');
+    seen.add(id);
+    description.append(name,badge);label.append(box,description);
+    const audio=document.createElement('audio');audio.controls=true;audio.preload='none';
+    audio.src=URL.createObjectURL(item.blob);players.push(audio);
+    audio.onplay=()=>players.forEach(other=>{if(other!==audio)other.pause()});
+    section.append(label,audio);list.append(section);
+  }
+  sync();
+  const summary=document.createElement('small');
+  summary.style.cssText='display:block;color:#d4deec;margin-top:4px;font-weight:400';
+  summary.textContent=available+' new · '+(entries.length-available)+' duplicate'+(entries.length-available===1?'':'s');
+  dialog.querySelector('strong').append(summary);
+  const dateOrder=dialog.querySelector('#vmDate192');
+  const rows=choices.map((box,i)=>({node:box.closest('section'),ts:entries[i].ts}));
+  function sortByDate(){
+    const direction=dateOrder.value==='old'?1:-1;
+    for(const row of rows.slice().sort((a,b)=>direction*(a.ts-b.ts))){
+      if(list.moveBefore)list.moveBefore(row.node,null);
+      else list.append(row.node);
+    }
+    list.scrollTop=0;
+  }
+  const sortKey='fieldradio.vm.zipDateOrder.'+voicemailScope();
+  try{dateOrder.value=localStorage.getItem(sortKey)==='old'?'old':'new'}catch{}
+  dateOrder.onchange=()=>{
+    sortByDate();
+    try{localStorage.setItem(sortKey,dateOrder.value)}catch{}
+  };
+  sortByDate();
+  const range=document.createElement('div'),empty=document.createElement('p');
+  range.id='vmRange194';
+  range.innerHTML='<label>From<input type="date" id="vmFrom194"></label><label>To<input type="date" id="vmTo194"></label><button type="button">Clear dates</button>';
+  list.before(range);list.append(empty);
+  const [from,to]=range.querySelectorAll('input');
+  const days=entries.map(item=>{
+    const d=new Date(item.ts);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  });
+  const matches=i=>!rows[i].node.hidden&&!choices[i].disabled;
+  function applyFilter(){
+    const hide=dialog.querySelector('#vmHideDuplicates')?.checked;
+    const invalid=from.value&&to.value&&from.value>to.value;
+    let shown=0,duplicates=0;
+    eligible=0;
+    rows.forEach(({node},i)=>{
+      const box=choices[i],day=days[i];
+      const inRange=(!from.value||day>=from.value)&&(!to.value||day<=to.value);
+      if(inRange&&box.disabled)duplicates++;
+      node.hidden=!inRange||!!(hide&&box.disabled);
+      if(node.hidden){box.checked=false;players[i].pause()}
+      else{shown++;if(!box.disabled)eligible++}
+    });
+    summary.textContent=eligible+' new · '+duplicates+' duplicate'+(duplicates===1?'':'s');
+    empty.hidden=shown>0;
+    empty.textContent=invalid?'Choose a From date on or before the To date.':duplicates?'No new recordings. Clear Hide duplicates to see duplicates.':'No recordings in this date range.';
+    list.scrollTop=0;sync();
+  }
+  let savedPreset='';
+  const rangeKey='fieldradio.vm.zipDateRange.'+voicemailScope();
+  try{
+    const saved=JSON.parse(localStorage.getItem(rangeKey));
+    if(saved){
+      savedPreset=saved.preset||'';
+      from.value=saved.from||'';
+      to.value=saved.to||'';
+    }
+  }catch{}
+  function updateRange(preset=''){
+    for(const btn of quick.children)btn.setAttribute('aria-pressed',String(btn.textContent===preset));
+    applyFilter();
+    try{
+      if(!from.value&&!to.value)localStorage.removeItem(rangeKey);
+      else localStorage.setItem(rangeKey,JSON.stringify({from:from.value,to:to.value,preset}));
+    }catch{}
+  }
+  const quick=document.createElement('div');
+  quick.id='vmQuick196';
+  quick.setAttribute('role','group');
+  quick.setAttribute('aria-label','Quick date ranges');
+  range.before(quick);
+  const presets=[
+    ['Today',()=>[0,0]],['Yesterday',()=>[1,1]],
+    ['Last 7 Days',()=>[6,0]],['Last 30 Days',()=>[29,0]],
+    ['This Week',d=>[d.getDay(),d.getDay()-6]],
+    ['Last Week',d=>[d.getDay()+7,d.getDay()+1]],
+    ['This Month',d=>[d.getDate()-1,d.getDate()-new Date(d.getFullYear(),d.getMonth()+1,0).getDate()]],
+    ['Last Month',d=>[d.getDate()+new Date(d.getFullYear(),d.getMonth(),0).getDate()-1,d.getDate()]]
+  ];
+  presets.push(['This Year',null,0],['Last Year',null,1]);
+  for(const [title,offsets,yearsBack] of presets){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=title;
+    button.onclick=()=>{
+      const now=new Date();
+      if(yearsBack!==undefined){
+        const year=now.getFullYear()-yearsBack;
+        from.value=year+'-01-01';
+        to.value=year+'-12-31';
+        updateRange(title);
+        return;
+      }
+      const [start,end]=offsets(now);
+      function dayAgo(offset){
+        const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-offset,12);
+        return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      }
+      from.value=dayAgo(start);to.value=dayAgo(end);updateRange(title);
+    };
+    quick.append(button);
+  }
+  for(const btn of quick.children)btn.setAttribute('aria-pressed','false');
+  const remembered=Array.from(quick.children).find(btn=>btn.textContent===savedPreset);
+  if(remembered)remembered.onclick();
+  range.oninput=()=>updateRange();
+  range.querySelector('button').onclick=()=>{from.value=to.value='';updateRange()};
+  if(available<entries.length){
+    const label=document.createElement('label'),hide=document.createElement('input');
+    label.style.cssText='display:flex;align-items:center;gap:7px;min-height:36px;cursor:pointer';
+    hide.type='checkbox';hide.id='vmHideDuplicates';
+    hide.style.cssText='width:20px;height:20px;margin:0;accent-color:#29cba4';
+    label.append(hide,'Hide duplicates');
+    all.before(label);
+
+    const stationFilterKey="fieldradio.vm.hideDuplicates."+_VM_STATION;
+    const filterKey=stationFilterKey+":"+messageCode;
+    try{hide.checked=(localStorage.getItem(filterKey)??localStorage.getItem(stationFilterKey))==='1'}catch{}
+    hide.onchange=()=>{
+      applyFilter();
+      try{localStorage.setItem(filterKey,hide.checked?'1':'0')}catch{}
+    };
+  }
+  applyFilter();
+  all.onclick=()=>{
+    const checked=choices.some((box,i)=>matches(i)&&!box.checked);
+    choices.forEach((box,i)=>box.checked=matches(i)&&checked);sync();
+  };
+  document.querySelectorAll('#vmPickerBody audio').forEach(a=>a.pause());
+  document.body.append(dialog);
+  return new Promise(resolve=>{
+    dialog.onkeydown=e=>e.stopPropagation();
+    dialog.querySelector('#vmCancel187').onclick=()=>dialog.close();
+    apply.onclick=()=>dialog.close('restore');
+    dialog.onclose=()=>{
+      for(const audio of players){audio.pause();URL.revokeObjectURL(audio.src)}
+      dialog.remove();
+      resolve(dialog.returnValue==='restore'?entries.filter((_,i)=>matches(i)&&choices[i].checked):[]);
+    };
+    dialog.showModal();
+  });
+}
+async function vmRestoreZip(file){
+  const scope=voicemailScope(),status=document.getElementById('vmBatchStatus');
+  if(!scope||!file||vmSavingZip||vmDeleting)return;
+  vmSavingZip=true;vmRefreshSelection();status.textContent='Checking ZIP…';
+  try{
+    const backup=await vmReadBackup(file,scope);
+    const existing=await vmKnownRecordings(backup,scope);
+    if(scope!==voicemailScope()||!document.getElementById('vmPickerOverlay').classList.contains('open'))return;
+    status.textContent='';
+    const entries=await vmChooseBackup(backup,existing);
+    if(!entries.length||scope!==voicemailScope())return;
+    status.textContent='Restoring…';
+    const {known,key}=await vmKnownRecordings(entries,scope),fresh=[];
+    for(const r of entries){
+      if(known.has(key(r)))continue;
+      known.add(key(r));fresh.push(r);
+    }
+    if(fresh.length){
+      const db=await _vmOpenDb();
+      try{
+        if(scope!==voicemailScope())return;
+        await new Promise((resolve,reject)=>{
+          const tx=db.transaction(_VM_DB_STORE,'readwrite'),store=tx.objectStore(_VM_DB_STORE);
+          tx.oncomplete=()=>resolve();
+          tx.onabort=()=>reject(Error('Could not store recordings. Check available storage.'));
+          try{for(const r of fresh)store.add(r)}catch(e){tx.abort();reject(e)}
+        });
+      }finally{db.close()}
+    }
+    await readMailbox(scope);
+    if(scope===voicemailScope())status.textContent='Restored '+fresh.length+' · Skipped '+(entries.length-fresh.length)+' duplicates';
+  }catch(e){if(scope===voicemailScope())status.textContent='Restore failed. '+e.message}
+  finally{vmSavingZip=false;vmRefreshSelection()}
+}
+async function vmBuildZip(items){
+  const files=[],directory=[],encoder=new TextEncoder(),limit=0xffffffff;
+  let offset=0,dirSize=0; const tooLarge=()=>{throw Error('Select fewer recordings for this ZIP.')};
+  if(items.length>=65535)tooLarge();
+  for(const [i,item] of items.entries()){
+    const response=await fetch(item.blobUrl);
+    if(!response.ok)throw Error('Could not read recording.');
+    const blob=await response.blob();
+    const name=encoder.encode(String(i+1).padStart(3,'0')+'-'+(item.filename||'voicemail.webm').replace(/[^a-z0-9._-]/gi,'_'));
+    if(name.length>65535||offset+blob.size+name.length+30>=limit)tooLarge();
+    const crc=await vmCrc(blob);
+    const d=new Date(item.ts);
+    const common=new DataView(new ArrayBuffer(26));
+    common.setUint16(0,20,true);
+    common.setUint16(6,(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),true);
+    common.setUint16(8,((Math.max(1980,Math.min(2107,d.getFullYear()))-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),true);
+    common.setUint32(10,crc,true);
+    common.setUint32(14,blob.size,true);common.setUint32(18,blob.size,true);
+    common.setUint16(22,name.length,true);
+    files.push(new Uint8Array([80,75,3,4]),common,name,blob);
+    const tail=new DataView(new ArrayBuffer(14));tail.setUint32(10,offset,true);
+    directory.push(new Uint8Array([80,75,1,2,20,0]),common,tail,name);
+    dirSize+=46+name.length;offset+=30+name.length+blob.size;
+  }
+  if(offset+dirSize+22>=limit)tooLarge();
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,items.length,true);end.setUint16(10,items.length,true);
+  end.setUint32(12,dirSize,true);end.setUint32(16,offset,true);
+  return new Blob([...files,...directory,end],{type:'application/zip'});
+}
+async function vmSaveSelectedZip(){
+  if(vmSavingZip||vmDeleting||!vmSelection.size)return;
+  const items=_vmEntries.filter(item=>vmSelection.has(item.id)),scope=voicemailScope();
+  const status=document.getElementById('vmBatchStatus');
+  vmSavingZip=true;vmRefreshSelection();status.textContent='Preparing ZIP…';
+  try{
+    const archive=await vmBuildZip(items);
+    if(scope!==voicemailScope())return;
+    const link=document.createElement('a');
+    const url=URL.createObjectURL(archive);
+    link.href=url;link.download=_VM_STATION+'-voicemail-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.zip';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    status.textContent='ZIP ready ('+items.length+')';
+  }catch(e){status.textContent='ZIP failed. '+e.message}
+  finally{vmSavingZip=false;vmRefreshSelection()}
+}
+function vmRefreshSelection(){
+  const bar=document.getElementById('vmBatch');
+  bar.hidden=false;
+  document.getElementById('vmRestore').disabled=vmSavingZip||vmDeleting||!messageCode;
+  for(const id of ['vmSelectAll','vmSaveZip','vmDeleteSelected'])document.getElementById(id).hidden=!_vmEntries.length;
+  const all=document.getElementById('vmSelectAll'),del=document.getElementById('vmDeleteSelected');
+  all.textContent=vmSelection.size===_vmEntries.length?'Deselect All':'Select All';
+  document.getElementById('vmSaveZip').disabled=vmSavingZip||vmDeleting||!vmSelection.size;
+  all.disabled=vmSavingZip||vmDeleting;
+  del.disabled=vmSavingZip||vmDeleting||!vmSelection.size;
+  del.textContent='Delete Selected ('+vmSelection.size+')';
+  document.querySelectorAll('#vmPickerBody input').forEach(box=>{
+    box.checked=vmSelection.has(box.value);box.disabled=vmSavingZip||vmDeleting;
+  });
+}
+function vmToggleAll(){
+  if(vmSelection.size===_vmEntries.length)vmSelection.clear();
+  else _vmEntries.forEach(item=>vmSelection.add(item.id));
+  vmRefreshSelection();
+}
+function _vmRemoveEntry(item){return _vmRemoveEntries([item])}
+async function _vmRemoveEntries(items){
+  if(vmSavingZip||vmDeleting||!items.length)return;
+  const scope=voicemailScope(),status=document.getElementById('vmBatchStatus');
+  vmDeleting=true;status.textContent='';vmRefreshSelection();
+  try{
+    await _vmDeleteStored(items,scope);
+    if(scope!==voicemailScope())return;
+    for(const item of items){vmSelection.delete(item.id);_vmDiscardEntry(item)}
+    _vmBoxRender();
+  }catch(e){
+    status.textContent='Deletion failed. Please try again.';
+    entry('Could not remove stored voicemail: '+e.message,'sys');
+  }finally{vmDeleting=false;vmRefreshSelection()}
+}
+function _vmDiscardEntry(item){
   const index = _vmEntries.indexOf(item);
   if (index !== -1) _vmEntries.splice(index, 1);
   const chatEl = document.getElementById('chat');
@@ -10099,17 +10498,12 @@ async function _vmRemoveEntry(item) {
     )));
   } catch(e) {}
   try { if (item.blobUrl) URL.revokeObjectURL(item.blobUrl); } catch(e) {}
-  _vmBoxRender();
-  try {
-    if (item.persistPromise) await item.persistPromise;
-    await _vmDeleteStored(item.id);
-  } catch(e) { entry('Could not remove stored voicemail: ' + e.message, 'sys'); }
 }
 
-function _vmCreateRow(item) {
+function _vmCreateRow(item,picker) {
   const row = document.createElement('div');
   row.className = 'vm-box-entry';
-  const time = document.createElement('span');
+  const time = document.createElement(picker?'label':'span');
   time.className = 'vm-box-ts';
   time.textContent = new Date(item.ts).toLocaleString();
   const audio = document.createElement('audio');
@@ -10128,6 +10522,15 @@ function _vmCreateRow(item) {
   remove.textContent = 'X';
   remove.title = 'Remove voicemail';
   remove.onclick = () => { _vmRemoveEntry(item); };
+  if(picker){
+    const box=document.createElement('input');
+    box.type='checkbox';box.value=item.id;box.checked=vmSelection.has(item.id);
+    box.onchange=()=>{
+      if(box.checked)vmSelection.add(item.id);else vmSelection.delete(item.id);
+      vmRefreshSelection();
+    };
+    time.prepend(box);
+  }
   row.append(time, audio, download, remove);
   return row;
 }
@@ -10142,9 +10545,9 @@ function _vmBoxRender() {
     if (!body) return;
     body.querySelectorAll('.vm-box-entry').forEach(node => node.remove());
     if (empty) empty.style.display = _vmEntries.length ? 'none' : '';
-    _vmEntries.forEach(item => body.appendChild(_vmCreateRow(item)));
+    _vmEntries.forEach(item => body.appendChild(_vmCreateRow(item,bodyId==='vmPickerBody')));
   });
-  _vmUpdateSummary();
+  _vmUpdateSummary();vmRefreshSelection();
 }
 
 function toggleVmBox() {
@@ -10156,71 +10559,6 @@ function toggleVmBox() {
 }
 
 
-async function moveOldRecording(id,scope){
-  const db=await _vmOpenDb();
-  try{
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction(_VM_DB_STORE,'readwrite'), store=tx.objectStore(_VM_DB_STORE);
-      tx.oncomplete=()=>resolve();
-      tx.onabort=()=>reject(new Error('Recording unavailable. Reopen the list.'));
-      const req=store.get(id);
-      req.onsuccess=()=>{
-        const record=req.result;
-        if(record?.station!==_VM_STATION||scope!==voicemailScope()){tx.abort();return}
-        store.put({...record,station:scope});
-      };
-    });
-  }finally{db.close()}
-}
-async function reviewLegacy(){
-  const ui=document.getElementById('legacy181'), rows=document.getElementById('rows181'),
-    result=document.getElementById('result181'),scope=voicemailScope(),key='alpha_speech_draft';
-  if(!scope||ui.open)return;
-  const urls=[];
-  ui.onclose=()=>{rows.replaceChildren();urls.forEach(url=>URL.revokeObjectURL(url))};
-  document.getElementById('target181').textContent='Move items to '+_VM_STATION+' / '+messageCode+'. Each move is permanent.';
-  result.textContent='Loading…';
-  ui.showModal();
-  function row(label,content,move){
-    const section=document.createElement('section'),button=document.createElement('button');
-    section.style.cssText='border-top:1px solid #506981;padding:12px 0';
-    button.type='button';button.textContent='Assign to '+messageCode;
-    button.style.cssText='display:block;margin-top:10px;padding:10px;background:#85e5ff;color:#071624;border-radius:6px;white-space:normal;overflow-wrap:anywhere';
-    button.onclick=async()=>{
-      if(scope!==voicemailScope())return;
-      button.disabled=true;
-      try{
-        await move();
-        section.remove();result.textContent='Assigned to '+scope+'.';
-      }catch(e){button.disabled=false;result.textContent=e.message}
-    };
-    section.append(label,content,button);rows.append(section);
-  }
-  try{
-    const draft=localStorage.getItem(key);
-    result.textContent='';
-    if(draft){
-      const preview=document.createElement('p');preview.style.whiteSpace='pre-wrap';preview.textContent=draft;
-      row('Speech draft · appends to existing text',preview,()=>{
-        if(localStorage.getItem(key)!==draft)throw Error('Draft changed. Reopen the list.');
-        const box=document.getElementById('speechEditBox');
-        const value=box.value?box.value+'\n'+draft:draft;
-        localStorage.setItem(draftKey(),value);
-        box.value=value;localStorage.removeItem(key);updateSpeechSendBtn();
-      });
-    }
-    const records=await _vmReadStored(_VM_STATION);
-    if(!ui.open||scope!==voicemailScope())return;
-    for(const item of records.sort((a,b)=>b.ts-a.ts)){
-      const audio=document.createElement('audio');audio.controls=true;audio.style.cssText='display:block;width:100%;margin-top:8px';
-      audio.src=URL.createObjectURL(item.blob);urls.push(audio.src);
-      row(new Date(item.ts).toLocaleString(),audio,async()=>{
-        audio.pause();await moveOldRecording(item.id,scope);await readMailbox(scope);
-      });
-    }
-    if(!rows.children.length)result.textContent='No unassigned items for this station in this browser.';
-  }catch(e){result.textContent=e.message}
-}
 async function openVoicemailPicker() {
   // MediaRecorder.stop() completes asynchronously. Wait for its final data
   // event so the newest voicemail is present before rendering the picker.
@@ -10236,7 +10574,8 @@ async function openVoicemailPicker() {
 }
 
 function closeVoicemailPicker() {
-  document.getElementById('legacy181').close();
+  document.getElementById('vmPreview187')?.close();
+  vmSelection.clear();document.getElementById('vmBatchStatus').textContent='';vmRefreshSelection();
   const overlay = document.getElementById('vmPickerOverlay');
   if (!overlay) return;
   overlay.querySelectorAll('audio').forEach(audio => audio.pause());
