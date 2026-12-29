@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 13:54 UTC | BRAVO V.199 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 14:41 UTC | BRAVO V.205 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -82,6 +82,8 @@ const RADIO = {
   incomingTransfers: 4,      // maximum simultaneous incoming attachments
   videoWidth: 1280,          // requested camera resolution, use a 16:9 pair
   videoHeight: 720,
+  cameraFPS: 30,             // Preferred live camera rate. Try 15 or 24 for a slower device.
+  micHighPassHz: 80,         // Reduce low microphone rumble. Use 0 to bypass (0 to 150 Hz).
   recordingFPS: 30,          // canvas recording frames per second
   mp3Kbps: 64,               // mono MP3 encoder bitrate, e.g. 64, 96 or 128
 
@@ -552,12 +554,11 @@ if (RADIO.fontURL) {
   #vmPreview187 button:disabled{opacity:.5}
   #vmList187{overflow:auto;padding:0 12px;background:#0c1421}
   #vmList187 [hidden]{display:none!important}
-  #vmQuick196{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 12px 8px}
+  #vmQuick196{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0 12px 8px}
   #vmPreview187 #vmQuick196 button{padding:8px 2px;font-size:13px;min-height:36px}
-  @media(max-width:460px){#vmQuick196{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-height:760px){#vmPreview187[open]{display:block;overflow-y:auto}}
+  @media(max-width:330px){#vmQuick196{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-height:760px),(max-width:330px){#vmPreview187[open]{display:block;overflow-y:auto}}
   #vmPreview187 #vmQuick196 button[aria-pressed="true"]{background:#82e8d4;color:#09242c;box-shadow:inset 0 0 0 2px #bcfff2}
-  @media(min-width:461px){#vmQuick196 button:nth-last-child(-n+2){grid-column:span 2}}
   #vmRange194{display:flex;flex-wrap:wrap;align-items:end;gap:6px;padding:0 12px 8px;color:#d4deec;font-size:13px}
   #vmRange194 label{flex:1 1 118px;min-width:0}
   #vmRange194 input{display:block;box-sizing:border-box;width:100%;min-width:0;padding:6px 3px;height:36px;border-radius:6px;border:1px solid #526980;background:#30425b;color:white;color-scheme:dark;font:13px system-ui}
@@ -2711,7 +2712,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.199" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.205" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3171,6 +3172,28 @@ body.syslog-visible #radio139 #view139{display:none!important}
 @media(max-width:380px){#queueReview #queueHeading{gap:4px;line-height:1.12}#queueReview #queueHeading button{padding-inline:6px}}
 #queueReview #queueRedo{white-space:nowrap;background:#203c54;color:#a5ebff;border-color:#49748c}
 @media(max-width:480px){#queueReview #queueHeading{flex-wrap:wrap;gap:4px}#queueReview #queueTitle{width:100%}#queueReview #queueUndo{margin-left:0}#queueReview #queueHeading button{flex:1;padding-inline:4px}}
+</style><style>
+#radio139.android205 .header-right-btns{width:auto!important;flex:0 0 auto!important;gap:5px!important;margin-left:auto}
+#radio139.android205 header{gap:6px!important;padding:5px 7px!important}
+#radio139.android205 .statusbar{margin:0;flex:1 1 65px}
+#radio139.android205 .status-item{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#radio139.android205 header :is(#gear139,#inbox139){font-size:13px!important;padding:6px 9px!important;min-height:38px}
+#radio139.android205 #view139{gap:4px;max-width:100%;width:min(100%,440px);padding:3px 6px;box-sizing:border-box}
+#radio139.android205 #view139 button{flex:1 1 auto;font-size:14px;min-height:36px;min-width:0;padding:4px 7px}
+#radio139.android205 #view139 #queuedCount{flex:0 0 auto}
+#radio139.android205 #view205,#radio139.android205 #settings139{position:absolute;z-index:100;top:48px;right:8px;width:min(275px,calc(100% - 16px));max-height:calc(100% - 55px - var(--dock));box-sizing:border-box;overflow:auto;background:#152133;border:1px solid #48617e;border-radius:12px;padding:10px;box-shadow:0 6px 20px #0008}
+#radio139.android205 :is(#settings139,#view205)>button{display:flex!important;position:static!important;align-items:center;justify-content:center;width:100%!important;margin:5px 0;padding:8px!important;min-height:40px;font-size:14px!important;color:#e7f2ff;border:1px solid #394e69;border-radius:7px;background:#23344a}
+#radio139.android205 #view205>button.active{background:#154451;color:#70f4ef}
+#radio139.android205 #settings139 :is(#qualityDisplay,#routeDisplay){font-size:13px;gap:8px;margin:9px 4px}
+#radio139.android205 #routeDisplay{display:flex!important}
+#radio139.android205 #view205[hidden],body.fs-controls-hidden #radio139.android205 #view205{display:none!important}
+#radio139.android205 #view139 #viewToggle205[aria-expanded=true]{background:#18394a;color:#6fe5ff}
+#radio139.android205 #settings139 #keys139{margin:8px 0;font-size:12px}
+#radio139.android205 #dock139 button{min-height:40px}
+@media(max-width:460px){#radio139.android205 #dock139{width:calc(100% - 12px);box-sizing:border-box}
+#radio139.android205 #dock139>button{flex-grow:1;justify-content:center}
+#radio139.android205 #view139{border-radius:0}
+#radio139.android205 #settings139,#radio139.android205 #view205{width:calc(100% - 16px)}}
 </style></head>
 <body>
 
@@ -3814,7 +3837,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '199'; // login screen shows generated version beside station label
+const VERSION = '205'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4741,7 +4764,14 @@ async function _playVoicemailPromptLocally(id) {
   const finish = () => {
     if (_pendingGreeting !== pending) return;
     _stopVoicemailPrompt();
-    if (id) dcSend({__control:'greetingFinished', id});
+    if (id) {
+      const channel=dataConn;
+      _setCallerGreetingMicSuppressed(false);
+      _micTrackOpChain.then(()=>{
+        if(linked&&dataConn===channel&&!_pendingGreeting&&!_answeringCallReceiver)
+          dcSend({__control:'greetingFinished',id});
+      });
+    }
   };
   try {
     _primeCallAudio();
@@ -4832,7 +4862,8 @@ function _setCallerGreetingMicSuppressed(suppressed) {
       if (_mixMicGain) _mixMicGain.gain.value = 0.0;
       const pc = call.peerConnection || call._pc;
       const sender = pc && pc.getSenders().find(s => s.track && s.track.kind === 'audio');
-      if (sender) _queueMicReplaceTrack(sender, getSilentTrack());
+      // Keep the RTP audio stream continuous through the greeting.
+      if(sender?.track&&sender.track!==_mixOutTrack)sender.track.enabled=false;
       entry('Bravo microphone paused during Alpha greeting to prevent echo', 'sys');
     } catch(e) { entry('Greeting echo guard: ' + e.message, 'sys'); }
   } else {
@@ -7495,7 +7526,14 @@ function speechOriginalLang() {
 async function _forceAspectRatio169(track) {
   if (!track || track.kind !== 'video') return;
   try {
-    await track.applyConstraints({ aspectRatio: { ideal: 16/9 } });
+    const current=track.getConstraints?.()||{};
+    // Avoid restarting an active camera for an identical capture request.
+    if(current.width?.ideal===RADIO.videoWidth && current.height?.ideal===RADIO.videoHeight &&
+       current.frameRate?.ideal===RADIO.cameraFPS && current.aspectRatio?.ideal===16/9)return;
+    await track.applyConstraints({
+      ...current, width:{ideal:RADIO.videoWidth}, height:{ideal:RADIO.videoHeight},
+      frameRate:{ideal:RADIO.cameraFPS}, aspectRatio:{ideal:16/9}
+    });
   } catch(e) {}
 }
 
@@ -7556,7 +7594,7 @@ async function initMediaOnly() {
     return;
   }
   const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  const videoConstraint = isMobile ? { facingMode: RADIO.facingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } };
+  const videoConstraint = isMobile ? { facingMode: RADIO.facingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } };
   const _savedCamId = await _getSavedCameraDeviceId();
   if (_savedCamId) videoConstraint.deviceId = { exact: _savedCamId };
 
@@ -7591,7 +7629,7 @@ async function initMediaOnly() {
   }
 
   navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} },
     video: false
   })
   .then(applyAndDial)
@@ -7601,11 +7639,11 @@ async function initMediaOnly() {
       const fallbackConstraint = Object.assign({}, videoConstraint);
       delete fallbackConstraint.deviceId;
       navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} },
         video: false
       }).then(applyAndDial).catch(e2 => {
         entry('Media error (' + e2.name + ') — falling back to audio-only', 'sys');
-        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } })
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} } })
           .then(applyAndDial)
           .catch(e3 => {
             entry('Mic also failed (' + e3.name + ') — data channel only', 'err');
@@ -7624,7 +7662,7 @@ async function initMediaOnly() {
       return;
     }
     entry('Media error (' + e.name + ') — falling back to audio-only', 'sys');
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } })
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} } })
       .then(applyAndDial)
       .catch(e2 => {
         entry('Mic also failed (' + e2.name + ') — data channel only', 'err');
@@ -7680,7 +7718,7 @@ async function init() {
   // Acquire mic + camera — facingMode only used as a soft hint on mobile,
   // omitted on desktop to avoid OverconstrainedError on macOS.
   const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  const videoConstraint = isMobile ? { facingMode: RADIO.facingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } };
+  const videoConstraint = isMobile ? { facingMode: RADIO.facingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } } : { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } };
   const _savedCamId = await _getSavedCameraDeviceId();
   if (_savedCamId) videoConstraint.deviceId = { exact: _savedCamId };
 
@@ -7754,7 +7792,7 @@ async function init() {
   }
 
   navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} },
     video: false
   })
   .then(applyStreamFlags)
@@ -7764,7 +7802,7 @@ async function init() {
       const fallbackConstraint = Object.assign({}, videoConstraint);
       delete fallbackConstraint.deviceId;
       navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} },
         video: false
       }).then(applyStreamFlags).catch(handleMediaError);
       return;
@@ -7773,7 +7811,7 @@ async function init() {
     if (e.name !== 'NotAllowedError' && e.name !== 'PermissionDeniedError' && e.name !== 'SecurityError') {
       entry('Camera unavailable (' + e.name + ') — retrying audio-only', 'sys');
       navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} },
         video: false
       })
       .then(applyStreamFlags)
@@ -8049,6 +8087,7 @@ function dial() {
   // Rebuild peer before dialling if stale so ICE offer is always fresh
   const peerReady = peer && !peer.destroyed && peer.open;
   if (!peerReady) {
+    if(peer&&!peer.destroyed&&signalRetry!==null)return;
     entry('Refreshing peer before dial…', 'sys');
     if (peer && !peer.destroyed) { try { peer.destroy(); } catch(e) {} }
     peer = null;
@@ -8145,7 +8184,48 @@ function _answerInboundAlphaCall(incoming, waitedMs) {
   }
 }
 
+// Only the current registration owns retry work. Media may remain healthy
+// even while the signaling socket is unavailable.
+let signalRetry=null,signalDelay=1000;
+function resetSignalRetry(){
+  clearTimeout(signalRetry);signalRetry=null;signalDelay=1000;
+}
+function canRecoverSignal(owner){
+  return owner && owner===peer && !_peerDestroyPending && !leftPermanently && !peerRefreshing;
+}
+function queueSignalRetry(owner,delay=signalDelay){
+  if(!canRecoverSignal(owner)||signalRetry!==null||navigator.onLine===false)return;
+  signalRetry=setTimeout(()=>{
+    signalRetry=null;
+    if(!canRecoverSignal(owner)||navigator.onLine===false)return;
+    if(owner.open&&!owner.destroyed&&!owner.disconnected){resetSignalRetry();return}
+    if(owner.disconnected&&!owner.destroyed){
+      try{owner.reconnect()}catch(e){entry('Signaling retry: '+e.message,'sys')}
+      if(!canRecoverSignal(owner)||owner.open&&!owner.disconnected)return;
+    }else if(!linked&&!call&&!_vmActive&&!_vmResetPending&&(owner.destroyed||signalDelay>=8000)){
+      _peerDestroyPending=true;
+      peer=null;
+      try{owner.destroy()}catch{}
+      startPeer();
+      return;
+    }
+    signalDelay=Math.min(signalDelay*2,15000);
+    queueSignalRetry(owner);
+  },delay);
+}
+function resumeSignaling(){
+  if(!canRecoverSignal(peer)||navigator.onLine===false)return;
+  if(peer.disconnected||peer.destroyed||!peer.open){
+    resetSignalRetry();queueSignalRetry(peer,0);
+  }
+}
+window.addEventListener('online',resumeSignaling);
+window.addEventListener('pageshow',resumeSignaling);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')resumeSignaling();
+});
 function startPeer() {
+  if(leftPermanently||peerRefreshing||linked)return;
   // Guard: PeerJS CDN may still be loading on slow mobile connections
   if (typeof Peer === 'undefined') {
     entry('PeerJS not ready yet — retrying in 500ms…', 'sys');
@@ -8173,6 +8253,7 @@ function startPeer() {
   _iceReady = false; _streamArrived = false;
   pendingDC = false;
 
+  clearTimeout(signalRetry);signalRetry=null;
   peer = new Peer(MY_ID, {
     ...RADIO.peer,
     config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 0 }
@@ -8181,7 +8262,14 @@ function startPeer() {
     // escalation in attachCall), avoiding unnecessary TURN load on every dial.
   });
 
+  const registration=peer;
   peer.on('open', id => {
+    if(!canRecoverSignal(registration))return;
+    resetSignalRetry();
+    if(linked||call||_vmActive||_vmResetPending){
+      entry('Signaling restored; keeping current call','ok');
+      return;
+    }
     _unavailIdRetries = 0; // ID claimed — reset backoff
     entry('Radio online [' + id + ']', 'ok');
     if (_waitAfterCallerHangup) _showWaitingForAlpha('Ready for the next caller');
@@ -8194,6 +8282,7 @@ function startPeer() {
   });
 
   peer.on('connection', dc => {
+    if(!canRecoverSignal(registration)){dc.close();return}
     if (dataConn) { dc.close(); return; }
     // Collision: Alpha dialled us while we were dialling Alpha (pendingDC=true).
     // Accept Alpha's inbound DC and discard our stale outgoing one.
@@ -8207,19 +8296,20 @@ function startPeer() {
   });
 
   peer.on('call', incoming => {
+    if(!canRecoverSignal(registration)){incoming.close();return}
     entry('Inbound call from Alpha', 'info');
     incoming._presenceConfirmed = true;
     _answerInboundAlphaCall(incoming);
   });
 
   peer.on('disconnected', () => {
-    if (!peer || peer.destroyed || _peerDestroyPending) return;  // intentional destroy — do not reconnect
-    entry('Signalling server disconnected — reconnecting…', 'sys');
-    saveRecordingIfActive();
-    peer.reconnect();
+    if(!canRecoverSignal(registration))return;
+    entry('Signaling interrupted; waiting to reconnect','sys');
+    queueSignalRetry(registration);
   });
 
   peer.on('error', e => {
+    if(!canRecoverSignal(registration))return;
     entry('Peer error [' + e.type + ']: ' + e.message, 'err');
     if (e.type === 'browser-incompatible') return;
     if (e.type === 'unavailable-id') {
@@ -8245,10 +8335,7 @@ function startPeer() {
       if (call && (!e.message || !e.message.includes('alpha-') || e.message.includes(REMOTE_ID))) _retryBravoAttempt();
       return;
     }
-    // network / server-error / socket-error / socket-closed
-    entry('Retrying in 6s…', 'sys');
-    clearTimeout(_dialWatchdogTimer); _dialWatchdogTimer = null;
-    setTimeout(() => { _peerDestroyPending = true; peer.destroy(); startPeer(); }, 6000);
+    queueSignalRetry(registration);
   });
 }
 
@@ -8389,6 +8476,7 @@ function attachDataConn(dc) {
         }
         return;
       }
+      if(['greetingFinished','voicemailGreeting','voicemailCountdown','voicemailFailed','voicemail','ring'].includes(f.__control)&&dc!==dataConn)return;
       if (f.__control === 'greetingFinished') {
         if (f.id && _waitingGreeting?.id === f.id) _waitingGreeting.done();
         return;
@@ -8940,7 +9028,7 @@ function updateLocalVideoState() {
   const track = localStream && localStream.getVideoTracks()[0];
   if (!wrap) return;
   wrap.classList.toggle('no-video', !track);
-  const cameraActive = !!(track && track.enabled && !track._fieldRadioStandby);
+  const cameraActive = !!(track && track.readyState!=='ended' && track.enabled && !track._fieldRadioStandby);
   wrap.classList.toggle('video-off', !cameraActive);
   setVideoButtons(cameraActive);
 }
@@ -9002,7 +9090,7 @@ function sendVideoState() {
   try {
     dcSend({
       __control: 'video',
-      enabled: !!(track && track.enabled && !track._fieldRadioStandby),
+      enabled: !!(track && track.readyState!=='ended' && track.enabled && !track._fieldRadioStandby),
       hasTrack: !!(track && !track._fieldRadioStandby)
     });
   } catch(e) {}
@@ -9016,6 +9104,8 @@ function markLinked() {
   }
   _resetBravoWindow();
   linked = true;
+  clearTimeout(dropTimer);clearInterval(_reconnectCountdownTimer);
+  document.getElementById('reconnectOverlay')?.classList.remove('active');
   _offlinePreviewTrack = null;
   // Allow the answering-mode control packet to arrive before deciding this is live.
   setTimeout(() => {
@@ -9051,6 +9141,7 @@ function attachCall(c, outgoing = false) {
   // Safety net: hook ontrack directly in case PeerJS 'stream' event doesn't fire
   // on Android (zero-track stream or ontrack-only WebRTC path).
   const _pcReady = () => {
+      if(call!==c)return;
     const pc = c.peerConnection || c._pc;
     if (!pc) { entry('DIAG: peerConnection not ready — retrying…', 'sys'); setTimeout(_pcReady, 200); return; }
     entry('DIAG: RTCPeerConnection obtained, signalingState=' + pc.signalingState, 'sys');
@@ -9065,6 +9156,7 @@ function attachCall(c, outgoing = false) {
       }
     });
     pc.addEventListener('iceconnectionstatechange', () => {
+      if(call!==c)return;
       entry('DIAG: ICE → ' + pc.iceConnectionState, 'sys');
       if ((pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') && !linked) {
         _iceReady = true;
@@ -9095,52 +9187,34 @@ function attachCall(c, outgoing = false) {
       } else {
         clearTimeout(c._iceRelayTimer);
       }
-      if (pc.iceConnectionState === 'failed') {
-        if (!c._iceRestartAttempted) {
-          c._iceRestartAttempted = true;
-          entry('DIAG: ICE FAILED — restarting with configured STUN/TURN candidates', 'err');
-          try { pc.restartIce(); }
-          catch(e2) { entry('ICE restart unavailable: ' + e2.message, 'sys'); }
-        } else {
-          entry('DIAG: ICE FAILED after restart — dropping', 'err');
-        }
+      if(!linked && pc.iceConnectionState==='failed' && !c._iceRestartAttempted){
+        c._iceRestartAttempted=true;
+        try{pc.restartIce()}catch{}
       }
-      if (pc.iceConnectionState === 'disconnected' && linked && call === c) {
-        entry('DIAG: ICE disconnected — starting drop watchdog', 'sys');
-        clearTimeout(c._iceDropTimer);
-        c._iceDropTimer = setTimeout(() => {
-          if (pc.iceConnectionState === 'disconnected' && call === c) {
-            entry('ICE disconnected watchdog fired — dropping call', 'err');
-            onDrop();
-          }
-        }, 5000);
-      }
-      if ((pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') && c._iceDropTimer) {
-        clearTimeout(c._iceDropTimer); c._iceDropTimer = null;
-      }
+      checkMediaHealth();
     });
-    pc.addEventListener('connectionstatechange', () => {
-      entry('DIAG: connection state → ' + pc.connectionState, 'sys');
-      if ((pc.connectionState === 'failed' || pc.connectionState === 'disconnected') && linked && call === c) {
-        // Attempt ICE restart before giving up — give it 7s to recover
-        if (!c._connFailRestartPending) {
-          c._connFailRestartPending = true;
-          entry('Connection state ' + pc.connectionState + ' — attempting ICE restart before drop', 'sys');
-          try { pc.restartIce(); } catch(e2) { entry('ICE restart unavailable: ' + e2.message, 'sys'); }
-          c._connFailDropTimer = setTimeout(() => {
-            if (call === c && pc.connectionState !== 'connected' && pc.connectionState !== 'completed') {
-              entry('Connection did not recover after ICE restart — dropping call', 'err');
-              onDrop();
-            } else {
-              c._connFailRestartPending = false;
-            }
-          }, 7000);
-        }
+    pc.addEventListener('connectionstatechange',checkMediaHealth);
+    function checkMediaHealth(){
+      if(call!==c||!linked||leftPermanently||peerRefreshing)return;
+      const states=[pc.iceConnectionState,pc.connectionState];
+      if(states.some(state=>state==='failed'||state==='disconnected'||state==='closed')){
+        if(c._iceDropTimer)return;
+        entry('Media interrupted; allowing 7 seconds for recovery','sys');
+        c._iceDropTimer=setTimeout(()=>{
+          c._iceDropTimer=null;
+          if(call!==c||!linked||leftPermanently||peerRefreshing)return;
+          if(pc.connectionState==='connected' && ['connected','completed'].includes(pc.iceConnectionState))return;
+          entry('Media unavailable; starting dropped-call recovery','sys');
+          onDrop();
+          try{c.close()}catch{}
+        },7000);
+        try{pc.restartIce()}catch(e){entry('ICE restart unavailable: '+e.message,'sys')}
+        return;
       }
-      if ((pc.connectionState === 'connected' || pc.connectionState === 'completed') && c._connFailRestartPending) {
-        clearTimeout(c._connFailDropTimer);
-        c._connFailRestartPending = false;
-        entry('Connection recovered after ICE restart', 'ok');
+      if(c._iceDropTimer && ['connected','completed'].includes(pc.iceConnectionState) &&
+         (!pc.connectionState||pc.connectionState==='connected')){
+        clearTimeout(c._iceDropTimer);c._iceDropTimer=null;
+        entry('Media connection recovered','ok');
         // After ICE restart the PeerJS 'stream' event does not re-fire, so
         // remoteAudio.srcObject may still be null. Re-build it from the
         // RTCPeerConnection's existing receivers so audio resumes immediately.
@@ -9165,11 +9239,12 @@ function attachCall(c, outgoing = false) {
           } catch(e2) { entry('DIAG: ICE restart stream recovery error: ' + e2.message, 'err'); }
         }
       }
-    });
+    }
     pc.addEventListener('signalingstatechange', () => {
       entry('DIAG: signaling → ' + pc.signalingState, 'sys');
     });
     pc.addEventListener('track', ev => {
+      if(call!==c)return;
       entry('DIAG: track received kind=' + ev.track.kind, 'sys');
       // Diagnostic: detect if the incoming track is actually one of our own
       // outgoing tracks (would indicate a media loopback).
@@ -9210,6 +9285,7 @@ function attachCall(c, outgoing = false) {
   else { setTimeout(_pcReady, 0); }
 
   c.on('stream', stream => {
+      if(call!==c)return;
     const remoteAudio = document.getElementById('remoteAudio');
     if (remoteAudio.srcObject !== stream) remoteAudio.srcObject = stream;
     setupRemoteGainNode(stream);
@@ -9341,7 +9417,7 @@ function getLocalRecordingStatus() {
       parts.push(label + ': saving');
     }
   };
-  if (_vmActive || (_vmRec && _vmRec.state && _vmRec.state !== 'inactive')) {
+  if (_vmActive || vmSaving || _vmRec) {
     parts.push('Voicemail: ' + (_vmActive ? 'recording' : 'saving'));
   }
   add('Remote recording', recRemote, recRemoteBusy);
@@ -10077,7 +10153,21 @@ function vmChooseBackup(entries,{known,key}){
     ['This Month',d=>[d.getDate()-1,d.getDate()-new Date(d.getFullYear(),d.getMonth()+1,0).getDate()]],
     ['Last Month',d=>[d.getDate()+new Date(d.getFullYear(),d.getMonth(),0).getDate()-1,d.getDate()]]
   ];
-  presets.push(['This Year',null,0],['Last Year',null,1]);
+  function rollingMonths(d,n){
+    const year=d.getFullYear(),month=d.getMonth()-n;
+    const day=Math.min(d.getDate(),new Date(year,month+1,0).getDate());
+    return [(Date.UTC(year,d.getMonth(),d.getDate())-Date.UTC(year,month,day))/86400000,0];
+  }
+  for(const n of [3,6,12])presets.push(['Last '+n+' Months',d=>rollingMonths(d,n)]);
+  function quarterOffsets(d,back){
+    const month=3*(Math.floor(d.getMonth()/3)-back);
+    const year=d.getFullYear();
+    const today=Date.UTC(year,d.getMonth(),d.getDate());
+    return [(today-Date.UTC(year,month,1))/86400000,
+            (today-Date.UTC(year,month+3,0))/86400000];
+  }
+  presets.push(['This Quarter',d=>quarterOffsets(d,0)],['Last Quarter',d=>quarterOffsets(d,1)],
+    ['This Year',null,0],['Last Year',null,1]);
   for(const [title,offsets,yearsBack] of presets){
     const button=document.createElement('button');
     button.type='button';button.textContent=title;
@@ -10372,6 +10462,13 @@ let _ringStartPending = false;
 
 function _startRing() {
   _stopRing();
+  // Start the normal receiver playback path before the greeting so buffered
+  // silence does not delay the first words when recording begins.
+  const speaker=document.getElementById('remoteAudio');
+  const incoming=call&&vmIncomingAudio(call,true);
+  if(incoming&&speaker&&!speaker.srcObject?.getAudioTracks().includes(incoming)){
+    setupRemoteGainNode(new MediaStream([incoming]));
+  }
   _ringing = true;
   _setOwnerLiveAvailable(true);
   entry('📞 Ringing locally (' + _LOCAL_RING_TIMES + 'x) — VM timer starts after', 'sys');
@@ -10396,7 +10493,7 @@ function _fireLocalRing() {
       // its repeating-ring control is stopped.
       try { dcSend({ __control: 'ring', active: false }); } catch(e) {}
       if (!_ringing || _attended) return;
-      const greetingId = Date.now().toString(36);
+      const greetingId = Date.now().toString(36)+'-'+vmSequence;
       let countdownStarted = false;
       const startCountdown = () => {
         if (countdownStarted) return;
@@ -10406,7 +10503,7 @@ function _fireLocalRing() {
         try { dcSend({ __control: 'voicemailGreeting', active: false }); } catch(e) {}
         if (!(RADIO.countdownSeconds > 0)) { _armVmTimeout(); return; }
         try { dcSend({ __control: 'voicemailCountdown', active: true, seconds: RADIO.countdownSeconds }); } catch(e) {}
-        setTimeout(() => {
+        _vmTimer=setTimeout(() => {
           if (!linked || !_ringing || _attended) return;
           _armVmTimeout();
         }, RADIO.countdownSeconds * 1000);
@@ -10414,7 +10511,7 @@ function _fireLocalRing() {
       // Only the caller plays the configured greeting. Wait for actual playback to end.
       _waitingGreeting = {id: greetingId, done: startCountdown};
       try { dcSend({ __control: 'voicemailGreeting', active: true, id: greetingId }); } catch(e) {}
-      setTimeout(() => {
+      _ringTimeoutTimer=setTimeout(() => {
         if (_waitingGreeting?.id !== greetingId) return;
         entry('Greeting confirmation timed out', 'sys');
         startCountdown();
@@ -10434,10 +10531,11 @@ function _armVmTimeout() {
                    || (remoteVideo && remoteVideo.srcObject)
                    || null;
   _stopRing(true);
+  const sequence=vmSequence;
   _startVoicemail().catch(error => {
-    if (_vmActive) return;
+    if (_vmActive||sequence!==vmSequence||!_canTakeIncomingCall()) return;
     _vmRec = null;
-    if (typeof _vmFinalizeResolve === 'function') { _vmFinalizeResolve(); _vmFinalizeResolve = null; }
+
     entry('Voicemail startup failed: ' + error.message, 'err');
     try { dcSend({ __control: 'voicemailFailed' }); } catch(e) {}
     _showVmFailure();
@@ -10449,7 +10547,10 @@ function _showVmFailure() {
   document.title = statusEl.textContent + radioText(' - BRAVO');
   _vmNotice('Recording could not start. Hang up and try again.');
 }
+let vmSequence=0;
 function _stopRing(startingVoicemail = false) {
+  vmSequence++;
+  clearTimeout(_vmTimer);_vmTimer=null;
   _stopVoicemailPrompt();
   _ringStartPending = false;
   _stopVmCountdown();
@@ -10511,7 +10612,7 @@ function _finishOwnerLiveTakeover() {
   duplexBar.className = 'duplex-overlay live';
   syncControls();
   sendVideoState();
-  entry('Voicemail saved — live session started', 'ok');
+  entry('Live session started', 'ok');
   clearLocalChatDisplayForTakeover();
 }
 
@@ -10519,7 +10620,17 @@ let voicemailCameraPark=Promise.resolve();
 async function resumeOwnerCamera(connection){
   await voicemailCameraPark;
   if(!linked||call!==connection||!_attended||leftPermanently)return;
-  if(!loginDisableVideoFlag && await _setCameraActive(true,'live session'))_scheduleStartupCameraRecovery();
+  if(!loginDisableVideoFlag){
+    for(let attempt=0;attempt<3;attempt++){
+      const request=cameraRequest+1;
+      if(await _setCameraActive(true,'live session',false,attempt)){
+        _scheduleStartupCameraRecovery();break;
+      }
+      if(attempt===2)break;
+      await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
+      if(request!==cameraRequest||!linked||call!==connection||!_attended||leftPermanently||peerRefreshing||screenSharing)return;
+    }
+  }
   updateLocalVideoState();
   sendVideoState();
 }
@@ -10588,104 +10699,115 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-async function _startVoicemail() {
-  if (_vmActive || _attended) return;
-  voicemailCameraPark = localStream ? _setCameraActive(false, 'voicemail recording').catch(e => entry(e.message, 'err')) : Promise.resolve();
+// Keep each recorder's buffers and save work local to its call.
+let vmStarting=null,vmSaving=0;
+function vmIncomingAudio(connection,allowMuted=false){
+  const pc=connection.peerConnection||connection._pc;
+  let tracks=[];
+  try{tracks=pc.getReceivers().map(receiver=>receiver.track)}catch{}
+  for(const stream of [_vmCapturedStream,document.getElementById('remoteAudio')?.srcObject,document.getElementById('remoteVideo')?.srcObject]){
+    if(stream?.getAudioTracks)tracks.push(...stream.getAudioTracks());
+  }
+  return tracks.find(t=>t?.kind==='audio'&&t.readyState==='live'&&t.enabled&&(allowMuted||!t.muted));
+}
+async function _startVoicemail(){
+  if(_vmActive||!call||!_canTakeIncomingCall()||vmStarting===vmSequence)return;
+  
+  const sequence=vmSequence,connection=call,recordingScope=voicemailScope();
+  vmStarting=sequence;
+  let incoming;
+  try{
+    for(let retry=0;retry<=20;retry++){
+      if(sequence!==vmSequence||connection!==call||!_canTakeIncomingCall()||_vmActive)return;
+      incoming=vmIncomingAudio(connection);
+      if(incoming)break;
+      if(retry===20)throw Error('No usable remote audio track');
+      await new Promise(resolve=>setTimeout(resolve,150));
+    }
+  }finally{if(vmStarting===sequence)vmStarting=null}
+  const recordStream=new MediaStream([incoming]);
+  const chunks=[],started=Date.now();
+  let recorder,mimeType,finished=false,watchdog;
+  function stillHere(){return connection===call&&linked&&!leftPermanently&&recordingScope===voicemailScope()}
+  async function finish(){
+    if(finished)return;
+    finished=true;clearTimeout(watchdog);
+    if(_vmRec===recorder){
+      clearTimeout(_vmMaxTimer);_vmMaxTimer=null;
+      _vmActive=false;_vmRec=null;
+    }
+    vmSaving++;
+    try{
+      if(stillHere()&&_ownerTakeoverPending)_finishOwnerLiveTakeover();
+      if(!_attended&&stillHere()){
+        playTone('vm_end');
+        setTimeout(()=>{if(stillHere()&&!_attended)playTone('vm_end')},450);
+      }
+      if(!chunks.length)throw Error('No audio was recorded');
+      const original=new Blob(chunks,{type:mimeType});
+      let blob=original,timeout;
+      if(!/mpeg|mp3/i.test(mimeType)){
+        try{
+          const converted=await Promise.race([convertAudioToMp3(original,mimeType),
+            new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('conversion timeout')),4000)})]);
+          if(converted?.size)blob=converted;
+        }catch(e){entry('Keeping original voicemail: '+e.message,'sys')}
+        finally{clearTimeout(timeout)}
+      }
+      const ext=/mpeg|mp3/i.test(blob.type)?'mp3':/mp4/i.test(blob.type)?'mp4':'webm';
+      const filename=radioFileLabel+'-voicemail-'+new Date(started).toISOString().replace(/[:.]/g,'-')+'.'+ext;
+      const url=URL.createObjectURL(blob);
+      const item=_vmBoxAddEntry(started,url,filename,blob,recordingScope);
+      await item.persistPromise;
+      if(recordingScope===voicemailScope()){
+        _vmNotice(item.stored?'— 📼 VOICEMAIL RECORDED —':'Temporary voicemail — storage failed. Save before leaving.',url,filename);
+      }else URL.revokeObjectURL(url);
+      if(stillHere()&&!_attended&&sequence===vmSequence){
+        dcSend(item.stored?{__control:'voicemail',active:false}:{__control:'voicemailFailed'});
+      }
+    }catch(e){
+      entry('Voicemail save failed: '+e.message,'err');
+      if(stillHere()&&!_attended&&sequence===vmSequence){
+        try{dcSend({__control:'voicemailFailed'})}catch{}
+        _showVmFailure();
+      }
+    }finally{
+      vmSaving--;
+      if(_vmResetPending&&!_vmActive&&!linked&&(!call||call===connection)){
+        _vmResetPending=false;
+        _vmResetIsLeave=false;
+        clearTimeout(dropTimer);remotePeerLeft=false;
+        if(!leftPermanently&&!peerRefreshing)startPeer();
+      }
+    }
+  }
+  function armStopWatchdog(){
+    if(!finished&&!watchdog)watchdog=setTimeout(finish,2000);
+  }
+  let failure;
+  for(const format of ['audio/mpeg','audio/mp3','audio/webm;codecs=opus','audio/webm','audio/mp4']){
+    try{
+      if(MediaRecorder.isTypeSupported&&!MediaRecorder.isTypeSupported(format))continue;
+      const candidate=new MediaRecorder(recordStream,{mimeType:format});
+      recorder=candidate;
+      candidate.ondataavailable=e=>{if(candidate===recorder&&!finished&&e.data?.size)chunks.push(e.data)};
+      candidate.onstop=()=>{if(candidate===recorder)finish()};
+      candidate.onerror=e=>{
+        if(candidate!==recorder||finished)return;
+        entry('Voicemail recorder error: '+(e.error?.message||'unknown'),'err');
+        if(_vmRec===candidate)_stopVoicemail();
+        armStopWatchdog();
+      };
+      candidate.start(1000);
+      mimeType=candidate.mimeType||format;
+      break;
+    }catch(e){failure=e;recorder=null}
+  }
+  if(!recorder)throw failure||Error('No supported voicemail recorder');
+  _vmRec=recorder;_vmChunks=chunks;_vmActive=true;
+  recorder.armStopWatchdog=armStopWatchdog;
+  voicemailCameraPark=localStream?_setCameraActive(false,'voicemail recording').catch(e=>entry(e.message,'err')):Promise.resolve();
   _setOwnerLiveAvailable(true);
-  // Get remote audio tracks directly from WebRTC receivers — this works even on
-  // Android where ontrack fires without ev.streams and srcObject may be null.
-  let audioTracks = [];
-  const pc = call && (call.peerConnection || call._pc);
-  if (pc) {
-    try {
-      audioTracks = pc.getReceivers()
-        .map(r => r.track)
-        .filter(t => t && t.kind === 'audio' && t.readyState !== 'ended');
-    } catch(e) {}
-  }
-  // Fallback: captured stream snapshot or live srcObject
-  if (!audioTracks.length) {
-    const remoteAudio = document.getElementById('remoteAudio');
-    const remoteVideo = document.getElementById('remoteVideo');
-    const remoteStream = _vmCapturedStream
-                      || (remoteAudio && remoteAudio.srcObject)
-                      || (remoteVideo && remoteVideo.srcObject)
-                      || null;
-    audioTracks = remoteStream ? remoteStream.getAudioTracks().filter(t => t.readyState !== 'ended') : [];
-  }
-  entry('DIAG: _startVoicemail — audioTracks=' + audioTracks.length + ' (via receivers+fallback)', 'sys');
-  if (!audioTracks.length) {
-    throw new Error('No remote audio track');
-  }
-  // Audio-only voicemail: record the caller's remote track only.
-  // Do not mix the local microphone; on Android speakerphone it can capture
-  // the monitored caller audio a moment later and create an echo in the MP3.
-  // Record caller audio directly, independent of Web Audio autoplay restrictions.
-  const incoming = audioTracks.find(t => !t.muted && t.enabled) || audioTracks[0];
-  const recordStream = new MediaStream([incoming]);
-  const mimeType = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
-    .find(t => MediaRecorder.isTypeSupported(t)) || 'audio/webm';
-  _vmChunks = [];
-  _vmRec = new MediaRecorder(recordStream, { mimeType });
-  _vmRec.ondataavailable = e => { if (e.data.size > 0) _vmChunks.push(e.data); };
-  const recordingScope=voicemailScope();
-  _vmRec.onstop = async () => {
-    _vmActive = false;
-    // The caller receives the matching control cue; play it locally as well so
-    // both machines confirm that voicemail recording has finished.
-    playTone('vm_end');
-    setTimeout(() => playTone('vm_end'), 450);
-
-    if (!_vmChunks.length) {
-      entry('Voicemail empty — nothing saved', 'sys');
-      try { dcSend({ __control: 'voicemail', active: false }); } catch(e) {}
-      _finishOwnerLiveTakeover();
-      if (_vmResetPending) {
-        _vmResetPending = false;
-        _vmResetIsLeave = false;
-        clearTimeout(dropTimer);
-        remotePeerLeft = false;
-        entry('Answering machine: resetting for next caller…', 'sys');
-        if (!leftPermanently) startPeer();
-      }
-      return;
-    }
-    const recordedBlob = new Blob(_vmChunks, { type: mimeType });
-    let blob = recordedBlob;
-    let savedAsMp3 = /audio\/(?:mpeg|mp3)/i.test(mimeType);
-    if (!savedAsMp3) {
-      try {
-        blob = await convertAudioToMp3(recordedBlob, mimeType);
-        savedAsMp3 = true;
-      } catch(e) {
-        entry('MP3 conversion failed (' + (e.message || e) + ') — keeping original voicemail', 'err');
-      }
-    }
-    const ts   = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    const ext  = savedAsMp3 ? 'mp3' : (/mp4/.test(mimeType) ? 'mp4' : 'webm');
-    const _vmFilename = `${radioFileLabel}-voicemail-${ts}.${ext}`;
-    entry('📼 Voicemail saved', 'ok');
-    try { dcSend({ __control: 'voicemail', active: false }); } catch(e) {}
-    const _vmBlobUrl = URL.createObjectURL(blob);
-    const savedItem = _vmBoxAddEntry(Date.now(), _vmBlobUrl, _vmFilename, blob, recordingScope);
-    if (savedItem.persistPromise) await savedItem.persistPromise;
-    // Complete any live-takeover screen clear before adding the player so
-    // the newly recorded voicemail bubble remains visible.
-    _finishOwnerLiveTakeover();
-    if(recordingScope===voicemailScope())_vmNotice('— 📼 VOICEMAIL RECORDED —', _vmBlobUrl, _vmFilename);
-    // If Alpha left while we were recording, do the reset now that the save is done.
-    // onDrop has already run teardown — just re-register for the next caller.
-    if (_vmResetPending) {
-      _vmResetPending = false;
-      _vmResetIsLeave = false;
-      clearTimeout(dropTimer);
-      remotePeerLeft = false;
-      entry('Answering machine: resetting for next caller…', 'sys');
-      if (!leftPermanently) startPeer();
-    }
-  };
-  _vmRec.start(1000);
-  _vmActive = true;
   try { dcSend({ __control: 'voicemail', active: true }); } catch(e) {}
   // A streamless WebRTC receiver may be recording even with no speaker source.
   // Use one playback element and the exact track selected by the recorder.
@@ -10703,7 +10825,7 @@ async function _startVoicemail() {
   } catch(error) { entry('Voicemail speaker: ' + error.message, 'err'); }
   // Configured voicemail recording limit
   _vmMaxTimer = setTimeout(() => {
-    if (_vmActive) {
+    if (_vmActive && _vmRec===recorder) {
       entry('📼 Voicemail: ' + RADIO.voicemailSeconds + '-second limit reached — stopping', 'sys');
       _stopVoicemail();
     }
@@ -10713,11 +10835,15 @@ async function _startVoicemail() {
   _vmNotice('— 📼 RECORDING VOICEMAIL… —');
 }
 
-function _stopVoicemail() {
-  clearTimeout(_vmTimer); _vmTimer = null;
-  clearTimeout(_vmMaxTimer); _vmMaxTimer = null;
-  if (_vmRec && _vmRec.state === 'recording') {
-    _vmRec.stop();
+function _stopVoicemail(){
+  clearTimeout(_vmTimer);_vmTimer=null;
+  clearTimeout(_vmMaxTimer);_vmMaxTimer=null;
+  const recorder=_vmRec;
+  if(!recorder)return;
+  recorder.armStopWatchdog?.();
+  if(recorder.state!=='inactive'){
+    try{recorder.requestData()}catch{}
+    try{recorder.stop()}catch(e){entry('Voicemail stop: '+e.message,'err')}
   }
 }
 
@@ -11625,7 +11751,31 @@ function _scheduleStartupCameraRecovery() {
   }, 1800);
 }
 
-async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
+let cameraRequest=0;
+function watchLiveCamera(track,request,connection,attempt){
+  if(!track||track._fieldRadioStandby||!connection)return;
+  const ended=()=>{
+    const wanted=()=>request===cameraRequest&&linked&&call===connection&&!leftPermanently&&!peerRefreshing&&!screenSharing&&!_vmActive&&
+      localStream?.getVideoTracks()[0]===track&&track.enabled;
+    if(!wanted())return;
+    updateLocalVideoState();sendVideoState();
+    if(attempt>=2)return;
+    entry('Camera stopped unexpectedly; retrying capture','sys');
+    setTimeout(async()=>{
+      if(!wanted())return;
+      const next=cameraRequest+1;
+      if(await _setCameraActive(true,'camera recovery',false,attempt+1)||attempt>0)return;
+      setTimeout(()=>{
+        if(cameraRequest===next&&linked&&call===connection&&!leftPermanently&&!peerRefreshing&&!screenSharing&&!_vmActive&&localStream?.getVideoTracks()[0]===track&&track.enabled)
+          _setCameraActive(true,'camera recovery',false,2);
+      },1800);
+    },600*(attempt+1));
+  };
+  if(track.readyState==='ended')ended();
+  else track.addEventListener('ended',ended,{once:true});
+}
+async function _setCameraActive(active, reason, preserveVideoOnUi = false, attempt=0) {
+  const request=++cameraRequest,connection=call;
   if (!localStream) return false;
   const current = localStream.getVideoTracks()[0] || null;
   const currentPreview = document.getElementById('localVideo');
@@ -11642,6 +11792,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
       }
     }
     current.enabled = true; updateLocalVideoState();
+    if(linked)watchLiveCamera(current,request,connection,attempt);
     if (!previewOnly) sendVideoState();
     return true;
   }
@@ -11649,7 +11800,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
     let replacement;
     if (active) {
       const savedId = await _getSavedCameraDeviceId();
-      const video = { facingMode: currentFacingMode || 'user', width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } };
+      const video = { facingMode: currentFacingMode || 'user', width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } };
       if (savedId) video.deviceId = { exact: savedId };
       let cam;
       try { cam = await navigator.mediaDevices.getUserMedia({ video, audio: false }); }
@@ -11659,7 +11810,10 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
         return false;
       }
       replacement = cam.getVideoTracks()[0];
-      _forceAspectRatio169(replacement);
+      await _forceAspectRatio169(replacement);
+      if(request!==cameraRequest||leftPermanently||(connection&&connection!==call)){
+        replacement.stop();return false;
+      }
     } else {
       replacement = _getStandbyVideoTrack();
     }
@@ -11677,6 +11831,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false) {
     }
     if (current && current !== replacement) localStream.removeTrack(current);
     if (!localStream.getVideoTracks().includes(replacement)) localStream.addTrack(replacement);
+    if(active&&linked)watchLiveCamera(replacement,request,connection,attempt);
     const localVideo = document.getElementById('localVideo');
     if (localVideo) {
       // Rebinding the same MediaStream object is a no-op in Pi Chromium.  Clear
@@ -11717,7 +11872,7 @@ async function _activateOfflineRecordingCamera() {
     const savedId = await _getSavedCameraDeviceId();
     try {
       cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { ...(savedId ? {deviceId: {exact: savedId}} : {}), width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight } }, audio: false
+        video: { ...(savedId ? {deviceId: {exact: savedId}} : {}), width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS } }, audio: false
       });
     } catch(e) {
       cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -11751,7 +11906,7 @@ async function toggleVideo() {
   try {
   if (!localStream) return;
   const track = localStream.getVideoTracks()[0];
-  const active = !!(track && track.enabled && !track._fieldRadioStandby);
+  const active = !!(track && track.readyState!=='ended' && track.enabled && !track._fieldRadioStandby);
   if (active) {
     if (!await _setCameraActive(false, 'manual video off')) return;
     _offlinePreviewTrack = null;
@@ -11805,6 +11960,7 @@ async function toggleScreenShare() {
     try {
       const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
       screenTrack = screenStream.getVideoTracks()[0];
+      try{screenTrack.contentHint='detail'}catch{}
 
       cameraTrack = localStream.getVideoTracks()[0] || null;
       if (cameraTrack) localStream.removeTrack(cameraTrack);
@@ -11848,7 +12004,7 @@ async function stopScreenShare() {
   let restoreTrack = cameraTrack && cameraTrack.readyState !== 'ended' ? cameraTrack : null;
   if (!restoreTrack) {
     try {
-      const cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false });
+      const cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } }, audio: false });
       restoreTrack = cam.getVideoTracks()[0];
       await _forceAspectRatio169(restoreTrack);
     } catch(e) { entry('Could not restore camera: ' + e.message, 'err'); }
@@ -12181,18 +12337,18 @@ async function flipCamera() {
     // Try with exact facingMode first
     try {
       return await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { exact: mode }, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false
+        video: { facingMode: { exact: mode }, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } }, audio: false
       });
     } catch(e) {}
     // Try without exact
     try {
       return await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: mode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false
+        video: { facingMode: mode, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } }, audio: false
       });
     } catch(e) {}
     // Last resort — any camera
     await new Promise(r => setTimeout(r, 400));
-    return await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false });
+    return await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } }, audio: false });
   }
 
   try {
@@ -12361,7 +12517,7 @@ async function selectCamera(deviceId) {
 
   try {
     const newStream = await navigator.mediaDevices.getUserMedia({
-      video: { deviceId: { exact: deviceId }, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, aspectRatio: { ideal: 16/9 } }, audio: false
+      video: { deviceId: { exact: deviceId }, width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } }, audio: false
     });
     const newTrack = newStream.getVideoTracks()[0];
     await _forceAspectRatio169(newTrack);
@@ -12631,7 +12787,7 @@ async function switchMicrophone(deviceId) {
   if (select) select.disabled = true;
   try {
     const replacement = await navigator.mediaDevices.getUserMedia({
-      audio: { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true, autoGainControl: false },
+      audio: { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true, autoGainControl: false, channelCount: {ideal:1}, sampleRate: {ideal:48000} },
       video: false
     });
     const rawTrack = replacement.getAudioTracks()[0];
@@ -12644,7 +12800,7 @@ async function switchMicrophone(deviceId) {
     const selectedTrack = localStream.getAudioTracks()[0];
     realAudioTrack = selectedTrack || rawTrack;
     realAudioTrack.enabled = !audioMuted;
-    if (!_mixOutTrack) await _setCallAudioTrack(audioMuted ? getSilentTrack() : realAudioTrack);
+    if (!_mixOutTrack) await _setCallAudioTrack((audioMuted || _callerGreetingMicSuppressed) ? getSilentTrack() : realAudioTrack);
     const option = select && select.options[select.selectedIndex];
     const label = rawTrack.label || (option ? option.textContent.replace(/^MIC:\s*/, '') : '');
     try { localStorage.setItem('bravo_mic_label', label); } catch(e) {}
@@ -12699,7 +12855,7 @@ function _activateProcessedMicTrack() {
   if (!_micProcessedTrack || _micProcessedTrack.readyState === 'ended') return;
   realAudioTrack = _micProcessedTrack;
   realAudioTrack.enabled = !audioMuted;
-  if (linked && !audioMuted && !_mixOutTrack) {
+  if (linked && !audioMuted && !_callerGreetingMicSuppressed && !_mixOutTrack) {
     _setCallAudioTrack(_micProcessedTrack).catch(() => {});
     entry('Microphone gain applied to live call', 'sys');
   }
@@ -12708,6 +12864,7 @@ function _activateProcessedMicTrack() {
 function setupMicGainNode(stream) {
   try {
     const rawMic = stream.getAudioTracks()[0] || null;
+    if(rawMic)try{rawMic.contentHint='speech'}catch{}
     if (/Macintosh|Mac OS X/i.test(navigator.userAgent) && rawMic) {
       _micProcessedTrack = null;
       _micRawTrack = null;
@@ -12721,10 +12878,10 @@ function setupMicGainNode(stream) {
     const src = _micGainCtx.createMediaStreamSource(stream);
     _micGainNode = _micGainCtx.createGain();
     _micLimiterNode = _micGainCtx.createDynamicsCompressor();
-    _micLimiterNode.threshold.value = -3;
-    _micLimiterNode.knee.value = 0;
+    _micLimiterNode.threshold.value = -5;
+    _micLimiterNode.knee.value = 5;
     _micLimiterNode.ratio.value = 20;
-    _micLimiterNode.attack.value = 0.003;
+    _micLimiterNode.attack.value = 0.001;
     _micLimiterNode.release.value = 0.15;
     _micGainDest = _micGainCtx.createMediaStreamDestination();
     const savedGain = (() => {
@@ -12733,7 +12890,16 @@ function setupMicGainNode(stream) {
       return g;
     })();
     _micGainNode.gain.value = isFinite(savedGain) ? savedGain : 1;
-    src.connect(_micGainNode);
+    // Remove handling noise before gain so rumble does not drive the limiter.
+    const cutoff=Math.min(150,Number(RADIO.micHighPassHz)||0);
+    if(cutoff>0){
+      const filter=_micGainCtx.createBiquadFilter();
+      filter.type='highpass';
+      filter.frequency.value=cutoff;
+      filter.Q.value=-3.01;
+      src.connect(filter);
+      filter.connect(_micGainNode);
+    }else src.connect(_micGainNode);
     _micGainNode.connect(_micLimiterNode);
     _micLimiterNode.connect(_micGainDest);
     // Replace audio track in localStream with the gained version
@@ -12745,6 +12911,7 @@ function setupMicGainNode(stream) {
         _micRawTrack = oldAudio;
       }
       stream.addTrack(gainedAudio);
+      try{gainedAudio.contentHint='speech'}catch{}
       _micProcessedTrack = gainedAudio;
       realAudioTrack = gainedAudio;
       realAudioTrack.enabled = !audioMuted;
@@ -12868,19 +13035,6 @@ function applyMuteToSenders() {
     }
   } catch(e) { entry('applyMuteToSenders warn: ' + e.message, 'sys'); }
 }
-
-// ── Android / tab-backgrounding recovery ─────────────────────
-// Android kills the WebSocket to the PeerJS signalling server when the tab is
-// backgrounded. Without this handler the peer silently goes stale and never
-// receives Alpha's call when the user returns to the tab.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  if (!peer || peer.destroyed) return;
-  if (peer.disconnected) {
-    entry('Tab resumed — reconnecting signalling server…', 'sys');
-    peer.reconnect();
-  }
-});
 
 // Android WebViews can fire 'beforeunload' spuriously — e.g. when the on-screen
 // keyboard is dismissed while in app-fullscreen mode — even though the page
@@ -14160,6 +14314,30 @@ function _startRadioSpeech(text, lang, receivedAt) {
  };
  for(const mq of [tallPhone,sidePhone])mq.addEventListener('change',()=>{resize();adapt();micSlot()});
  window.visualViewport?.addEventListener('resize',resize);window.addEventListener('resize',resize);
+ if(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android'){
+   shell.classList.add('android205');
+   gear.textContent='Menu';gear.setAttribute('aria-label','Menu');
+   const help=id('helpTouchBtn');help.textContent='Button guide';
+   move(settings,'headerRefreshBtn','helpTouchBtn','qualityDisplay','routeDisplay');
+   settings.append(id('keys139'));
+   help.addEventListener('click',()=>settings.hidden=true);
+   const viewButton=make(bar,'button','viewToggle205','View');
+   const view=make(stage,'aside','view205','<div class="head139">Video view<button id="closeView205" aria-label="Close video view">×</button></div>');
+   move(view,'chatVideoViewBtn','miniChatBtn','fsChatBtn');
+   view.hidden=true;
+   for(const [button,panel] of [[viewButton,view],[gear,settings]]){
+     button.setAttribute('aria-controls',panel.id);
+     const state=()=>button.setAttribute('aria-expanded',String(!panel.hidden));
+     new MutationObserver(state).observe(panel,{attributes:true,attributeFilter:['hidden']});state();
+   }
+   viewButton.onclick=()=>{view.hidden=!view.hidden};
+   view.onclick=e=>{if(e.target.closest('button'))view.hidden=true};
+   document.addEventListener('click',e=>{if(!view.contains(e.target)&&!viewButton.contains(e.target))view.hidden=true});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')view.hidden=true});
+   const fs=id('fsChatBtn');
+   const label=()=>{const text=_fsIsActive()?'Exit full screen':'Full screen';if(fs.textContent!==text)fs.textContent=text};
+   new MutationObserver(label).observe(fs,{childList:true});label();
+ }
  shell.id='radio139';_setOwnerLiveAvailable(true);resize();adapt();speech();
 })();
 
