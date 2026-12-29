@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 02:20 UTC | ALPHA V.159 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 03:43 UTC | ALPHA V.168 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2723,7 +2723,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.159" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.168" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3101,6 +3101,45 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #speechDict #dictSave{background:#126657}
 #speechDict #dictCancel{margin-left:auto}
 #speechDict #dictError{color:#ffb998}
+#radio139 #view139 #queuedCount:not([hidden]){background:#ffd166;color:#152133;border-radius:9px;padding:2px 5px;min-width:26px;flex:none;font-weight:bold}
+#queueReview{box-sizing:border-box;width:min(530px,94vw);max-height:90dvh;margin:auto;padding:16px;background:#142034;color:#eef5ff;border:1px solid #546b83;border-radius:14px;font:15px/1.4 system-ui;overflow:auto}
+#queueReview[open]{display:flex;flex-direction:column}
+#queueReview::backdrop{background:#030915bd}
+#queueReview #queueHeading{display:flex;position:static;align-items:center;justify-content:space-between;gap:10px;font-size:18px;background:none;padding:0;height:auto;flex:none}
+#queueReview p{margin:8px 0;color:#c7d6e7}
+#queueSummary{color:#ffd166;font-size:14px}
+#queueRows{margin:6px 0 0;padding:0;overflow:auto;min-height:0}
+#queueRows li{display:flex;align-items:flex-start;gap:10px;border-top:1px solid #364560;padding:10px 0}
+#queueRows span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#queueReview button{background:#462833;color:#ffced2;border:1px solid #985161;border-radius:7px;padding:8px 12px;font:600 14px system-ui;min-height:38px;cursor:pointer}
+#queueReview #queueDone{background:#126657;color:white;border-color:#289782}
+#radio139 #chatToggle139{white-space:nowrap}
+@media(max-width:420px){#radio139 #view139:has(#queuedCount:not([hidden])) button{padding-inline:3px;font-size:11px}}
+#queueReview .queueEdit,#queueReview .queueCancel{color:#def2ff;border-color:#50718b;background:#233950}
+#queueReview .queueSave{background:#126657;color:white;border-color:#289782}
+#queueReview button:disabled{opacity:.48;cursor:default}
+#queueRows li.editing{flex-wrap:wrap;justify-content:flex-end}
+#queueRows textarea{flex:0 0 100%;min-width:0;box-sizing:border-box;background:#091727;color:white;border:1px solid #61d6ec;border-radius:6px;font:16px/1.35 system-ui;padding:8px;resize:vertical}
+@media(max-height:470px){#queueReview p{display:none}#queueReview{padding:8px}#queueRows textarea{height:72px}}
+#queueReview :is(.queueUp,.queueDown){background:#203c54;color:#91eaff;border-color:#49748c;font-size:20px;line-height:1;padding:6px;width:40px}
+#queueRows li:not(.editing){align-items:center;gap:6px}
+@media(max-width:540px){
+ #queueRows li:not(.editing){flex-wrap:wrap;justify-content:flex-end}
+ #queueRows li:not(.editing) span{flex:0 0 100%}
+ #queueRows li:not(.editing) button{padding-inline:8px}
+}
+#queueActions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;padding:4px 0}
+#queueReview #queueClear{white-space:nowrap}
+#queueReview #queueClear[hidden]{display:none!important}
+#radio139 #queuedCount.pausedQueue:before{content:"Ⅱ";font-weight:900;margin-right:2px}
+#queueReview #queuePause{background:#203c54;color:#91eaff;border-color:#49748c}
+#queueReview #queueActions button{padding-inline:8px}
+@media(max-height:470px){#queueReview #queueActions button{min-height:30px;padding-block:4px}#queueRows li.editing{padding-block:2px;gap:4px}#queueRows textarea{height:52px}}
+#queueReview .queueSendOne{background:#126657;color:white;border-color:#289782}
+#queueRows li:has(.queueSendOne){flex-wrap:wrap;justify-content:flex-end}
+#queueRows li:has(.queueSendOne) span{flex:0 0 100%}
+#queueRows li:has(.queueSendOne) button{padding-inline:7px}
+@media(max-width:360px){#queueRows li:has(.queueSendOne){gap:4px}#queueRows li:has(.queueSendOne) button{padding-inline:5px}}
 </style></head>
 <body>
 
@@ -3737,7 +3776,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '159'; // login screen shows generated version beside station label
+const VERSION = '168'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -3869,6 +3908,7 @@ function startSession() {
     _ensureMixContext();
     if (_mixCtx.state === 'suspended') _mixCtx.resume().catch(() => {});
   } catch(e) {}
+  restoreChatQueue(code);
   const usingPreReg = _preRegistered && _preRegCode === code;
   if (!usingPreReg) {
     MY_ID     = 'alpha-' + code;
@@ -5597,7 +5637,87 @@ function addBubble(text, mine, ts, save = true, restoredStatus = null, orig = nu
 }
 
 let _sendChatLast = 0;
-let _pendingChatMsg = null; // one queued message to send when channel recovers
+const pendingChatMessages = [];
+let queuePaused=false;
+let chatRetryTimer,chatQueueKey='',queueWarning=false;
+function queueStorageWarning(){
+  if(queueWarning)return;
+  queueWarning=true;
+  _vmNotice('Chat storage unavailable. Keep this tab open until messages send.');
+}
+function restoreChatQueue(code){
+  const key='alpha_pending_chat_v1_'+code;
+  if(chatQueueKey===key)return;
+  clearTimeout(chatRetryTimer);
+  pendingChatMessages.length=0;
+  chatQueueKey=key;
+  queuePaused=false;
+  try{queuePaused=localStorage.getItem('paused_'+key)==='1'}catch{queueStorageWarning()}
+  try{
+    const saved=JSON.parse(localStorage.getItem(key)||'[]');
+    if(!Array.isArray(saved))throw Error('Invalid queue');
+    for(const m of saved){
+      if(typeof m==='string')pendingChatMessages.push(m);
+      else if(m?.__chat===true && typeof m.text==='string' && typeof m.lang==='string')
+        pendingChatMessages.push({__chat:true,text:m.text,lang:m.lang});
+    }
+  }catch{queueStorageWarning()}
+  updateQueueCount();
+}
+function updateQueueCount(){
+  const badge=document.getElementById('queuedCount');
+  if(!badge)return;
+  const count=pendingChatMessages.length;
+  badge.hidden=!count&&!queuePaused;
+  badge.classList.toggle('pausedQueue',queuePaused);
+  badge.textContent=count?String(count):'';
+  badge.title=count ? count+' queued message'+(count===1?'':'s') : '';
+  if(queuePaused)badge.title='Sending paused. '+count+' queued. Open to resume';
+  badge.setAttribute('aria-label','Review '+badge.title);
+}
+function saveChatQueue(){
+  updateQueueCount();
+  if(!chatQueueKey)return;
+  try{
+    if(pendingChatMessages.length)localStorage.setItem(chatQueueKey,JSON.stringify(pendingChatMessages));
+    else localStorage.removeItem(chatQueueKey);
+    queueWarning=false;
+  }catch{queueStorageWarning()}
+}
+function discardChatQueue(){
+  clearTimeout(chatRetryTimer);
+  pendingChatMessages.length=0;
+  saveChatQueue();
+}
+function flushChatMessages(){
+  clearTimeout(chatRetryTimer);
+  if(queuePaused||document.getElementById('queueReview')?.open){saveChatQueue();return}
+  const before=pendingChatMessages.length;
+  while (pendingChatMessages.length && dataConn?.open) {
+    try {
+      dcSend(pendingChatMessages[0]);
+    } catch (error) {
+      entry('Chat send deferred: '+error.message,'err');
+      saveChatQueue();
+      chatRetryTimer=setTimeout(flushChatMessages,1500);
+      return;
+    }
+    pendingChatMessages.shift();
+  }
+  if(before)saveChatQueue();
+}
+// Translate concurrently, but display and speak in arrival order.
+let incomingChat = Promise.resolve();
+function receiveChatText(text,source,target,receivedAt){
+  const result = source && source!==target
+    ? Promise.resolve().then(()=>translateText(text,target,source)).catch(()=>text)
+    : text;
+  incomingChat=incomingChat.then(()=>result).then(value=>{
+    const shown=value||text;
+    ttsSpeak(shown,target,receivedAt);
+    addBubble(shown,false,null,true,null,shown===text?null:text);
+  }).catch(error=>entry('Incoming chat: '+error.message,'err'));
+}
 // Capitalize the first letter of the text, the first letter after sentence-
 // ending punctuation (. ! ?) followed by whitespace/newline, and standalone
 // "i" -> "I". Also appends a trailing period if the message doesn't already
@@ -5621,25 +5741,14 @@ function autoCapitalizeText(text) {
 
 async function sendChat(overrideText) {
   const now = Date.now();
-  if (now - _sendChatLast < 300) return;   // debounce — blocks multi-fire on older Android
+  if (!overrideText && now - _sendChatLast < 300) return;   // debounce — blocks multi-fire on older Android
   _sendChatLast = now;
   const txt = autoCapitalizeText((overrideText !== undefined ? overrideText : chatInput.value).trim());
   const hasFiles = pendingFiles.length > 0;
   if (!txt && !hasFiles) return;
-  let sendFailed = false;
-  if (txt && dataConn?.open) {
-    // Send as tagged chat object so peer can translate into their language
-    let toSend = txt;
-    try {
-      if (_myLang) {
-        dcSend({ __chat: true, text: txt, lang: _myLang });
-      } else {
-        dcSend(toSend);
-      }
-    } catch(e) {
-      entry('Send failed: ' + e.message, 'err');
-      sendFailed = true;
-    }
+  if (txt) {
+    pendingChatMessages.push(_myLang ? { __chat:true, text:txt, lang:_myLang } : txt);
+    flushChatMessages();
   }
   // Always show the sender's own bubble immediately — regardless of DC state.
   // This means the sender sees their message even if the channel is momentarily closed.
@@ -5649,7 +5758,6 @@ async function sendChat(overrideText) {
   }
   if (!dataConn || !dataConn.open) {
     if (txt) {
-      _pendingChatMsg = _myLang ? { __chat: true, text: txt, lang: _myLang } : txt;
       const dcState = dataConn ? ('open=' + dataConn.open + ' type=' + (dataConn.type||'?')) : 'null';
       entry('DC not ready (' + dcState + ') — message queued\u2026', 'sys');
     }
@@ -5662,7 +5770,7 @@ async function sendChat(overrideText) {
     }
     return;
   }
-  if (sendFailed) return;
+  if (pendingChatMessages.length) return;
   if (hasFiles) {
     sendPendingFiles();
   }
@@ -8103,10 +8211,7 @@ function attachDataConn(dc) {
         dcSend({ __control: 'ring', active: true });
       }
     }
-    if (_pendingChatMsg) {
-      const queued = _pendingChatMsg; _pendingChatMsg = null;
-      try { dcSend(queued); entry('Queued message sent', 'sys'); } catch(e) {}
-    }
+    flushChatMessages();
   }
   dc.on('open', onDcOpen);
   // Android/WebView fallback: 'open' sometimes fires before the handler is attached
@@ -8265,23 +8370,7 @@ function attachDataConn(dc) {
         const srcLang = f.lang || null;  // sender's language code
         // Target: our chosen language, or fall back to browser language
         const targetLang = _myLang || ((RADIO.language || navigator.language) || 'en').split('-')[0];
-        if (srcLang && srcLang !== targetLang) {
-          // Translate sender's text into our language
-          translateText(srcText, targetLang, srcLang).then(translated => {
-            if (translated && translated !== srcText) {
-              // Show translated text; original accessible via hover/tap
-              ttsSpeak(translated, targetLang, receivedAt);
-              addBubble(translated, false, null, true, null, srcText);
-            } else {
-              ttsSpeak(srcText, targetLang, receivedAt);
-              addBubble(srcText, false);
-            }
-          });
-        } else {
-          // Same language or no lang tag — show as-is
-          ttsSpeak(srcText, targetLang, receivedAt);
-          addBubble(srcText, false);
-        }
+        receiveChatText(srcText,srcLang,targetLang,receivedAt);
         return;
       }
       // Control packets are application signalling, never chat content.
@@ -8290,8 +8379,7 @@ function attachDataConn(dc) {
       addBubble(JSON.stringify(f), false);
     } else {
       if (containsControlPacket(text)) { entry('Suppressed text-encoded control packet', 'sys'); return; }
-      ttsSpeak(text, _myLang, receivedAt);
-      addBubble(text, false);
+      receiveChatText(text,null,_myLang,receivedAt);
     }
   });
   dc.on('close', () => {
@@ -9220,6 +9308,7 @@ function exportSysLog() {
 }
 
 function leaveSession() {
+  discardChatQueue();
   _pendingCue = null;
   _stopRemoteRingTone();
   _stopVoicemailPrompt();
@@ -9397,7 +9486,7 @@ function _doLeave() {
   if (cameraTrack) { try { cameraTrack.stop(); } catch(e){} cameraTrack = null; }
   if (screenTrack) { try { screenTrack.stop(); } catch(e){} screenTrack = null; }
   // Stop all local media
-  _pendingChatMsg = null;  // discard queued message — session ended
+
   if (localStream) {
     localStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
     localStream = null;
@@ -9445,7 +9534,7 @@ function _restartCallerAfterHangup() {
   _remoteIdConfirmed = _attended = _ownerTakeoverPending = _liveCuePlayed = false;
   _vmCallStart = 0;
   _vmCapturedStream = null;
-  _pendingChatMsg = null;
+
   _stopVmCountdown();
   _setOwnerLiveAvailable(false);
   clearInterval(_reconnectCountdownTimer);
@@ -13274,7 +13363,149 @@ function _startRadioSpeech(text, lang, receivedAt) {
  id('headerRefreshBtn').textContent='↻ Reconnect';
  const gear=make(top,'button','gear139','⚙');gear.title='Settings and diagnostics';gear.setAttribute('aria-label','Settings');
  move(document.body,'vmPickerOverlay');
- const bar=make(pane,'nav','view139','<button id="setupToggle139">Setup</button><button id="chatToggle139">Chat</button>');
+ const bar=make(pane,'nav','view139','<button id="setupToggle139">Setup</button><button id="chatToggle139"><span id="chatLabel">Chat</span></button><button id="queuedCount" aria-haspopup="dialog" hidden></button>');
+ updateQueueCount();
+
+ const review=make(document.body,'dialog','queueReview',
+   '<header id="queueHeading"><strong id="queueTitle">Queued messages</strong><button id="queueDone">Done</button></header>'+
+   '<p>Use ↑ or ↓ to reorder. Done keeps your sending preference.</p>'+
+   '<div id="queueSummary" role="status"></div><div id="queueActions"><button id="queuePause">Pause sending</button><button id="queueClear">Delete All</button></div><ol id="queueRows"></ol>');
+ review.setAttribute('aria-labelledby','queueTitle');
+ function drawQueue(){
+   const list=id('queueRows');
+   list.replaceChildren();
+   const n=pendingChatMessages.length;
+   id('queueClear').hidden=!n;
+   id('queueClear').disabled=false;
+   id('queuePause').disabled=false;
+   id('queuePause').textContent=queuePaused?'Resume sending':'Pause sending';
+   id('queueSummary').textContent=n+(queuePaused?' pending · paused':' pending · automatic after Done');
+   pendingChatMessages.forEach((item,index)=>{
+     const li=document.createElement('li'),text=document.createElement('span'),remove=document.createElement('button');
+     text.textContent=typeof item==='string'?item:item.text;
+     text.dir='auto';
+     remove.textContent='Delete';
+     remove.setAttribute('aria-label','Delete queued message '+(index+1));
+     remove.onclick=()=>{
+       if(!review.open||!li.isConnected)return;
+       pendingChatMessages.splice(index,1);
+       saveChatQueue();
+       drawQueue();
+       const controls=list.querySelectorAll('.queueEdit');
+       (controls[Math.min(index,controls.length-1)]||id('queueDone')).focus({preventScroll:true});
+     };
+
+     const editBtn=document.createElement('button');
+     editBtn.textContent='Edit';
+     editBtn.className='queueEdit';
+     editBtn.setAttribute('aria-label','Edit queued message '+(index+1));
+     editBtn.onclick=()=>{
+       const field=document.createElement('textarea');
+       field.rows=3;field.dir='auto';field.value=text.textContent;
+       field.setAttribute('aria-label','Message '+(index+1));
+       const save=document.createElement('button'),cancel=document.createElement('button');
+       save.textContent='Save';save.className='queueSave';
+       cancel.textContent='Cancel';cancel.className='queueCancel';
+       id('queueClear').disabled=true;
+       id('queuePause').disabled=true;
+       id('queueDone').disabled=true;
+       for(const btn of list.querySelectorAll('button'))btn.disabled=true;
+       li.classList.add('editing');li.replaceChildren(field,save,cancel);
+       field.oninput=()=>{save.disabled=!field.value.trim()};
+       const finish=()=>{
+         id('queueDone').disabled=false;
+         drawQueue();
+         list.querySelectorAll('.queueEdit')[index]?.focus();
+       };
+       cancel.onclick=finish;
+       save.onclick=()=>{
+         const value=field.value.trim();
+         if(!value||!li.isConnected||!review.open)return;
+         pendingChatMessages[index]=typeof item==='string'?value:{...item,text:value};
+         saveChatQueue();
+         finish();
+       };
+       field.focus();field.setSelectionRange(field.value.length,field.value.length);
+       li.scrollIntoView({block:'nearest'});
+     };
+
+     function moveButton(step){
+       const button=document.createElement('button');
+       const target=index+step,up=step<0;
+       button.className=up?'queueUp':'queueDown';
+       button.textContent=up?'↑':'↓';
+       button.title=up?'Move up':'Move down';
+       button.setAttribute('aria-label','Move message '+(index+1)+(up?' up':' down'));
+       button.disabled=target<0||target>=n;
+       button.onclick=()=>{
+         if(!review.open||!li.isConnected||button.disabled)return;
+         const q=pendingChatMessages;
+         [q[index],q[target]]=[q[target],q[index]];
+         saveChatQueue();
+         drawQueue();
+         const moved=list.children[target];
+         const next=moved.querySelector('.'+button.className);
+         (next.disabled?moved.querySelector(up?'.queueDown':'.queueUp'):next).focus({preventScroll:true});
+         moved.scrollIntoView({block:'nearest'});
+       };
+       return button;
+     }
+
+     li.append(text,moveButton(-1),moveButton(1),editBtn);
+     if(queuePaused){
+       const single=document.createElement('button');
+       single.className='queueSendOne';
+       single.textContent='Send';
+       single.setAttribute('aria-label','Send only message '+(index+1));
+       single.onclick=()=>{
+         if(!queuePaused || !review.open || !li.isConnected || pendingChatMessages[index]!==item)return;
+         const summary=id('queueSummary');
+         if(!dataConn?.open){
+           summary.textContent='Offline · still queued. Try Send after reconnecting.';
+           return;
+         }
+         try {dcSend(item)}
+         catch(e){summary.textContent='Send failed · still queued. Try again.';return}
+         pendingChatMessages.splice(index,1);
+         saveChatQueue();
+         drawQueue();
+         summary.textContent='Sent one · '+pendingChatMessages.length+' pending · paused';
+         id('queueDone').focus({preventScroll:true});
+       };
+       li.append(single);
+     }
+     li.append(remove);list.append(li);
+   });
+ }
+ id('queuedCount').onclick=()=>{drawQueue();review.showModal();id('queueRows').scrollTop=0};
+ id('queueClear').onclick=()=>{
+   const n=pendingChatMessages.length;
+   if(!n || !review.open || id('queueDone').disabled)return;
+   if(!confirm('Delete all queued messages ('+n+')? This cannot be undone. Chat history will be kept.'))return;
+   discardChatQueue();
+   drawQueue();
+   id('queueDone').focus();
+ };
+ id('queuePause').onclick=()=>{
+   if(!chatQueueKey || !review.open)return;
+   try{
+     localStorage.setItem('paused_'+chatQueueKey,queuePaused?'0':'1');
+   }catch{
+     id('queueSummary').textContent='Could not save setting. Check browser storage.';
+     return;
+   }
+   queuePaused=!queuePaused;
+   updateQueueCount();
+   if(queuePaused){clearTimeout(chatRetryTimer);drawQueue();id('queueDone').focus()}
+   else review.close();
+ };
+ id('queueDone').onclick=()=>review.close();
+ review.addEventListener('keydown',e=>e.stopPropagation());
+ review.addEventListener('cancel',e=>{
+   const cancel=review.querySelector('.queueCancel');
+   if(cancel){e.preventDefault();cancel.click()}
+ });
+ review.addEventListener('close',()=>{id('queueRows').replaceChildren();flushChatMessages()});
  move(bar,'chatVideoViewBtn','miniChatBtn','fsChatBtn');
  const setup=make(stage,'aside','setup139','<div class="head139">Setup &amp; devices<button id="collapse139" aria-label="Close setup" title="Close setup">×</button></div>');
  const devices=make(setup,'div','devices139');
@@ -13422,6 +13653,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
  make(id('chatHead139'),'button','closeChat139','×').title='Close chat';
  move(chat,'translateBar');
  const menu=make(chat,'div','menu139');
+ make(menu,'button','queueMenu','Message queue').onclick=id('queuedCount').onclick;
  move(menu,'findChatBtn','exportSessionBtn','restoreChatBtn','clearChatBtn');
  menu.hidden=true;tools.onclick=()=>menu.hidden=!menu.hidden;
  menu.onclick=e=>{if(e.target.closest('button'))menu.hidden=true};
@@ -13555,7 +13787,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){settings.hidden=menu.hidden=true;extra.classList.remove('expanded')}});
  id("translateSearch").addEventListener("click",e=>e.stopPropagation());
- const notify=()=>{const btn=id('chatToggle139');btn.textContent=chat.hidden&&id('chat').children.length?'Chat •':'Chat'};
+ const notify=()=>{const btn=id('chatLabel');btn.textContent=chat.hidden&&id('chat').children.length?'Chat •':'Chat'};
  new MutationObserver(notify).observe(id('chat'),{childList:true});
  new MutationObserver(notify).observe(chat,{attributes:true,attributeFilter:['hidden']});
  const resize=()=>{
