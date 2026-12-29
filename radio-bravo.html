@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 14:41 UTC | BRAVO V.205 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 15:13 UTC | BRAVO V.206 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2712,7 +2712,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.205" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.206" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3194,6 +3194,38 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #radio139.android205 #dock139>button{flex-grow:1;justify-content:center}
 #radio139.android205 #view139{border-radius:0}
 #radio139.android205 #settings139,#radio139.android205 #view205{width:calc(100% - 16px)}}
+</style><style>
+@media (orientation:landscape) and (max-height:539px) and (max-width:1000px), (orientation:landscape) and (min-device-aspect-ratio:37/20) and (pointer:coarse) {
+ #radio139.android205 #setup139:not([hidden]),#radio139.android205 #settings139:not([hidden]){
+   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+   gap:9px 15px;box-sizing:border-box;padding:10px 14px;width:min(690px,calc(100% - 16px));
+   top:48px;left:50%;right:auto;transform:translateX(-50%);max-height:none;
+   background:#152133;z-index:35;
+ }
+ #radio139.android205 #settings139:not([hidden]){z-index:98}
+ #radio139.android205 :is(#setup139,#settings139)>*{min-width:0;max-width:100%;margin:0!important}
+ #radio139.android205 :is(#setup139,#settings139) .head139{font-size:14px;padding:0;border:0;gap:3px;line-height:1.1}
+ #radio139.android205 #setup139 #devices139{grid-column:2/4;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+ #radio139.android205 #setup139 #devices139:before,#radio139.android205 #setup139 #speechBtnRow3:before{display:none}
+ #radio139.android205 #setup139 #devices139>*{min-width:0}
+ #radio139.android205 #setup139 #micInputSelect{grid-column:2;grid-row:1}
+ #radio139.android205 #setup139 #mix139{padding:0;border:0}
+ #radio139.android205 #setup139 :is(#ttsChatBtn,#ttsVoiceSelect,#dictionaryOpen){width:100%!important;min-width:0!important;min-height:36px;padding:4px;font-size:13px}
+ #radio139.android205 #setup139 :is(.gain-row,.zoom-row){min-width:0;gap:3px}
+ #radio139.android205 #setup139 input[type=range]{min-width:0;margin:6px 0!important}
+ #radio139.android205 #settings139 #qualityDisplay{grid-row:1;grid-column:2;justify-content:center}
+ #radio139.android205 #settings139 #routeDisplay{grid-row:1;grid-column:3;justify-content:center}
+ #radio139.android205 #settings139>button{grid-row:2;padding:4px!important;margin:0!important;min-height:36px!important}
+ #radio139.android205 #settings139 #keys139{grid-column:1/-1;grid-row:3;text-align:center;line-height:18px;margin:0}
+ #radio139.android205 #settings139 #keys139 br{display:none}
+ #radio139.android205 #settings139 #keys139 span:before{content:'   •   ';white-space:pre;color:#69cddd}
+}
+@media (orientation:landscape) and (max-height:350px) and (max-width:1000px), (orientation:landscape) and (max-width:620px){
+ #radio139.android205 #setup139:not([hidden]),#radio139.android205 #settings139:not([hidden]){gap:5px 10px;padding:5px 9px}
+ #radio139.android205 #setup139 #devices139{gap:10px}
+ #radio139.android205 #setup139 .head139{font-size:12px}
+}
+@media (orientation:landscape) and (max-height:290px) and (max-width:1000px){#radio139.android205 #setup139:not([hidden]),#radio139.android205 #settings139:not([hidden]){top:46px;gap:3px 10px;padding:3px 9px} #radio139.android205 :is(#setup139,#settings139) :is(button,select){height:30px!important;min-height:30px!important;padding-block:2px!important} #radio139.android205 #setup139 input[type=range]{margin:3px 0!important}}
 </style></head>
 <body>
 
@@ -3837,7 +3869,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '205'; // login screen shows generated version beside station label
+const VERSION = '206'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -14320,6 +14352,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
    const help=id('helpTouchBtn');help.textContent='Button guide';
    move(settings,'headerRefreshBtn','helpTouchBtn','qualityDisplay','routeDisplay');
    settings.append(id('keys139'));
+   const keys=id('keys139'),second=document.createElement('span');second.append(keys.lastChild);keys.append(second);
    help.addEventListener('click',()=>settings.hidden=true);
    const viewButton=make(bar,'button','viewToggle205','View');
    const view=make(stage,'aside','view205','<div class="head139">Video view<button id="closeView205" aria-label="Close video view">×</button></div>');
