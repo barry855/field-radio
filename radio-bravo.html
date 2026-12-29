@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 15:13 UTC | BRAVO V.206 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 15:31 UTC | BRAVO V.209 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2712,7 +2712,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.206" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.209" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3310,9 +3310,9 @@ body.syslog-visible #radio139 #view139{display:none!important}
         </div>
         <div class="mini-row">
           <button class="media-btn" id="miniBtn" onclick="toggleMiniVideo()">Mini Cam Off</button>
-          <button class="media-btn video-off-state" id="videoBtn" onclick="toggleVideo()">See You, See Me</button>
+          <button class="media-btn video-off-state" id="videoBtn" onclick="toggleVideo()">Turn Video On</button>
           <button class="media-btn" id="recBtn" onclick="toggleRecordLocal()">➤ RECORD</button>
-          <button class="media-btn video-off-state" id="videoBtn_row2" onclick="toggleVideo()">Video Off</button>
+          <button class="media-btn video-off-state" id="videoBtn_row2" onclick="toggleVideo()">Turn Video On</button>
           <button class="media-btn" id="audioBtn" onclick="toggleAudio()">Mike On</button>
           <button class="media-btn" id="sysAudioBtn" onclick="toggleSysAudio()" title="Capture computer output and mix into transmitted audio (use headphones!)">Sys Audio Off</button>          <button class="media-btn" id="ttsBtn" onclick="toggleTts()" title="Toggle auto-speak for incoming messages">TTS Off</button><span id="flipWrap"><button class="media-btn" id="flipBtn" onclick="flipCamera()">⟳ Flip Cam</button></span>
           <button class="media-btn" id="screenBtn" onclick="toggleScreenShare()">Share Off</button>
@@ -3352,9 +3352,9 @@ body.syslog-visible #radio139 #view139{display:none!important}
         </div>
         <div class="mini-row">
           <button class="media-btn" id="miniBtn2" onclick="toggleMiniVideo()">Mini Cam Off</button>
-          <button class="media-btn video-off-state" id="videoBtn2" onclick="toggleVideo()">See You, See Me</button>
+          <button class="media-btn video-off-state" id="videoBtn2" onclick="toggleVideo()">Turn Video On</button>
           <button class="media-btn" id="recBtn2" onclick="toggleRecordRemote()">➤ RECORD</button>
-          <button class="media-btn video-off-state" id="videoBtn2_row2" onclick="toggleVideo()">Video Off</button>
+          <button class="media-btn video-off-state" id="videoBtn2_row2" onclick="toggleVideo()">Turn Video On</button>
           <button class="media-btn" id="audioBtn2" onclick="toggleAudio()">Mike On</button>
           <button class="media-btn" id="sysAudioBtn2" onclick="toggleSysAudio()" title="Capture computer output and mix into transmitted audio (use headphones!)">Sys Audio Off</button>
           <button class="media-btn" id="ttsBtn2" onclick="toggleTts()" title="Toggle auto-speak for incoming messages">TTS Off</button><span id="flipWrap2"><button class="media-btn" id="flipBtn2" onclick="flipCamera()">⟳ Flip Cam</button></span>
@@ -3409,7 +3409,7 @@ body.syslog-visible #radio139 #view139{display:none!important}
       <div class="chat-btn-bar-row" style="flex-shrink:0;">
         <button class="speech-top-btn" id="chatVideoViewBtn" onclick="toggleChatVideoView()" title="Toggle chat video view">See Remote</button>
         <button class="speech-top-btn rec-chat-btn" id="recChatBtn" onclick="toggleRecordChat()" title="Record current main feed + mini if visible">➤ RECORD</button>
-        <button class="speech-top-btn video-off-state" id="videoOffChatBtn" onclick="toggleVideo()" title="Video on/off">Video Off</button>
+        <button class="speech-top-btn video-off-state" id="videoOffChatBtn" onclick="toggleVideo()" title="Turn Video On">Turn Video On</button>
         <button class="speech-top-btn" id="audioChatBtn" onclick="toggleAudio()" title="Mute/unmute mic">Mike On</button>
         <button class="speech-top-btn" id="sysAudioChatBtn" onclick="toggleSysAudio()" title="Capture computer output and mix into transmitted audio (use headphones!)">Sys Audio Off</button>
         <button class="speech-top-btn" id="screenChatBtn" onclick="toggleScreenShare()" title="Share screen">Share Off</button>
@@ -3869,7 +3869,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '206'; // login screen shows generated version beside station label
+const VERSION = '209'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -6105,7 +6105,7 @@ setupTooltips();
 function openHelpPanel() {
   const rows = document.getElementById('helpPanelRows');
   if (rows && !rows.dataset.built) {
-    const items = [['Talk/Type in Chat','Open the speech and text input panel'],['TALK','Dictate via speech-to-text'],['SEND','Send typed or dictated text to chat'],['ATTACH','Attach a file to send'],['LOAD','Load a text file into the input box'],['SAVE','Save the input box text to a file'],['COPY','Copy the input box text to clipboard'],['CLEAR','Clear the input box'],['CW','Send input text as Morse code audio'],['TTS','Toggle auto-speak for incoming messages'],['ORIGINAL','Reset speech language to system default'],['↺','Refresh / reconnect'],['✕ Hang Up','End the session'],['RECORD','Record the current call'],['MINI CAM','Toggle picture-in-picture camera overlay'],['FS','Toggle full screen'],['SYS LOG','Toggle the system diagnostic log'],['💾 SAVE','Save chat history as an HTML file'],['↩ RESTORE','Restore a previous session chat'],['🗑 CLEAR','Clear chat history'],['🔍 FIND','Find text in the chat'],['Video Off','Toggle your camera on/off'],['Mic On/Off','Mute or unmute your microphone'],['Sys Audio','Mix computer audio into transmitted signal'],['Share Off','Share your screen'],['Pi Mode','Compact mode — hides STT controls']];
+    const items = [['Talk/Type in Chat','Open the speech and text input panel'],['TALK','Dictate via speech-to-text'],['SEND','Send typed or dictated text to chat'],['ATTACH','Attach a file to send'],['LOAD','Load a text file into the input box'],['SAVE','Save the input box text to a file'],['COPY','Copy the input box text to clipboard'],['CLEAR','Clear the input box'],['CW','Send input text as Morse code audio'],['TTS','Toggle auto-speak for incoming messages'],['ORIGINAL','Reset speech language to system default'],['↺','Refresh / reconnect'],['✕ Hang Up','End the session'],['RECORD','Record the current call'],['MINI CAM','Toggle picture-in-picture camera overlay'],['FS','Toggle full screen'],['SYS LOG','Toggle the system diagnostic log'],['💾 SAVE','Save chat history as an HTML file'],['↩ RESTORE','Restore a previous session chat'],['🗑 CLEAR','Clear chat history'],['🔍 FIND','Find text in the chat'],['Turn Video On / Turn Video Off','Toggle your camera on/off'],['Mic On/Off','Mute or unmute your microphone'],['Sys Audio','Mix computer audio into transmitted signal'],['Share Off','Share your screen'],['Pi Mode','Compact mode — hides STT controls']];
     items.unshift(
       ['EXPORT','Choose and export a previously stored chat session'],
       ['CAMERA','Choose the camera used for video and local recording'],
@@ -9036,22 +9036,15 @@ function updateQuality(rtt, lossPct) {
 }
 
 function setVideoButtons(enabled) {
-  // Primary "Local Video" buttons (position 2 in mini-row)
-  [document.getElementById('videoBtn'), document.getElementById('videoBtn2'), document.getElementById('videoChatBtn')].forEach(b => {
-    if (!b) return;
-    b.textContent = enabled ? 'See You, See Me' : 'See You, See Me';
+  const action = enabled ? 'Turn Video Off' : 'Turn Video On';
+  for (const id of ['videoBtn','videoBtn2','videoChatBtn','videoBtn_row2','videoBtn2_row2','videoOffChatBtn']) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.textContent = b.title = action;
     b.classList.toggle('video-on', enabled);
     b.classList.toggle('disabled-state', !enabled);
     b.classList.toggle('video-off-state', !enabled);
-  });
-  // Shadow "Video Off/On" buttons (position 5 in mini-row)
-  [document.getElementById('videoBtn_row2'), document.getElementById('videoBtn2_row2'), document.getElementById('videoOffChatBtn')].forEach(b => {
-    if (!b) return;
-    b.textContent = enabled ? 'Video On' : 'Video Off';
-    b.classList.toggle('video-on', enabled);
-    b.classList.toggle('disabled-state', !enabled);
-    b.classList.toggle('video-off-state', !enabled);
-  });
+  }
 }
 
 function updateLocalVideoState() {
@@ -10649,20 +10642,14 @@ function _finishOwnerLiveTakeover() {
 }
 
 let voicemailCameraPark=Promise.resolve();
-async function resumeOwnerCamera(connection){
-  await voicemailCameraPark;
-  if(!linked||call!==connection||!_attended||leftPermanently)return;
-  if(!loginDisableVideoFlag){
-    for(let attempt=0;attempt<3;attempt++){
-      const request=cameraRequest+1;
-      if(await _setCameraActive(true,'live session',false,attempt)){
-        _scheduleStartupCameraRecovery();break;
-      }
-      if(attempt===2)break;
-      await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));
-      if(request!==cameraRequest||!linked||call!==connection||!_attended||leftPermanently||peerRefreshing||screenSharing)return;
-    }
-  }
+function keepOwnerVideoOff(){
+  clearTimeout(_startupCameraRecoveryTimer);
+  if(call) call.audioOnlyAnswer = true;
+  const track = localStream?.getVideoTracks()[0];
+  if (track && !track._fieldRadioStandby) {
+    track.enabled = false;
+    voicemailCameraPark = _setCameraActive(false,'audio-only answer');
+  } else ++cameraRequest;
   updateLocalVideoState();
   sendVideoState();
 }
@@ -10675,7 +10662,7 @@ function answerOwnVoicemailLive() {
   _ownerTakeoverPending = true;
   if (wasRecording) {
     _attended = true;
-    resumeOwnerCamera(call);
+    keepOwnerVideoOff();
     _setCallerGreetingMicSuppressed(false);
     playLiveCueOnce();
     clearLocalChatDisplayForTakeover();
@@ -10704,7 +10691,8 @@ function _markAttended(event, suppressCamera) {
     clearLocalChatDisplayForTakeover();
     try { dcSend({ __control: 'liveSession', active: true, station: 'BRAVO' }); } catch(e) {}
   }
-  if (!suppressCamera && !loginDisableVideoFlag && !_alphaAnsweringAvailable) {
+  if (_answeringCallReceiver) keepOwnerVideoOff();
+  else if (!suppressCamera && !loginDisableVideoFlag && !_alphaAnsweringAvailable) {
     _setCameraActive(true, 'live session').then(ok => {
       if (ok) {
         sendVideoState();
@@ -10731,6 +10719,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
+// V.209 checks the decoded saved audio externally, without filtering the recording.
 // Keep each recorder's buffers and save work local to its call.
 let vmStarting=null,vmSaving=0;
 function vmIncomingAudio(connection,allowMuted=false){
@@ -11807,6 +11796,7 @@ function watchLiveCamera(track,request,connection,attempt){
   else track.addEventListener('ended',ended,{once:true});
 }
 async function _setCameraActive(active, reason, preserveVideoOnUi = false, attempt=0) {
+  if (active && call?.audioOnlyAnswer && reason === 'live session') return false;
   const request=++cameraRequest,connection=call;
   if (!localStream) return false;
   const current = localStream.getVideoTracks()[0] || null;
@@ -11936,6 +11926,7 @@ async function toggleVideo() {
   if (_videoToggleBusy) return;
   _videoToggleBusy = true;
   try {
+  if(call?.audioOnlyAnswer) await voicemailCameraPark;
   if (!localStream) return;
   const track = localStream.getVideoTracks()[0];
   const active = !!(track && track.readyState!=='ended' && track.enabled && !track._fieldRadioStandby);
