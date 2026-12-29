@@ -3270,7 +3270,35 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #sfTools label{flex:auto}
 #sfPane #outRetry{background:#17544f}
 #sfPane{overflow-anchor:none}
-</style></head>
+</style>
+<style id="vmPhoneScalingFix">
+/* The picker is mounted on body, outside the zoomed radio shell. */
+#vmPickerOverlay .vm-box-empty { color: var(--text); }
+@media screen and (max-width:599px) and (pointer:coarse),
+       screen and (pointer:coarse) and (max-height:499px) and (orientation:landscape),
+       screen and (pointer:coarse) and (max-device-aspect-ratio:20/37),
+       screen and (pointer:coarse) and (min-device-aspect-ratio:37/20) and (orientation:landscape),
+       screen and (pointer:coarse) and (min-width:600px) and (orientation:portrait) and (max-aspect-ratio:10/17) {
+  html:not(.is-pi) #vmPickerOverlay { padding: 0; }
+  html:not(.is-pi) #vmPickerOverlay .vm-picker-panel {
+    box-sizing: border-box;
+    zoom: var(--vmPhoneScale, 1);
+    width: min(520px, var(--vmPhoneWidth, 94vw));
+    max-width: none;
+    max-height: var(--vmPhoneHeight, 90dvh);
+    overflow-y: auto;
+  }
+  html:not(.is-pi) #vmPickerOverlay .vm-picker-panel > * { flex-shrink: 0; }
+  html:not(.is-pi) #vmPickerOverlay .vm-picker-head h3,
+  html:not(.is-pi) #vmPickerOverlay .vm-box-empty,
+  html:not(.is-pi) #vmPickerOverlay .vm-box-entry { font-size: 14px; }
+  html:not(.is-pi) #vmPickerOverlay .vm-picker-count { font-size: 12px; }
+  html:not(.is-pi) #vmPickerOverlay :is(#sfTabs button, #vmBatch button, #sfPane button, .vm-picker-close) { min-height: 44px; font-size: 14px; }
+  html:not(.is-pi) #vmPickerOverlay .vm-picker-close { min-width: 44px; }
+  html:not(.is-pi) #vmPickerOverlay #sfTabs button { min-width: 0; white-space: normal; }
+}
+</style>
+</head>
 <body>
 
 <div class="session-overlay" id="sessionOverlay">
@@ -15147,6 +15175,13 @@ function _startRadioSpeech(text, lang, receivedAt) {
    const scale=tallPhone.matches ? innerWidth/390 : sidePhone.matches ? Math.max(innerHeight/390,innerWidth/900) : 1;
    shell.style.setProperty('--height139',Math.round(h)+'px');
    shell.style.setProperty('--phoneScale',scale);
+   const vmOverlay=id('vmPickerOverlay');
+   if(vmOverlay){
+     const vmScale=document.documentElement.classList.contains('is-pi') ? 1 : scale;
+     vmOverlay.style.setProperty('--vmPhoneScale',vmScale);
+     vmOverlay.style.setProperty('--vmPhoneWidth',Math.floor(innerWidth*0.94/vmScale)+'px');
+     vmOverlay.style.setProperty('--vmPhoneHeight',Math.floor(h*0.90/vmScale)+'px');
+   }
    shell.style.setProperty('--phoneHeight',Math.floor(h/scale)+'px');
  };
  for(const mq of [tallPhone,sidePhone])mq.addEventListener('change',()=>{resize();adapt();micSlot()});
