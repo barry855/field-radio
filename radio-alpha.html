@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 15:31 UTC | ALPHA V.209 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 19:15 UTC | ALPHA V.210 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2759,7 +2759,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.209" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.210" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3917,7 +3917,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '209'; // login screen shows generated version beside station label
+const VERSION = '210'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -8489,6 +8489,11 @@ function attachDataConn(dc) {
     const { text, obj } = decoded;
     const f = obj || decodeEmbeddedControl(text);
     if (f) {
+      if (f.__control === 'vmCopy') {receiveCopy(dc,f).catch(copyError);return}
+      if(dc===dataConn && callerCopy){
+        if(f.__control==='liveSession'||(f.__control==='answeringMode'&&!f.active))finishCallerCopy(true);
+        else if(f.__control==='voicemailFailed'||(f.__control==='voicemail'&&!f.active))finishCallerCopy();
+      }
       if (f.__control === 'hello') { acceptStationHello(f, 'BRAVO'); return; }
       if (f.__control === 'video') { _applyRemoteVideoControl(f.enabled, f.hasTrack !== false); return; }
       if (f.__control === 'recordingStatus') { rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); return; }
@@ -8601,6 +8606,7 @@ function attachDataConn(dc) {
           _vmNotice(radioText('— 📼 BRAVO RECORDING VOICEMAIL —'));
           // These tones play only on the caller receiving this control message.
           _stopRemoteRingTone();
+          if(dc===dataConn)beginCallerCopy(f);
           playTone('vm_start');
         } else {
           rememberRemoteRecordingStatus('Recording status: Voicemail recorded');
@@ -8808,6 +8814,7 @@ function acceptStationHello(frame, expectedStation) {
     return false;
   }
   _remoteHelloOk = true;
+  if(Number(frame.version)>=210)retryCopies().catch(copyError);
   entry('Station hello confirmed: ' + expectedStation + (peerId ? ' [' + peerId + ']' : ''), 'sys');
   if (!linked && _iceReady && (_streamArrived || _noMediaMode)) markLinked();
   return true;
@@ -9547,7 +9554,10 @@ function exportSysLog() {
   } catch(e) { console.warn('Log export failed:', e); }
 }
 
-function leaveSession() {
+async function leaveSession() {
+  if(leavingCopy||leftPermanently)return;
+  leavingCopy=true;
+  const backup=callerCopy&&finishCallerCopy(false,true);
   queueUndoHistory.length=queueRedoHistory.length=0;
   discardChatQueue();
   _pendingCue = null;
@@ -9575,6 +9585,16 @@ function leaveSession() {
   setVideoButtons(false);
   saveSpeechDraft();
   // Notify remote peer before disconnecting
+  if(backup){
+    localStream?.getAudioTracks().forEach(t=>t.stop());
+    if(realAudioTrack)realAudioTrack.enabled=false;
+    const notice=document.createElement('div');
+    notice.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:2147483647;background:#0a1520;color:white;padding:20px;text-align:center';
+    notice.textContent='Call ended. Sending voicemail backup… Keep this tab open.';
+    document.body.appendChild(notice);
+    const sent=await Promise.race([backup,copySleep(15000)]);
+    copyResult=sent?'Voicemail backup delivered.':'Backup unconfirmed. Reconnect with the same shared code to retry.';
+  }
   try { dcSend({ __control: 'leave', recordStatus }); } catch(e) {}
   _doLeave();
 }
@@ -9762,7 +9782,7 @@ function _doLeave() {
   document.body.innerHTML = '<div class="session-ended" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;height:100vh;background:#0a1520;color:#f1f5f9;font-family:monospace;text-align:center;padding:20px;">'
     + '<div style="font-size:22px;letter-spacing:2px;font-weight:bold;">SESSION ENDED</div>'
     + '<div style="font-size:14px;color:#ffcc44;letter-spacing:1px;">' + recordStatus + '</div>'
-    + '<div style="font-size:15px;color:#94a3b8;letter-spacing:1px;">You may now close this tab.</div>'
+    + '<div style="font-size:15px;color:#94a3b8;letter-spacing:1px;">'+(copyResult||'You may now close this tab.')+'</div>'
     + '</div>';
 }
 
@@ -9817,6 +9837,7 @@ function _restartCallerAfterHangup() {
 }
 
 function handleRemoteLeave() {
+  if(callerCopy)finishCallerCopy();
   if (leftPermanently) return;
   _pendingCue = null;
   _stopRemoteRingTone();
@@ -9932,6 +9953,7 @@ function handleRemoteLeave() {
 }
 
 function onDrop() {
+  if(callerCopy)finishCallerCopy();
   _pendingCue = null;
   _stopVoicemailPrompt();
   _stopRemoteRingTone(); // safety: stop caller-side ring if link drops mid-ring
@@ -10205,12 +10227,12 @@ async function readMailbox(scope){
   }
 }
 
-function _vmBoxAddEntry(ts, blobUrl, filename, blob, scope=voicemailScope()) {
-  const id = _VM_STATION + '-' + ts + '-' + Math.random().toString(36).slice(2, 8);
+function _vmBoxAddEntry(ts, blobUrl, filename, blob, scope=voicemailScope(), backup=null) {
+  const id = backup ? 'vm-'+backup.copyId : _VM_STATION + '-' + ts + '-' + Math.random().toString(36).slice(2, 8);
   const item = { id, ts, blobUrl, filename, stored: false };
   if(scope && scope===voicemailScope()){_vmEntries.unshift(item);_vmBoxRender()}
   if (blob && scope) {
-    item.persistPromise = _vmWriteStored({ id, station: scope, ts, filename, blob }).then(() => {
+    item.persistPromise = _vmWriteStored({ id, station: scope, ts, filename, blob, ...backup }).then(() => {
       item.stored = true;
     }).catch(e => entry('Voicemail browser storage failed: ' + e.message, 'err'));
   }
@@ -10957,7 +10979,178 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.209 checks the decoded saved audio externally, without filtering the recording.
+// V.210. A mailbox-issued random ID binds a caller copy to exactly one recording.
+let callerCopy=null, leavingCopy=false, copyResult='';
+const copyWaiters=new Map(), copyLimit=8*1024*1024;
+const copyScope=s=>'pending-voice/'+s;
+const copyError=e=>entry('Voicemail backup: '+e.message,'err');
+function copyPacket(dc,id,action,fields={}){
+  if(!dc?.open||dc!==dataConn)return false;
+  try{dc.send('J:'+JSON.stringify({__control:'vmCopy',id,action,...fields}));return true}
+  catch(e){copyError(e);return false}
+}
+function beginCallerCopy(f){
+  if(callerCopy||!_outgoingSession||!linked||leftPermanently||!voicemailScope()||
+     !/^[a-f0-9]{32}$/.test(f.copyId)||audioMuted)return;
+  try{
+    const track=localStream?.getAudioTracks()[0];
+    if(!track?.enabled||track.readyState!=='live')return;
+    const rec=new MediaRecorder(new MediaStream([track]),{audioBitsPerSecond:32000});
+    const b={id:f.copyId,scope:voicemailScope(),started:performance.now(),rec,parts:[],track};
+    b.done=new Promise(resolve=>rec.onstop=()=>resolve(new Blob(b.parts,{type:rec.mimeType})));
+    // Send small pieces while speaking. Keep the full local copy until durable acknowledgement.
+    b.dc=dataConn;b.sent=0;b.queue=Promise.resolve();
+    rec.ondataavailable=e=>{
+      if(!e.data.size)return;
+      b.parts.push(e.data);
+      b.queue=b.queue.then(async()=>{
+        if(b.dc!==dataConn||!b.dc?.open||b.failed||b.sent>copyLimit)return;
+        const bytes=new Uint8Array(await e.data.arrayBuffer());
+        for(let i=0;i<bytes.length;i+=8192){
+          const chunk=bytes.subarray(i,i+8192);
+          if(!copyPacket(b.dc,b.id,'part',{i:b.sent,type:rec.mimeType,data:btoa(String.fromCharCode(...chunk))})){
+            b.failed=true;return;
+          }
+          b.sent+=chunk.length;
+        }
+      }).catch(()=>{b.failed=true});
+    };
+    rec.onerror=()=>{b.bad=true};
+    rec.start(500);
+    callerCopy=b;
+    b.timer=setTimeout(()=>finishCallerCopy(),Math.min(RADIO.voicemailSeconds,Number(f.limit)||RADIO.voicemailSeconds)*1000);
+    entry('Recording local voicemail backup','sys');
+  }catch(e){copyError(e)}
+}
+async function finishCallerCopy(discard=false,hangingUp=false){
+  const b=callerCopy;
+  if(!b)return;
+  callerCopy=null;clearTimeout(b.timer);
+  const seconds=(performance.now()-b.started)/1000;
+  try{
+    if(b.rec.state!=='inactive')b.rec.stop();
+    if(discard||b.bad){b.failed=true;return;}
+    const blob=await b.done;
+    if(!blob.size||blob.size>copyLimit||b.bad)return;
+    const row={id:'out-'+b.id,station:copyScope(b.scope),ts:Date.now(),seconds,blob};
+    try{await _vmWriteStored(row);row.stored=true}catch(e){copyError(e)}
+    await b.queue;
+    return await deliverCopy(row,hangingUp,b);
+  }catch(e){copyError(e)}
+}
+const copySleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function deliverCopy(row,hangingUp=false,stream=null){
+  const dc=dataConn,id=row.id.slice(4);
+  if(!dc?.open||row.station!==copyScope(voicemailScope())||copyWaiters.has(id))return;
+  const pending={dc,row};
+  copyWaiters.set(id,pending);
+  try{
+    const bytes=new Uint8Array(await row.blob.arrayBuffer());
+    const ack=new Promise(resolve=>pending.resolve=resolve);
+    const deadline=Date.now()+12000;
+    const sent=stream?.dc===dc&&!stream.failed&&stream.sent===bytes.length?bytes.length:0;
+    for(let i=sent;i<bytes.length;i+=8192){
+      while((dc.dataChannel?.bufferedAmount||dc.bufferSize||0)>65536&&Date.now()<deadline)await copySleep(80);
+      if(Date.now()>deadline||row.station!==copyScope(voicemailScope()))return;
+      const data=btoa(String.fromCharCode(...bytes.subarray(i,i+8192)));
+      if(!copyPacket(dc,id,'part',{i,data,type:row.blob.type}))return;
+    }
+    if(!copyPacket(dc,id,'end',{size:bytes.length,hangingUp,seconds:row.seconds}))return;
+    return await Promise.race([ack,copySleep(Math.max(0,deadline-Date.now())).then(()=>false)]);
+  }finally{copyWaiters.delete(id)}
+}
+async function retryCopies(){
+  const scope=copyScope(voicemailScope());
+  for(const row of await _vmReadStored(scope)){
+    row.stored=true;
+    if(Date.now()-row.ts>86400000)await _vmDeleteStored([row],scope);
+    else await deliverCopy(row);
+  }
+}
+async function receiveCopy(dc,f){
+  if(dc!==dataConn||!voicemailScope()||!/^[a-f0-9]{32}$/.test(f.id))return;
+  const {id,action}=f,scope=voicemailScope();
+  if(action==='ack'||action==='discard'){
+    const p=copyWaiters.get(id);
+    if(p?.dc!==dc||p.row.station!==copyScope(scope))return;
+    if(p.row.stored)await _vmDeleteStored([p.row],p.row.station);
+    p.resolve(action==='ack');return;
+  }
+  if(action==='part'&&f.i===0){
+    if(!/^audio\/(webm|ogg|mp4|mpeg)(;.*)?$/i.test(f.type)||f.type.length>128)return;
+    dc.voiceCopies??=new Map();
+    if(dc.voiceCopies.size>=3&&!dc.voiceCopies.has(id))dc.voiceCopies.delete(dc.voiceCopies.keys().next().value);
+    dc.voiceCopies.set(id,{id,scope,parts:[],size:0,type:f.type});
+  }
+  const b=dc.voiceCopies?.get(id);
+  if(!b||b.id!==id||b.scope!==scope)return;
+  if(action==='part'){
+    if(f.i!==b.size||typeof f.data!=='string'||f.data.length>10924||!f.data.length||b.size>=copyLimit)return;
+    const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));
+    if(!bytes.length||bytes.length>8192)return;
+    b.parts.push(bytes);b.size+=bytes.length;return;
+  }
+  if(action!=='end'||!b.size||b.size!==f.size)return;
+  dc.voiceCopies.delete(id);
+  const blob=new Blob(b.parts,{type:b.type});
+  const rec=_vmRec;
+  const ending=f.hangingUp===true&&rec?.copyId===id&&_vmActive&&!_attended;
+  const connection=call;
+  function endIfStillConnected(){if(connection===call&&linked&&!_attended&&!leftPermanently)handleRemoteLeave()}
+  if(ending)setTimeout(endIfStillConnected,9000);
+  if(rec?.copyId===id&&_vmActive&&!_attended){
+    rec.copyEnding=ending;
+    _stopVoicemail();
+  }
+  for(let i=0;i<65&&(_vmRec?.copyId===id||vmSaving);i++)await copySleep(100);
+  const key='vm-'+id;
+  const existing=(await _vmReadStored(scope)).find(x=>x.id===key);
+  if(!existing||existing.live||existing.recovered){
+    if(!vmSaving&&existing)copyPacket(dc,id,existing.recovered?'ack':'discard');
+    return;
+  }
+  // Decode before replacing the receiver's fallback. Reject silence or truncated copies.
+  const context=new OfflineAudioContext(1,1,16000);
+  // Compare against capture time. The receiver may have recorded silence during a long disconnect.
+  const decoded=await context.decodeAudioData(await blob.arrayBuffer());
+  if(!decoded.getChannelData(0).some(x=>Math.abs(x)>.0005)||
+     decoded.duration>RADIO.voicemailSeconds+2||!Number.isFinite(f.seconds)||f.seconds<=0||decoded.duration+1.5<f.seconds){copyPacket(dc,id,'discard');return}
+  if(scope!==voicemailScope())return;
+  let replacement=blob;
+  if(existing.filename.endsWith('.mp3')){
+    try{replacement=await convertAudioToMp3(blob,b.type)}catch{}
+  }
+  const ext=/mpeg|mp3/i.test(replacement.type)?'mp3':/mp4/i.test(replacement.type)?'mp4':/ogg/i.test(replacement.type)?'ogg':'webm';
+  const filename=existing.filename.replace(/\.[^.]+$/,'.'+ext);
+  const db=await _vmOpenDb();
+  let updated=false;
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(_VM_DB_STORE,'readwrite'),store=tx.objectStore(_VM_DB_STORE);
+      const read=store.get(key);
+      read.onsuccess=()=>{
+        const row=read.result;
+        if(!row||row.station!==scope||row.live||row.recovered)return;
+        store.put({...row,blob:replacement,filename,recovered:true});updated=true;
+      };
+      tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+    });
+  }finally{db.close()}
+  if(updated&&scope===voicemailScope()){
+    const item=_vmEntries.find(x=>x.id===key);
+    if(item){
+      const old=item.blobUrl;
+      item.blobUrl=URL.createObjectURL(replacement);item.filename=filename;
+      document.querySelectorAll('.vm-notice audio').forEach(a=>{
+        if(a.src===old){a.src=item.blobUrl;a.parentNode.dataset.vmFilename=filename}
+      });
+      URL.revokeObjectURL(old);_vmBoxRender();
+    }
+    entry('Voicemail restored from caller backup','ok');
+  }
+  copyPacket(dc,id,'ack');
+  if(ending)setTimeout(endIfStillConnected,1800);
+}
 // Keep each recorder's buffers and save work local to its call.
 let vmStarting=null,vmSaving=0;
 function vmIncomingAudio(connection,allowMuted=false){
@@ -10986,6 +11179,7 @@ async function _startVoicemail(){
   }finally{if(vmStarting===sequence)vmStarting=null}
   const recordStream=new MediaStream([incoming]);
   const chunks=[],started=Date.now();
+  const copyId=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
   let recorder,mimeType,finished=false,watchdog;
   function stillHere(){return connection===call&&linked&&!leftPermanently&&recordingScope===voicemailScope()}
   async function finish(){
@@ -11016,12 +11210,12 @@ async function _startVoicemail(){
       const ext=/mpeg|mp3/i.test(blob.type)?'mp3':/mp4/i.test(blob.type)?'mp4':'webm';
       const filename=radioFileLabel+'-voicemail-'+new Date(started).toISOString().replace(/[:.]/g,'-')+'.'+ext;
       const url=URL.createObjectURL(blob);
-      const item=_vmBoxAddEntry(started,url,filename,blob,recordingScope);
+      const item=_vmBoxAddEntry(started,url,filename,blob,recordingScope,{copyId,live:!!recorder.liveTakeover});
       await item.persistPromise;
       if(recordingScope===voicemailScope()){
         _vmNotice(item.stored?'— 📼 VOICEMAIL RECORDED —':'Temporary voicemail — storage failed. Save before leaving.',url,filename);
       }else URL.revokeObjectURL(url);
-      if(stillHere()&&!_attended&&sequence===vmSequence){
+      if(!recorder.copyEnding&&stillHere()&&!_attended&&sequence===vmSequence){
         dcSend(item.stored?{__control:'voicemail',active:false}:{__control:'voicemailFailed'});
       }
     }catch(e){
@@ -11063,11 +11257,11 @@ async function _startVoicemail(){
     }catch(e){failure=e;recorder=null}
   }
   if(!recorder)throw failure||Error('No supported voicemail recorder');
-  _vmRec=recorder;_vmChunks=chunks;_vmActive=true;
+  recorder.copyId=copyId;_vmRec=recorder;_vmChunks=chunks;_vmActive=true;
   recorder.armStopWatchdog=armStopWatchdog;
   voicemailCameraPark=localStream?_setCameraActive(false,'voicemail recording').catch(e=>entry(e.message,'err')):Promise.resolve();
   _setOwnerLiveAvailable(true);
-  try { dcSend({ __control: 'voicemail', active: true }); } catch(e) {}
+  try { dcSend({ __control: 'voicemail', active: true, copyId, limit: RADIO.voicemailSeconds }); } catch(e) {}
   // A streamless WebRTC receiver may be recording even with no speaker source.
   // Use one playback element and the exact track selected by the recorder.
   try {
@@ -11099,6 +11293,10 @@ function _stopVoicemail(){
   clearTimeout(_vmMaxTimer);_vmMaxTimer=null;
   const recorder=_vmRec;
   if(!recorder)return;
+  if(recorder.state!=='inactive'){
+    recorder.liveTakeover=!!(_attended||_ownerTakeoverPending);
+    recorder.minSeconds=recorder.copyEnding?0:Math.max(0,(Date.now()-recorder.started)/1000-15);
+  }
   recorder.armStopWatchdog?.();
   if(recorder.state!=='inactive'){
     try{recorder.requestData()}catch{}
