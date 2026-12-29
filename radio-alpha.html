@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 03:43 UTC | ALPHA V.168 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 09:14 UTC | ALPHA V.171 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2723,7 +2723,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.168" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.171" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3140,6 +3140,26 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #queueRows li:has(.queueSendOne) span{flex:0 0 100%}
 #queueRows li:has(.queueSendOne) button{padding-inline:7px}
 @media(max-width:360px){#queueRows li:has(.queueSendOne){gap:4px}#queueRows li:has(.queueSendOne) button{padding-inline:5px}}
+#queueBatch{display:flex;gap:6px;align-items:center;justify-content:space-between;flex:none}
+#queueReview #sendSelected{background:#126657;border-color:#39ae92;color:white;white-space:nowrap;padding-inline:7px}
+#queueReview #sendSelected[hidden]{display:none!important}
+#queueRows li label{display:flex;align-items:flex-start;gap:10px;flex:0 0 100%;min-width:0;cursor:pointer;padding:4px 0}
+#queueReview #queueRows li label span{flex:1;min-width:0}
+#queueRows .queuePick{margin:1px 0;flex:none;width:20px;height:20px;accent-color:#47e1c1;cursor:pointer}
+#queueRows li:has(.queuePick:checked){background:#19374a}
+@media(max-height:470px){#queueReview #sendSelected{min-height:30px;padding-block:4px}}
+#queueReview #deleteSelected[hidden]{display:none!important}
+#queueReview #deleteSelected{padding-inline:7px;white-space:nowrap}
+#queueBatch{flex-wrap:wrap}
+#queueRows li:has(.queuePick){flex-wrap:wrap;justify-content:flex-end}
+#queueReview #queueBatch button{font-size:13px}
+@media(max-width:540px){#queueSummary{flex-basis:100%}#queueReview #queueBatch button{padding-inline:5px;font-size:12px}}
+@media(max-height:470px){#queueReview #queueBatch button{min-height:30px;padding-block:4px}}
+#queueReview :is(#queueSelectAll,#queueDeselectAll){background:#203c54;color:#a5ebff;border-color:#49748c;white-space:nowrap}
+#queueReview #queueActions{flex-wrap:wrap}
+#queueReview #queueActions button{font-size:13px;flex:auto}
+@media(max-width:540px){#queueReview #queueActions{display:grid;grid-template-columns:1fr 1fr}#queueReview #queuePause{grid-row:2}#queueReview p{display:none}}
+@media(max-height:470px){#queueReview #queueActions button{font-size:12px;padding-inline:4px}}
 </style></head>
 <body>
 
@@ -3776,7 +3796,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '168'; // login screen shows generated version beside station label
+const VERSION = '171'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -13369,12 +13389,59 @@ function _startRadioSpeech(text, lang, receivedAt) {
  const review=make(document.body,'dialog','queueReview',
    '<header id="queueHeading"><strong id="queueTitle">Queued messages</strong><button id="queueDone">Done</button></header>'+
    '<p>Use ↑ or ↓ to reorder. Done keeps your sending preference.</p>'+
-   '<div id="queueSummary" role="status"></div><div id="queueActions"><button id="queuePause">Pause sending</button><button id="queueClear">Delete All</button></div><ol id="queueRows"></ol>');
+   '<div id="queueBatch"><div id="queueSummary" role="status"></div><button id="sendSelected" hidden disabled>Send Selected</button><button id="deleteSelected" hidden disabled>Delete Selected</button></div><div id="queueActions"><button id="queuePause">Pause sending</button><button id="queueSelectAll">Select All</button><button id="queueDeselectAll">Deselect All</button><button id="queueClear">Delete All</button></div><ol id="queueRows"></ol>');
  review.setAttribute('aria-labelledby','queueTitle');
+
+ const batch=id('sendSelected'),deleteBatch=id('deleteSelected');
+ deleteBatch.onclick=()=>{
+   if(!review.open||deleteBatch.disabled||id('queueDone').disabled)return;
+   const selected=Array.from(review.querySelectorAll('.queuePick:checked'),el=>Number(el.value));
+   const n=selected.length;
+   if(!n||!confirm('Delete '+n+' selected queued message'+(n===1?'':'s')+'? This cannot be undone. Chat history will be kept.'))return;
+   for(const index of selected.reverse())pendingChatMessages.splice(index,1);
+   saveChatQueue();
+   drawQueue();
+   id('queueDone').focus({preventScroll:true});
+ };
+ const selectAll=id('queueSelectAll'),deselectAll=id('queueDeselectAll');
+ function checkQueue(checked){
+   for(const box of review.querySelectorAll('.queuePick'))box.checked=checked;
+   updateSelection();
+ }
+ selectAll.onclick=()=>checkQueue(true);
+ deselectAll.onclick=()=>checkQueue(false);
+ function updateSelection(){
+   const n=review.querySelectorAll('.queuePick:checked').length;
+   deleteBatch.hidden=!pendingChatMessages.length;
+   deleteBatch.textContent="Delete Selected"+(n?" ("+n+")":"");
+   selectAll.disabled=n===pendingChatMessages.length || id('queueDone').disabled;
+   deselectAll.disabled=!n || id('queueDone').disabled;
+   deleteBatch.disabled=batch.disabled=!n || id('queueDone').disabled;
+   batch.textContent='Send Selected'+(n?' ('+n+')':'');
+ }
+ batch.onclick=()=>{
+   if(!queuePaused||!review.open||batch.disabled||id('queueDone').disabled)return;
+   const picks=Array.from(review.querySelectorAll('.queuePick:checked'),el=>Number(el.value));
+   const summary=id('queueSummary');
+   let sent=0;
+   for(const index of picks){
+     if(!dataConn?.open)break;
+     const pos=index-sent;
+     try{dcSend(pendingChatMessages[pos])}catch{break}
+     pendingChatMessages.splice(pos,1);
+     sent++;
+   }
+   if(sent){saveChatQueue();drawQueue()}
+   summary.textContent=sent===picks.length
+     ? 'Sent '+sent+' · '+pendingChatMessages.length+' pending · paused'
+     : 'Sent '+sent+' of '+picks.length+'. Others still queued. Try again when connected.';
+ };
  function drawQueue(){
    const list=id('queueRows');
    list.replaceChildren();
    const n=pendingChatMessages.length;
+   batch.hidden=!queuePaused||!n;
+   updateSelection();
    id('queueClear').hidden=!n;
    id('queueClear').disabled=false;
    id('queuePause').disabled=false;
@@ -13407,6 +13474,8 @@ function _startRadioSpeech(text, lang, receivedAt) {
        save.textContent='Save';save.className='queueSave';
        cancel.textContent='Cancel';cancel.className='queueCancel';
        id('queueClear').disabled=true;
+       selectAll.disabled=deselectAll.disabled=deleteBatch.disabled=batch.disabled=true;
+       list.querySelectorAll('.queuePick').forEach(el=>el.disabled=true);
        id('queuePause').disabled=true;
        id('queueDone').disabled=true;
        for(const btn of list.querySelectorAll('button'))btn.disabled=true;
@@ -13451,7 +13520,13 @@ function _startRadioSpeech(text, lang, receivedAt) {
        return button;
      }
 
-     li.append(text,moveButton(-1),moveButton(1),editBtn);
+     {
+       const label=document.createElement('label'),pick=document.createElement('input');
+       pick.type='checkbox';pick.className='queuePick';pick.value=index;
+       pick.onchange=updateSelection;
+       label.append(pick,text);li.append(label);
+     }
+     li.append(moveButton(-1),moveButton(1),editBtn);
      if(queuePaused){
        const single=document.createElement('button');
        single.className='queueSendOne';
