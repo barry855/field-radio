@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 20:21 UTC | BRAVO V.214 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-29 21:02 UTC | BRAVO V.216 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -78,6 +78,7 @@ const RADIO = {
   logAutoScroll: true,       // false keeps the log at the current scroll position
   savedSessions: 5,          // recent chat sessions kept per code
   historyMessages: 200,      // maximum messages in chat history
+  callTransferKbps: 900,     // live-call background transfer ceiling in kbps (minimum 64)
   attachmentMB: 20,          // maximum attachment size in MiB
   incomingTransfers: 4,      // maximum simultaneous incoming attachments
   videoWidth: 1280,          // requested camera resolution, use a 16:9 pair
@@ -2712,7 +2713,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.214" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.216" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3937,7 +3938,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '214'; // login screen shows generated version beside station label
+const VERSION = '216'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -6465,7 +6466,8 @@ function sendPendingFiles() {
   if (sStrip) { sStrip.innerHTML = ''; sStrip.classList.remove('has-files'); }
 }
 
-function sendFileChunked(item) {
+async function sendFileChunked(item) {
+  const channel=dataConn;
   const data  = item.dataUrl;
   if (typeof data !== 'string' || data.length > MAX_ENCODED_FILE_BYTES) {
     entry('File is too large or invalid: ' + item.file.name, 'err');
@@ -6475,6 +6477,8 @@ function sendFileChunked(item) {
   const id    = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   try {
     for (let i = 0; i < total; i++) {
+      await paceTransfer(channel,FILE_CHUNK*0.75);
+      if(channel!==dataConn)return;
       const chunk = data.slice(i * FILE_CHUNK, (i + 1) * FILE_CHUNK);
       dcSend({
         __chunk: true, id,
@@ -10717,7 +10721,7 @@ async function sfSaveFiles(d){
     });
   }finally{db.close()}
 }
-// V.214 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.216 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -10897,6 +10901,91 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
+// V.216: share one pacing clock across background sends. Keep call controls and text immediate.
+let transferPace=null;
+async function sampleTransfer(p,pc){
+  const now=performance.now();
+  if(now<p.sampleAt)return;
+  p.sampleAt=now+300;
+    // Favor speech and let the video encoder trade resolution for motion.
+    if(!p.configured){
+      p.configured=true;
+      for(const sender of pc.getSenders()){
+        if(!sender.track)continue;
+        try{
+          const options=sender.getParameters(),audio=sender.track.kind==='audio';
+          if(!options.encodings?.length)continue;
+          options.encodings[0].priority=audio?'high':'medium';
+          if(!audio)options.degradationPreference='maintain-framerate';
+          sender.setParameters(options).catch(()=>{});
+        }catch{}
+      }
+    }
+  try{
+    const report=await pc.getStats();
+    let rtt=0,loss=0,gaps=0,freeze=0,jitter=0,limit=false,video=false,estimate=0;
+    for(const r of report.values()){
+      if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded'){
+        rtt=r.currentRoundTripTime||0;estimate=r.availableOutgoingBitrate||0;
+      }
+      if(r.type==='inbound-rtp'){
+        loss+=Math.max(0,r.packetsLost||0);
+        if(r.kind==='audio'){gaps+=r.concealedSamples||0;jitter=r.jitter||0}
+        else if(r.kind==='video'){freeze+=r.freezeCount||0;video ||= (r.frameWidth||0)>160}
+      }
+      if(r.type==='remote-inbound-rtp')loss+=Math.max(0,r.packetsLost||0);
+      if(r.type==='outbound-rtp'&&r.kind==='video'&&r.frameWidth>160){
+        video=true;limit ||= r.qualityLimitationReason==='bandwidth';
+      }
+    }
+    if(rtt)p.floor=Math.min(p.floor,rtt);
+    const delay=rtt-p.floor,prev=p.prev;
+    const audio=prev&&(gaps>prev.gaps+480||jitter>.025);
+    const pressure=prev&&(loss>prev.loss||freeze>prev.freeze||delay>.055||limit);
+    // The bitrate estimate is a conservative ceiling, not a measure of unused capacity.
+    const ceiling=Math.max(64,Math.min(RADIO.callTransferKbps,estimate?estimate*(video?.00036:.00055):RADIO.callTransferKbps));
+    const severe=audio||delay>.075||jitter>.04||
+      (prev&&(loss>prev.loss+1||freeze>prev.freeze))||
+      (estimate>0&&estimate<(video?1150000:180000));
+    if(severe){
+      p.resumeAt=now+4000;
+      p.rate=0;p.good=0;p.next=0;
+    }else if(!p.rate){
+      if(now>=p.resumeAt&&!pressure)p.rate=128;
+      else if(now>=p.resumeAt+6000&&loss<=prev.loss&&delay<.045)p.rate=64;
+    }else if(audio||pressure){
+      p.rate=Math.max(64,p.rate*(audio?.45:.70));
+      p.hold=now+(audio?650:250);
+      p.good=0;
+    }else if(++p.good>=4){
+      p.good=1;
+      p.rate+=65;
+    }
+    p.rate=Math.min(ceiling,p.rate);
+    p.prev={gaps,loss,freeze};
+  }catch{p.rate=Math.min(p.rate||64,256)}
+}
+async function paceTransfer(dc,bytes,cancelled){
+  for(;;){
+  if(dc!==dataConn||!dc?.open)throw Error('Connection interrupted');
+  if(cancelled?.())return;
+  const pc=call&&(call.peerConnection||call._pc);
+  if(!pc||!linked||leftPermanently){transferPace=null;return}
+  if(transferPace?.pc!==pc||performance.now()-transferPace.used>5000)
+    transferPace={pc,rate:Math.min(320,RADIO.callTransferKbps),floor:Infinity,good:0,next:0,sampleAt:0,hold:0};
+  const p=transferPace;
+  p.used=performance.now();
+  await sampleTransfer(p,pc);
+  if(!p.rate){await copySleep(150);continue}
+  const now=performance.now(),due=Math.max(p.hold,p.next,now);
+  // Include JSON/base64 expansion and a small allowance for transport headers.
+  p.next=due+(bytes*4/3+380)*8/Math.max(64,p.rate);
+  if(due>now)await copySleep(due-now);
+  if(!p.rate)continue;
+  break;
+  }
+  if(dc!==dataConn||!dc?.open)throw Error('Connection interrupted');
+}
 async function sfPump(only){
   if(sfSending||!sfReady()||(!only&&(outBatch||!sfAutomatic())))return;
   const dc=dataConn,scope=sfScope(),job=sfSending={dc};
@@ -10916,9 +11005,11 @@ async function sfPump(only){
         if(dc!==dataConn||Date.now()>deadline)throw Error('Transfer interrupted');
         await copySleep(100);
       }
+      await paceTransfer(dc,Math.min(8192,row.blob.size-i),()=>!only&&!sfAutomatic());
+      if(!only&&!sfAutomatic())return;
       const part=new Uint8Array(await row.blob.slice(i,i+8192).arrayBuffer());
       sfSend(dc,id,'part',{i,data:btoa(String.fromCharCode(...part)),type:row.blob.type,filename:i===0?row.filename:undefined});
-      await copySleep(row.filename?8:30);
+      if(!linked)await copySleep(row.filename?8:30);
     }
     sfSend(dc,id,'end',{size:row.blob.size});
     const ok=await Promise.race([ack,copySleep(30000).then(()=>false)]);
@@ -11270,7 +11361,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.214. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.216. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
