@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-30 09:02 UTC | ALPHA V.220 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-30 09:23 UTC | ALPHA V.221 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2760,7 +2760,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.220" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.221" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3344,7 +3344,12 @@ body.syslog-visible #radio139 #view139{display:none!important}
   html:not(.is-pi) #vmPickerOverlay #sfTabs button { min-width: 0; white-space: normal; }
 }
 </style>
-</head>
+<style>
+#radio139 header #alerts221{order:99;flex:1 0 100%;min-width:0;overflow-wrap:anywhere;text-align:center;color:#ffe397;font:600 14px/1.3 system-ui}
+#alerts221:empty{display:none}
+#alerts221>span{display:block}
+#alerts221 .xfer-pct{color:#78e2ff}
+</style></head>
 <body>
 
 <div class="session-overlay" id="sessionOverlay">
@@ -3380,7 +3385,7 @@ body.syslog-visible #radio139 #view139{display:none!important}
 
 <div class="shell">
 
-  <header>
+  <header><div id="alerts221" role="status" aria-live="polite"></div>
     <div class="logo" style="color:#00ff9f;text-shadow:0 0 20px rgba(0,255,159,0.5);">ALPHA</div>
     <div class="statusbar">
       <div class="status-item">
@@ -4013,7 +4018,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '220'; // login screen shows generated version beside station label
+const VERSION = '221'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4833,6 +4838,7 @@ function scrollToBottom(force) {
 
 
 function setStatus(state) {
+  document.getElementById('notice221')?.remove();
   entry('STATUS: ' + state, 'sys');
   linkLed.className = 'led';
   if (state !== 'linked' && state !== 'voicemail' && state !== 'answering' && state !== 'remote-answering') updateRouteLabel('--', 'Not connected');
@@ -5308,7 +5314,7 @@ function saveSessionSnapshot() {
   try {
     const code = presenceCode || 'unknown';
     const key  = HISTORY_KEY();
-    const msgs = JSON.parse(localStorage.getItem(key) || '[]');
+    const msgs = JSON.parse(localStorage.getItem(key) || '[]').filter(m=>!m.vmNotice);
     if (msgs.length === 0) return;
     const ts   = Date.now();
     const slot = historySlotKey(code, ts);
@@ -5431,15 +5437,8 @@ function _doRestoreSlot(code, ts) {
     if (!slot || !slot.msgs || slot.msgs.length === 0) { entry('Session slot empty.', 'sys'); return; }
     const chatEl = document.getElementById('chat');
     if (!chatEl) return;
-    const divider = document.createElement('div');
-    divider.style.cssText = 'text-align:center;font-size:9px;color:#888;letter-spacing:2px;padding:4px 0;';
-    divider.textContent = '— RESTORED: ' + new Date(ts).toLocaleString() + ' —';
-    chatEl.appendChild(divider);
+    slot.msgs=slot.msgs.filter(m=>!m.vmNotice);
     slot.msgs.forEach(m => addBubble(m.text, m.mine, m.ts, false, m.status || (m.mine ? 'seen' : null)));
-    const divider2 = document.createElement('div');
-    divider2.style.cssText = 'text-align:center;font-size:9px;color:#888;letter-spacing:2px;padding:4px 0;';
-    divider2.textContent = '— NOW —';
-    chatEl.appendChild(divider2);
     scrollToBottom();
     entry('Restored ' + slot.msgs.length + ' message(s) from ' + new Date(ts).toLocaleString(), 'ok');
   } catch(e) { entry('Restore slot failed: ' + e.message, 'err'); }
@@ -5466,7 +5465,7 @@ function exportSessionChat() {
     if (!slot || !Array.isArray(slot.msgs) || !slot.msgs.length) { entry('Selected session is empty.', 'sys'); return; }
     const escapeHtml = value => String(value == null ? '' : value)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const rows = slot.msgs.map(message => {
+    const rows = slot.msgs.filter(m=>!m.vmNotice).map(message => {
       const mine = !!message.mine;
       const time = message.ts ? new Date(message.ts).toLocaleTimeString() : '';
       const status = mine ? ((message.status === 'seen' || message.status === 'delivered') ? ' &#10003;&#10003;' : ' &#10003;') : '';
@@ -6561,23 +6560,16 @@ function receiveChunk(f) {
 }
 
 // Progress placeholders shown while chunks arrive
-function addTransferProgress(id, name) {
-  const el = document.createElement('div');
-  el.className = 'bubble theirs transfer-progress';
-  el.id = 'xfer-' + id;
-  const who = document.createElement('div');
-  who.className = 'who';
-  who.textContent = radioText('BRAVO');
-  const label = document.createElement('div');
-  label.className = 'xfer-label';
-  label.append('📥 ' + name + ' — ');
-  const pct = document.createElement('span');
-  pct.className = 'xfer-pct';
-  pct.textContent = '0%';
-  label.appendChild(pct);
-  el.append(who, label);
-  chat.appendChild(el);
-  scrollToBottom();
+function addTransferProgress(id,name){
+  removeTransferProgress(id);
+  const el=document.createElement('span');
+  el.id='xfer-'+id;
+  el.title=name;
+  const pct=document.createElement('span');
+  pct.className='xfer-pct';
+  pct.textContent='0%';
+  el.append('Receiving file ',pct);
+  document.getElementById('alerts221').append(el);
 }
 function updateTransferProgress(id, received, total) {
   const el = document.getElementById('xfer-' + id);
@@ -10351,41 +10343,21 @@ function _formatVmClock(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
-function _vmNotice(text, blobUrl, filename) {
-  const chatEl = document.getElementById('chat');
-  if (!chatEl) return null;
-  const d = document.createElement('div');
-  d.className = 'bubble vm-notice';
-  if (filename) d.dataset.vmFilename = filename;
-  if (blobUrl) {
-    d.classList.add('vm-has-recording');
-    const span = document.createElement('span');
-    span.textContent = text + ' ';
-    const audio = document.createElement('audio');
-    audio.controls = true;
-    audio.preload = 'metadata';
-    audio.src = blobUrl;
-    audio.style.cssText = 'display:block;margin-top:6px;width:100%;max-width:320px;';
-    const duration = document.createElement('span');
-    duration.textContent = '0:00-0:--';
-    duration.style.cssText = 'display:block;margin-top:3px;color:#ffcc44;font-size:11px;letter-spacing:1px;';
-    audio.addEventListener('loadedmetadata', () => {
-      if (isFinite(audio.duration) && audio.duration > 0) duration.textContent = '0:00-' + _formatVmClock(audio.duration);
-    });
-    d.append(span, audio, duration);
-  } else {
-    d.textContent = text;
-  }
-  chatEl.appendChild(d);
-  chatEl.scrollTop = chatEl.scrollHeight;
-  try {
-    const key = HISTORY_KEY();
-    const history = JSON.parse(localStorage.getItem(key) || '[]');
-    history.push({ text, vmNotice: true, ts: Date.now(), filename: filename || null });
-    if (history.length > HISTORY_MAX) history.splice(0, history.length - HISTORY_MAX);
-    localStorage.setItem(key, JSON.stringify(history));
-  } catch(e) {}
-  return d;
+function _vmNotice(text){
+  entry(text,'sys');
+  // The existing status indicator already handles waiting and the countdown.
+  if(/WAITING FOR |ANSWERING MACHINE READY|RECORDING WILL START IN /.test(text))return null;
+  const bar=document.getElementById('alerts221');
+  const warning=/storage|could not start|no recording confirmation/i.test(text);
+  const key=warning?'warning221':'notice221';
+  document.getElementById(key)?.remove();
+  const note=document.createElement('span');
+  note.id=key;
+  note.textContent=/PROMPT PLAYING|WAIT FOR THE VOICEMAIL CUE/.test(text)?'Wait for the recording tone':
+    /VOICEMAIL RECORDED/.test(text)?'Voicemail saved in Inbox':text.replace(/^[— ]+|[— ]+$/g,'');
+  bar.append(note);
+  setTimeout(()=>note.remove(),warning?20000:7000);
+  return note;
 }
 
 const _VM_DB_NAME = 'fieldradio-voicemails-v1';
@@ -11014,7 +10986,7 @@ async function sfSaveFiles(d){
     });
   }finally{db.close()}
 }
-// V.220 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.221 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -11194,7 +11166,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.220: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.221: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -11679,7 +11651,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.220. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.221. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
