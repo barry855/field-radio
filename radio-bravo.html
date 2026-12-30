@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-30 10:03 UTC | BRAVO V.223 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-30 11:51 UTC | BRAVO V.224 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2713,7 +2713,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.223" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.224" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3971,7 +3971,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '223'; // login screen shows generated version beside station label
+const VERSION = '224'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4816,6 +4816,7 @@ function scrollToBottom(force) {
 
 
 function setStatus(state) { if(local223)return;
+  if(['linked','calling','reachable','connecting'].includes(state))recBar224('vm');
   document.getElementById('notice221')?.remove();
   entry('STATUS: ' + state, 'sys');
   linkLed.className = 'led';
@@ -8673,7 +8674,7 @@ function attachDataConn(dc) {
       }
       if (f.__control === 'hello') { acceptStationHello(f, 'ALPHA'); return; }
       if (f.__control === 'video') { _applyRemoteVideoControl(f.enabled, f.hasTrack !== false); return; }
-      if (f.__control === 'recordingStatus') { rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); return; }
+      if (f.__control === 'recordingStatus') { if(dc===dataConn)liveRec224(f.recordStatus||f.status||'',false); rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); return; }
       if (f.__control === 'leave') { rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); if (!dataConn || dc === dataConn) handleRemoteLeave(); return; }
       // clearChat control intentionally not handled — CLEAR is local-only on each unit.
       if (f.__control === 'deleteMsg') { deleteBubble(f.ts, false); return; }
@@ -8800,6 +8801,7 @@ function attachDataConn(dc) {
         return;
       }
       if (f.__control === 'voicemail') {
+        if(!f.active)recBar224('vm');
         if (_answeringCallReceiver) {
           entry('Ignored caller-side voicemail packet while Bravo is answering Alpha', 'sys');
           return;
@@ -8812,7 +8814,7 @@ function attachDataConn(dc) {
           if (localStream) { _parkCameraStream(localStream); updateLocalVideoState(); sendVideoState(); }
           _setCallerGreetingMicSuppressed(false);
           setStatus('voicemail');
-          _vmNotice(radioText('— 📼 ALPHA RECORDING VOICEMAIL —'));
+          recBar224('vm',radioText('ALPHA RECORDING VOICEMAIL'));
           // These tones play only on the caller receiving this control message.
           _stopRemoteRingTone();
           if(dc===dataConn)beginCallerCopy(f);
@@ -9709,7 +9711,7 @@ function exportSysLog() {
   } catch(e) { console.warn('Log export failed:', e); }
 }
 
-async function leaveSession() { if(local223)return endLocal223();
+async function leaveSession() { clearRec224(); if(local223)return endLocal223();
   if(sfCapture)sfStop(true);
   if(leavingCopy||leftPermanently)return;
   leavingCopy=true;
@@ -9817,6 +9819,7 @@ function clearRemoteRecordingStatus() {
 }
 
 function _sendRecordingStatusOnce(status) {
+  liveRec224(status||getLocalRecordingStatus(),true);
   const recordStatus = status || getLocalRecordingStatus();
   try { dcSend({ __control: 'recordingStatus', recordStatus, active: recordStatus !== 'Recording status: idle', at: Date.now() }); } catch(e) {}
 }
@@ -9830,6 +9833,7 @@ function startRecordingStatusSync() {
 }
 
 function stopRecordingStatusSync() {
+  recBar224('remote');
   if (_recordingStatusSyncTimer) {
     clearInterval(_recordingStatusSyncTimer);
     _recordingStatusSyncTimer = null;
@@ -9891,7 +9895,7 @@ function formatLoggedOutRecordingText(status) {
     .replace(/\bVoicemail:\s*(?:recording|saving)\b/gi, 'Voicemail recorded');
 }
 
-function _doLeave() {
+function _doLeave() { clearRec224();
   _stopRing();
   _stopVoicemail();
   const recordStatus = getLoggedOutRecordingStatus();
@@ -9986,7 +9990,7 @@ function _restartCallerAfterHangup() {
   }, 800);
 }
 
-function handleRemoteLeave() {
+function handleRemoteLeave() { clearRec224();
   if(callerCopy)finishCallerCopy();
   if (leftPermanently) return;
   _pendingCue = null;
@@ -10079,7 +10083,7 @@ function handleRemoteLeave() {
   }, 800);
 }
 
-function onDrop() {
+function onDrop() { clearRec224();
   if(callerCopy)finishCallerCopy();
   _pendingCue = null;
   _stopVoicemailPrompt();
@@ -10180,6 +10184,21 @@ function _formatVmClock(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
+function recBar224(key,label=''){
+ const id='rec224-'+key;
+ let node=document.getElementById(id);
+ if(!label){node?.remove();return}
+ if(node?.textContent===label)return;
+ if(!node){node=document.createElement('span');node.id=id;document.getElementById('alerts221').prepend(node)}
+ node.textContent=label;
+}
+function clearRec224(){
+ for(const key of ['vm','local','remote'])recBar224(key);
+}
+function liveRec224(status,local){
+ const on=linked&&!leftPermanently&&/(Chat|Local|Remote) recording: recording/i.test(status);
+ recBar224(local?'local':'remote',on?radioText((local?'BRAVO':'ALPHA')+' RECORDING CALL'):'');
+}
 function _vmNotice(text){
   entry(text,'sys');
   // The existing status indicator already handles waiting and the countdown.
@@ -10823,7 +10842,7 @@ async function sfSaveFiles(d){
     });
   }finally{db.close()}
 }
-// V.223 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.224 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -11003,7 +11022,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.223: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.224: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -11311,6 +11330,7 @@ function _armVmTimeout() {
   });
 }
 function _showVmFailure() {
+  recBar224('vm');
   _stopVmCountdown();
   statusEl.textContent = 'VOICEMAIL UNAVAILABLE';
   document.title = statusEl.textContent + radioText(' - BRAVO');
@@ -11463,7 +11483,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.223. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.224. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -11769,10 +11789,11 @@ async function _startVoicemail(){
   }, RADIO.voicemailSeconds * 1000);
 
   entry('📼 Unattended — voicemail recording started', 'sys');
-  _vmNotice('— 📼 RECORDING VOICEMAIL… —');
+  recBar224('vm',radioText('BRAVO RECORDING VOICEMAIL'));
 }
 
 function _stopVoicemail(){
+  recBar224('vm');
   clearTimeout(_vmTimer);_vmTimer=null;
   clearTimeout(_vmMaxTimer);_vmMaxTimer=null;
   const recorder=_vmRec;
