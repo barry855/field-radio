@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-29 21:02 UTC | BRAVO V.216 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-30 08:38 UTC | BRAVO V.218 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2713,7 +2713,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.216" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.218" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3270,35 +3270,7 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #sfTools label{flex:auto}
 #sfPane #outRetry{background:#17544f}
 #sfPane{overflow-anchor:none}
-</style>
-<style id="vmPhoneScalingFix">
-/* The picker is mounted on body, outside the zoomed radio shell. */
-#vmPickerOverlay .vm-box-empty { color: var(--text); }
-@media screen and (max-width:599px) and (pointer:coarse),
-       screen and (pointer:coarse) and (max-height:499px) and (orientation:landscape),
-       screen and (pointer:coarse) and (max-device-aspect-ratio:20/37),
-       screen and (pointer:coarse) and (min-device-aspect-ratio:37/20) and (orientation:landscape),
-       screen and (pointer:coarse) and (min-width:600px) and (orientation:portrait) and (max-aspect-ratio:10/17) {
-  html:not(.is-pi) #vmPickerOverlay { padding: 0; }
-  html:not(.is-pi) #vmPickerOverlay .vm-picker-panel {
-    box-sizing: border-box;
-    zoom: var(--vmPhoneScale, 1);
-    width: min(520px, var(--vmPhoneWidth, 94vw));
-    max-width: none;
-    max-height: var(--vmPhoneHeight, 90dvh);
-    overflow-y: auto;
-  }
-  html:not(.is-pi) #vmPickerOverlay .vm-picker-panel > * { flex-shrink: 0; }
-  html:not(.is-pi) #vmPickerOverlay .vm-picker-head h3,
-  html:not(.is-pi) #vmPickerOverlay .vm-box-empty,
-  html:not(.is-pi) #vmPickerOverlay .vm-box-entry { font-size: 14px; }
-  html:not(.is-pi) #vmPickerOverlay .vm-picker-count { font-size: 12px; }
-  html:not(.is-pi) #vmPickerOverlay :is(#sfTabs button, #vmBatch button, #sfPane button, .vm-picker-close) { min-height: 44px; font-size: 14px; }
-  html:not(.is-pi) #vmPickerOverlay .vm-picker-close { min-width: 44px; }
-  html:not(.is-pi) #vmPickerOverlay #sfTabs button { min-width: 0; white-space: normal; }
-}
-</style>
-</head>
+</style></head>
 <body>
 
 <div class="session-overlay" id="sessionOverlay">
@@ -3966,7 +3938,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '216'; // login screen shows generated version beside station label
+const VERSION = '218'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -9381,9 +9353,62 @@ function markLinked() {
 }
 
 let _outgoingSession = false;
+let callGuard217;
+function guardCall217(c){
+  const guard=callGuard217={until:0};
+  let previous,cap=0,step=0,track,original,applied=-1;
+  async function check(){
+    if(call!==c||guard!==callGuard217)return;
+    try{
+      const pc=c.peerConnection||c._pc;
+      if(!pc||pc.signalingState==='closed')return;
+      if(!linked||pc.signalingState!=='stable')return;
+      const stats=await pc.getStats();
+      if(call!==c||guard!==callGuard217)return;
+      let loss=0,gaps=0,jitter=0,delay=0;
+      for(const r of stats.values()){
+        if(r.type==='inbound-rtp'){
+          loss+=Math.max(0,r.packetsLost||0);
+          if(r.kind==='audio'){
+            gaps+=r.concealedSamples||0;
+            jitter=Math.max(jitter,r.jitter||0);
+          }
+        }
+        if(r.type==='candidate-pair'&&r.nominated&&r.currentRoundTripTime){
+          guard.floor=Math.min(guard.floor??Infinity,r.currentRoundTripTime);
+          delay=r.currentRoundTripTime-guard.floor;
+        }
+      }
+      const now=performance.now();
+            if(previous&&(loss-previous.loss>=3||(delay>.080&&previous.delay>.080&&jitter>.025))){
+        guard.until=now+4000;
+        if(transferPace?.pc===pc)Object.assign(transferPace,{rate:0,next:0,good:0,resumeAt:guard.until});
+        cap=210000;step=guard.until;
+      }else if(cap&&now>=step){
+        cap=cap>=2400000?0:Math.ceil(cap*1.55);
+        step=now+2200;
+      }
+      previous={loss,gaps,delay,jitter};
+      const sender=pc.getSenders().find(s=>s.track?.kind==='video');
+      if(!sender||(track===sender&&applied===cap))return;
+      const params=sender.getParameters(),enc=params.encodings?.[0];
+      if(!enc||params.encodings.length!==1)return;
+      if(track!==sender){track=sender;original=enc.maxBitrate}
+      if(cap)enc.maxBitrate=Math.min(original||Infinity,cap);
+      else if(original)enc.maxBitrate=original;
+      else delete enc.maxBitrate;
+      params.degradationPreference='maintain-framerate';
+      await sender.setParameters(params);applied=cap;
+    }catch{}finally{
+      if(call===c&&guard===callGuard217)setTimeout(check,linked?150:600);
+    }
+  }
+  setTimeout(check,150);
+}
+
 function attachCall(c, outgoing = false) {
   _outgoingSession = outgoing;
-  call = c;
+  call = c; guardCall217(c);
   _remoteHelloOk = !!c._presenceConfirmed;
   if (_remoteHelloOk) entry('Station gate satisfied by confirmed inbound Alpha call', 'sys');
 
@@ -10749,7 +10774,7 @@ async function sfSaveFiles(d){
     });
   }finally{db.close()}
 }
-// V.216 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.218 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -10929,7 +10954,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.216: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.218: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -10972,7 +10997,7 @@ async function sampleTransfer(p,pc){
     const pressure=prev&&(loss>prev.loss||freeze>prev.freeze||delay>.055||limit);
     // The bitrate estimate is a conservative ceiling, not a measure of unused capacity.
     const ceiling=Math.max(64,Math.min(RADIO.callTransferKbps,estimate?estimate*(video?.00036:.00055):RADIO.callTransferKbps));
-    const severe=audio||delay>.075||jitter>.04||
+    const severe=now<callGuard217?.until||audio||delay>.075||jitter>.04||
       (prev&&(loss>prev.loss+1||freeze>prev.freeze))||
       (estimate>0&&estimate<(video?1150000:180000));
     if(severe){
@@ -10999,7 +11024,7 @@ async function paceTransfer(dc,bytes,cancelled){
   if(cancelled?.())return;
   const pc=call&&(call.peerConnection||call._pc);
   if(!pc||!linked||leftPermanently){transferPace=null;return}
-  if(transferPace?.pc!==pc||performance.now()-transferPace.used>5000)
+  if(transferPace?.pc!==pc||(!transferPace.rate?false:performance.now()-transferPace.used>5000))
     transferPace={pc,rate:Math.min(320,RADIO.callTransferKbps),floor:Infinity,good:0,next:0,sampleAt:0,hold:0};
   const p=transferPace;
   p.used=performance.now();
@@ -11389,7 +11414,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.216. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.218. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -15175,13 +15200,6 @@ function _startRadioSpeech(text, lang, receivedAt) {
    const scale=tallPhone.matches ? innerWidth/390 : sidePhone.matches ? Math.max(innerHeight/390,innerWidth/900) : 1;
    shell.style.setProperty('--height139',Math.round(h)+'px');
    shell.style.setProperty('--phoneScale',scale);
-   const vmOverlay=id('vmPickerOverlay');
-   if(vmOverlay){
-     const vmScale=document.documentElement.classList.contains('is-pi') ? 1 : scale;
-     vmOverlay.style.setProperty('--vmPhoneScale',vmScale);
-     vmOverlay.style.setProperty('--vmPhoneWidth',Math.floor(innerWidth*0.94/vmScale)+'px');
-     vmOverlay.style.setProperty('--vmPhoneHeight',Math.floor(h*0.90/vmScale)+'px');
-   }
    shell.style.setProperty('--phoneHeight',Math.floor(h/scale)+'px');
  };
  for(const mq of [tallPhone,sidePhone])mq.addEventListener('change',()=>{resize();adapt();micSlot()});
@@ -15220,4 +15238,38 @@ function syncViewZoom139(){
   if(main)main.style.transform=chatUnderlayMode==='local'&&zoom>1?'scale('+zoom+')':'';
   if(mini)mini.style.transform=chatUnderlayMode==='remote'&&zoom>1?'scale('+zoom+')':'';
 }
-</script></body></html>
+</script><style>
+#vmPickerOverlay.phone218{padding:0;box-sizing:border-box}
+#vmPickerOverlay.phone218 .vm-picker-panel{box-sizing:border-box;zoom:var(--vm-zoom);width:var(--vm-width);max-width:none;max-height:var(--vm-height);border-radius:12px;overflow:auto;overscroll-behavior:contain}
+#vmPickerOverlay.phone218 :is(.vm-picker-head,#sfTabs,#vmBatch){flex:none;padding:6px 8px;gap:5px}
+#vmPickerOverlay.phone218 .vm-picker-head{background:#26374a}
+#vmPickerOverlay.phone218 h3{font-size:17px;letter-spacing:1px}
+#vmPickerOverlay.phone218 :is(.vm-picker-count,small,#vmBatchStatus){font-size:14px;color:#e6eff9}
+#vmPickerOverlay.phone218 button{font:600 15px system-ui;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#vmPickerOverlay.phone218 .vm-picker-close{margin-left:auto;width:44px;font-size:18px}
+#vmPickerOverlay.phone218 #sfTabs button{padding:4px 2px;min-width:0;flex:1 1 0;font-size:clamp(13px,3.7vw,15px)}
+#vmPickerOverlay.phone218 :is(#sfPane,.vm-picker-body){font:16px/1.4 system-ui;min-height:108px;overflow:auto;padding:10px}
+#vmPickerOverlay.phone218 :is(.vm-box-empty,.vm-box-entry,#sfHint,.sfLine){font:16px/1.4 system-ui;color:#f3f7ff;letter-spacing:normal;overflow-wrap:anywhere}
+#vmPickerOverlay.phone218 .vm-box-empty{text-align:center;padding:18px 5px}
+#vmPickerOverlay.phone218 audio{width:100%;max-width:100%;height:44px;flex:1 0 100%}
+#vmPickerOverlay.phone218 input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#vmPickerOverlay.phone218 #sfTools label{display:flex;align-items:center;gap:6px;min-height:40px}
+</style>
+<script>
+(()=>{
+ const popup=document.getElementById('vmPickerOverlay');
+ const size=()=>{
+  const w=document.documentElement.clientWidth,h=Math.min(innerHeight,window.visualViewport?.height||innerHeight);
+  const short=Math.min(screen.width,screen.height);
+  const phone=/iPhone|iPod/i.test(navigator.userAgent)||(/Android/i.test(navigator.userAgent)&&(short<600||(/Mobile/i.test(navigator.userAgent)&&Math.max(screen.width,screen.height)/short>=1.8)));
+  popup.classList.toggle('phone218',phone);
+  if(!phone)return;
+  const z=Math.max(1,w<=h?w/390:Math.min(w/760,h/350));
+  popup.style.setProperty('--vm-zoom',z);
+  popup.style.setProperty('--vm-width',Math.floor(w*.95/z)+'px');
+  popup.style.setProperty('--vm-height',Math.floor(h*.94/z)+'px');
+ };
+ size();window.addEventListener('resize',size);window.visualViewport?.addEventListener('resize',size);
+})();
+</script>
+</body></html>
