@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-30 16:34 UTC | ALPHA V.227 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-30 17:51 UTC | ALPHA V.228 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2760,7 +2760,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.227" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.228" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3436,7 +3436,7 @@ body.syslog-visible #radio139 #view139{display:none!important}
     <div class="header-right-btns">
       <button class="header-action-btn go-live-style" id="ownerLiveBtn" onclick="answerOwnVoicemailLive()" title="Take this call live now" style="display:none;">GO LIVE</button>
       <button class="header-action-btn" id="fsControlsBtn" onclick="toggleFsControlsView()" title="Show/hide on-screen controls" style="display:none;">SHOW CONTROLS</button>
-      <button class="header-action-btn" id="headerRefreshBtn" onclick="refreshScreen()" title="Refresh / Reconnect">↺ Refresh</button>
+      <button class="header-action-btn" id="headerRefreshBtn" onclick="refreshScreen()" title="Check for updates and reconnect">↺ Refresh</button>
       <button class="header-action-btn leave-style" id="leaveChatBtn" onclick="leaveSession()" title="Hang up session">✕ Hang Up</button>
       <button id="helpTouchBtn" onclick="openHelpPanel()" aria-label="Button guide">?</button>
     </div>
@@ -4051,7 +4051,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '227'; // login screen shows generated version beside station label
+const VERSION = '228'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4819,6 +4819,14 @@ var _refreshRoleLockUntil = 0;
 function _currentRefreshRole() {
   return (_answeringMachineMode || _waitingAfterRemoteLeave) ? 'answerer' : 'caller';
 }
+// Remove only our navigation token after the new document has loaded.
+try {
+  const url=new URL(location.href);
+  if(url.searchParams.has('_radioFresh')){
+    url.searchParams.delete('_radioFresh');
+    history.replaceState(history.state,'',url.href);
+  }
+} catch {}
 function _markRefreshReload() {
   try {
     sessionStorage.setItem('fieldRadioRefreshing', '1');
@@ -8943,7 +8951,7 @@ function attachDataConn(dc) {
         }
         return;
       }
-      if (f.__control === 'refresh') { entry('Remote refreshed — reloading…', 'sys'); peerRefreshing = true; _markRefreshReload(); setTimeout(() => window.location.reload(), 400); return; }
+      if (f.__control === 'refresh') { reconnect228(true); return; }
       if (f.__morse === true) { addBubble(f.text, false, null, true, null, null, true); playMorseAudio(f.text, f.wpm || 20); return; }
       if (f.__file === true) {
         if (isSafeReceivedFile(f.name, f.type, f.data)) addMediaBubble(f.name, f.type, f.data, false);
@@ -11203,7 +11211,12 @@ function sfChoose(input){
   sfDraft={scope:sfScope(),files};
   sfEl('sfDraft').hidden=false;sfRefresh();
 }
+let saving228=0;
 async function sfSaveFiles(d){
+  saving228++;
+  try{return await writeFiles228(d)}finally{saving228--}
+}
+async function writeFiles228(d){
   const db=await _vmOpenDb();
   try{
     await new Promise((resolve,reject)=>{
@@ -11217,7 +11230,7 @@ async function sfSaveFiles(d){
     });
   }finally{db.close()}
 }
-// V.227 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.228 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -11408,7 +11421,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.227: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.228: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -11930,7 +11943,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.227. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.228. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -13894,17 +13907,51 @@ function toggleAudio() { if(local223&&localStream&&!localStream.getAudioTracks()
 }
 
 // ── Refresh Screen — reloads page (Unit ID pre-fills from localStorage) ──
-function refreshScreen() {
-  // Notify remote peer so they auto-refresh in sync — both sides reload after
-  // the same delay so the reload is as simultaneous as possible.
-  try { dcSend({ __control: 'refresh' }); } catch(e) {}
-  peerRefreshing = true;  // suppress onDrop login redirect
-  // Flag survives the reload so the fresh page auto-reconnects silently
-  _markRefreshReload();
-  // Do NOT show login overlay — keep current UI visible until reload fires
-  // Local side waits 500 ms; remote starts its 400 ms timer on message receipt.
-  // With ~100 ms one-way latency both reloads fire at roughly the same instant.
-  setTimeout(() => window.location.reload(), 500);
+let checking228=false;
+function refreshScreen(){return reconnect228(false)}
+async function reconnect228(remote){
+  if(checking228||peerRefreshing)return;
+  checking228=true;
+  const button=document.getElementById('headerRefreshBtn');
+  const label=button.textContent;
+  button.disabled=true;
+  button.textContent='Checking…';
+  try{
+    const url=new URL(location.href);
+    const web=/^https?:$/.test(url.protocol);
+    if(web){
+      const token=()=>Date.now()+'-'+crypto.getRandomValues(new Uint32Array(1))[0];
+      url.searchParams.set('_radioFresh',token());
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),12000);
+      try{
+        const response=await fetch(url.href,{cache:'no-store',mode:'same-origin',signal:controller.signal});
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const html=await response.text();
+        const version=html.match(/const VERSION\s*=\s*['"](\d+)['"]/);
+        if(!version||Number(version[1])<Number(VERSION)||!html.includes("const _VM_STATION = '"+_VM_STATION+"'")||!html.includes('</html>'))
+          throw Error('Unexpected or older station page');
+      }finally{clearTimeout(timer)}
+      url.searchParams.set('_radioFresh',token());
+    }
+    for(let i=0;i<100&&(saving228||writing223||sfDraft?.saving);i++)await copySleep(100);
+    if(saving228||writing223||sfDraft?.saving)throw Error('Still saving messages');
+    saveSpeechDraft();saveChatQueue();
+    if(queueWarning&&pendingChatMessages.length)throw Error('Text queue could not be saved');
+    if(!remote&&dataConn?.open)try{dcSend({__control:'refresh'})}catch{}
+    peerRefreshing=true;
+    button.textContent='Reconnecting…';
+    await copySleep(remote?100:500);
+    _markRefreshReload();
+    if(web)location.replace(url.href);
+    else location.reload();
+  }catch(error){
+    peerRefreshing=false;
+    checking228=false;
+    button.disabled=false;button.textContent=label;
+    entry('Reconnect failed: '+error.message,'err');
+    _vmNotice('Reconnect failed. Check your connection and try again.');
+  }
 }
 
 // ── Camera flip (Android front/back) ─────────────────────────
