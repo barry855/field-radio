@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-31 16:48 UTC | BRAVO V.272 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-31 17:16 UTC | BRAVO V.274 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2714,7 +2714,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.272" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.274" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -4151,7 +4151,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '272'; // login screen shows generated version beside station label
+const VERSION = '274'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4974,13 +4974,11 @@ window.addEventListener('DOMContentLoaded',async()=>{
  try{
    const scope=_VM_STATION+':'+code(),ticket=await ticketDB272(scope);
    if(!ticket||!idle()||scope!==_VM_STATION+':'+code()||ticket.scope!==scope)return;
-   const remaining=ticket.ts+(RADIO.voicemailSeconds+60)*1000-Date.now();
-   if(remaining<=0){forget272(ticket);return}
    rescue270=ticket;
-   setTimeout(()=>clearRecovery271(ticket),remaining);
+
    _loginTimeoutStarted=true;clearInterval(loginTimeoutInterval);
    _refreshResumeRole='answerer';
-   _refreshRoleLockUntil=Date.now()+remaining;
+   _refreshRoleLockUntil=Date.now()+RADIO.refreshLockSeconds*1000;
    entry('Browser reopened — recovering interrupted voicemail','sys');
    await startSession();
  }catch(e){copyError(e)}
@@ -5002,11 +5000,10 @@ let _loginTimeoutStarted = false;
     if(!resume269?.ticket)sessionStorage.removeItem(reloadKey269);
     if(resume269 && performance.getEntriesByType('navigation')[0]?.type==='reload' &&
        RADIO.rememberCode && !manual223 && !msgBox222.checked &&
-       (resume269.ticket?Date.now()<resume269.ticket.ts+(RADIO.voicemailSeconds+60)*1000:Date.now()-resume269.time<RADIO.refreshLockSeconds*1000) &&
+       (resume269.ticket||Date.now()-resume269.time<RADIO.refreshLockSeconds*1000) &&
        resume269.code && resume269.code===document.getElementById('sessionCode').value.trim().toUpperCase()){
       if(resume269.ticket){
-        const ticket=rescue270=resume269.ticket;
-        setTimeout(()=>clearRecovery271(ticket),Math.max(0,ticket.ts+(RADIO.voicemailSeconds+60)*1000-Date.now()));
+        rescue270=resume269.ticket;
       }
       sessionStorage.setItem('fieldRadioRefreshRole','answerer');
       sessionStorage.setItem('fieldRadioRefreshing','1');
@@ -6551,6 +6548,7 @@ async function outRetryAll(){
   try{
     const texts=pendingChatMessages.slice();
     const rows=(await _vmReadStored(scope)).filter(x=>!x.delivered).sort((a,b)=>a.ts-b.ts);
+    await retryCopies();
     for(const item of texts){
       if(dc!==dataConn||scope!==sfScope())return;
       if(!await sendText213(item))break;
@@ -6574,14 +6572,15 @@ function outDraw(rows){
   const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
   rows.sort((a,b)=>Number(!!a.delivered)-Number(!!b.delivered)||b.ts-a.ts);
   for(const row of rows){
-    const text=typeof row.text==='string',busy=text?textJob?.item===row:sfSending?.id===row.id;
-    const kind=text?'Text':!row.filename?'Voice':row.blob.type.startsWith('image/')?'Photo':'File';
+    const backup274=row.station===copyScope(voicemailScope()),id274=backup274?row.id.slice(4):null;
+    const text=typeof row.text==='string',busy=backup274?copyWaiters.has(id274):text?textJob?.item===row:sfSending?.id===row.id;
+    const kind=backup274?'Voicemail backup':text?'Text':!row.filename?'Voice':row.blob.type.startsWith('image/')?'Photo':'File';
     const status=row.unconfirmed?'Sent · unconfirmed':row.delivered?'Delivered':busy?'Sending…':row.attempts?'Unconfirmed':'Pending';
     const item=node('article',''),line=node('div',''),controls=node('div','');
     line.className=controls.className='sfLine';item.dataset.kind=kind;item.dataset.state=status;
     line.append(node('strong',kind+' · '+status),node('small',new Date(row.ts).toLocaleString()));
     item.append(line);
-    if(busy&&!text){const progress=node('small','');progress.id='progress226';item.append(progress);progress226()}
+    if(busy&&!text&&!backup274){const progress=node('small','');progress.id='progress226';item.append(progress);progress226()}
     if(text){const p=node('p',row.text);p.dir='auto';item.append(p);
       const copy=node('button','Copy');copy.onclick=()=>copy232(row.text,copy);controls.append(copy)}
     else if(row.filename)item.append(sfCard(row));
@@ -6589,7 +6588,7 @@ function outDraw(rows){
       const audio=node('audio','');audio.controls=true;audio.preload='metadata';audio.src=URL.createObjectURL(row.blob);sfURLs.push(audio.src);item.append(audio);
     }
     if(row.attempts) item.append(node('small','Attempts '+row.attempts+(row.delivered&&!row.unconfirmed?' · Confirmed '+new Date(row.delivered).toLocaleTimeString():'')));
-    if(!row.delivered){
+    if(!row.delivered&&!backup274){
       const send=node('button',row.attempts?'Retry':'Send now');
       send.disabled=!ready||outBatch||(text?!!textJob:!!sfSending)||!!(row.filename&&!dataConn?.sfFiles);
       send.onclick=async()=>{if(text){await sendText213(row);if(!queuePaused)chatRetryTimer=setTimeout(flushChatMessages,10000)}else await sfPump(row.id)};
@@ -6599,7 +6598,13 @@ function outDraw(rows){
     del.onclick=async()=>{
       if(outBatch||sfSending?.id===row.id||textJob?.item===row)return;
       try{
-        if(text&&!row.delivered){
+        if(backup274){
+          if(copyWaiters.has(id274))return;
+          stop273(id274);
+          await _vmDeleteStored([{...row,stored:true}],row.station);
+          if(active270?.id===id274)active270=null;
+          stop273(id274);
+        }else if(text&&!row.delivered){
           const i=pendingChatMessages.indexOf(row);
           if(i<0)return;
           rememberQueueChange(pendingChatMessages.length-1);pendingChatMessages.splice(i,1);saveChatQueue();
@@ -9147,6 +9152,7 @@ function startPeer() { if(local223)return;
       setTimeout(startPeer, 500);
       return;
     }
+    if(e.type==='peer-unavailable'&&rescue270&&String(e.message).includes('vm-'))return;
     if (e.type === 'peer-unavailable') {
       if (call && (!e.message || !e.message.includes('alpha-') || e.message.includes(REMOTE_ID))) _retryBravoAttempt();
       return;
@@ -10367,12 +10373,12 @@ async function leaveSession(limit230=false) { clearRec224(); if(local223)return 
   if(backup){
     localStream?.getAudioTracks().forEach(t=>t.stop());
     if(realAudioTrack)realAudioTrack.enabled=false;
-    const notice=document.createElement('div');
-    notice.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:2147483647;background:#0a1520;color:white;padding:20px;text-align:center';
-    notice.textContent='Call ended. Sending voicemail backup… Keep this tab open.';
-    notice.className='backupNotice265';document.body.appendChild(notice);
-    const sent=await Promise.race([backup,capture270.delivered270,copySleep(30000)]);
-    copyResult=sent?'Voicemail backup delivered.':'Backup unconfirmed. Reconnect with the same shared code to retry.';
+    // Wait for the local commit, never for a remote acknowledgement.
+    const stored=await capture270.saved273;
+    if(!stored){
+      const sent=await Promise.race([backup,copySleep(1500)]);
+      copyResult=sent?'Voicemail delivered.':'Could not save a local backup. Delivery unconfirmed.';
+    }else copyResult='Voicemail saved locally.';
   }
   try { dcSend({ __control: 'leave', recordStatus, session268:dataConn?.session268, reason268:limit230===true?'limit':'manual' }); } catch(e) {}
   _doLeave(limit230===true);
@@ -10567,7 +10573,7 @@ function _doLeave(limit230=false) { clearRec224();clearRecovery271(rescue270);
       sessionStorage.removeItem('fieldRadioRefreshing');
     }catch{}
     location.reload();
-  },limit230);
+  },limit230||!!copyResult);
 }
 
 function _restartCallerAfterHangup(recover269=false) {
@@ -12396,7 +12402,7 @@ async function writeFiles228(d){
     });
   }finally{db.close()}
 }
-// V.272 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.274 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -12497,7 +12503,8 @@ async function sfRefresh(){
   if(!scope)return;
   try{
     const [media,sent]=await Promise.all([_vmReadStored(scope),_vmReadStored(textHistory())]);
-    const rows=[...pendingChatMessages,...media,...sent];
+    const backups=await _vmReadStored(copyScope(voicemailScope()));
+    const rows=[...pendingChatMessages,...media,...sent,...backups];
     if(scope!==sfScope()||gen!==sfGeneration)return;
     const pending=rows.filter(r=>!r.delivered).length;
     update226();
@@ -12590,7 +12597,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.272: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.274: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -13125,11 +13132,72 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.272. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.274. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
 const copyError=e=>entry('Voicemail backup: '+e.message,'err');
+// Each recorded message has its own temporary data-only endpoint. The random
+// address is separate from the mailbox-issued recording ID required to fetch it.
+const listeners273=new Map();
+function scope273(){
+ if(local223||msgBox222.checked||leftPermanently||peerRefreshing||ending231)return null;
+ const code=messageCode||(RADIO.rememberCode&&document.getElementById('sessionCode').value.trim().toUpperCase());
+ return code?_VM_STATION+':'+code:null;
+}
+function stop273(id){
+ const owner=listeners273.get(id);
+ if(owner){listeners273.delete(id);try{owner.destroy()}catch{}}
+}
+function listen273(row,scope){
+ const id=row.id.slice(4);
+ const owner=new Peer(row.address273,{...RADIO.peer,config:{iceServers:ICE_SERVERS,iceCandidatePoolSize:0}});
+ listeners273.set(id,owner);
+ const stop=()=>{if(listeners273.get(id)===owner)stop273(id)};
+ owner.on('error',stop);owner.on('disconnected',stop);owner.on('close',stop);
+ owner.on('call',c=>c.close());
+ owner.on('connection',dc=>{
+   if(dc.metadata?.rescue270!==id||scope273()!==scope){dc.close();return}
+   dc.id270=id;dc.scope273=scope;
+   dc.on('error',()=>dc.close());
+   dc.on('data',raw=>{
+     const f=dcDecode(raw)?.obj;
+     if(f?.__control!=='vmCopy'||f.id!==id||f.action!=='ack'||scope273()!==scope)return;
+     receiveCopy(dc,f).catch(copyError);
+   });
+   async function pump(){
+     while(dc.open&&scope273()===scope&&listeners273.get(id)===owner){
+       if(await deliverCopy(row,false,null,dc)){setTimeout(stop,1500);return}
+       await copySleep(1200);
+     }
+   }
+   dc.on('open',()=>pump().catch(copyError));
+   if(dc.open)pump().catch(copyError);
+ });
+}
+let checking273=false;
+async function pending273(){
+ if(checking273)return;
+ checking273=true;
+ try{
+   const scope=scope273();
+   const rows=scope&&typeof Peer!=='undefined'?await _vmReadStored(copyScope(scope)):[];
+   if(scope!==scope273())return;
+   const eligible=rows.filter(r=>!r.held259&&/^vm-[a-f0-9-]{36}$/.test(r.address273));
+   for(const id of listeners273.keys())if(!eligible.some(r=>r.id==='out-'+id))stop273(id);
+   for(const row of eligible){
+     if(!listeners273.has(row.id.slice(4))&&active270?.id!==row.id.slice(4)){
+       row.stored=true;listen273(row,scope);
+     }
+   }
+ }catch(e){copyError(e)}finally{checking273=false}
+}
+window.addEventListener('DOMContentLoaded',()=>{pending273();setInterval(pending273,10000)});
+window.addEventListener('online',pending273);
+window.addEventListener('pagehide',()=>{for(const id of listeners273.keys())stop273(id)});
+msgBox222.addEventListener('change',pending273);
+document.getElementById('sessionCode').addEventListener('input',()=>{for(const id of listeners273.keys())stop273(id)});
+
 let active270=null;
 function accept270(dc){
  const b=active270;
@@ -13158,21 +13226,23 @@ function request270(){
  const ticket=rescue270;
  if(!ticket||ticket.scope!==voicemailScope()||!ticket.peer||ticket.busy)return;
  ticket.busy=true;
- const until=ticket.ts+(RADIO.voicemailSeconds+60)*1000;
+
+ let failures274=0,attempts273=Date.now()-ticket.ts>30000?1:0;
  function attempt(){
-   if(ticket!==rescue270||ticket.scope!==voicemailScope()||leftPermanently||local223||Date.now()>until)return;
+   if(ticket!==rescue270||ticket.scope!==voicemailScope()||leftPermanently||local223)return;
    if(!peer?.open){setTimeout(attempt,1000);return}
    let dc;
-   try{dc=peer.connect(ticket.peer,{reliable:true,serialization:'raw',metadata:{rescue270:ticket.id}})}
+   const target=ticket.address273&&(Date.now()-ticket.ts>RADIO.voicemailSeconds*1000||attempts273++%4!==0)?ticket.address273:ticket.peer;
+   try{dc=peer.connect(target,{reliable:true,serialization:'raw',metadata:{rescue270:ticket.id}})}
    catch{setTimeout(attempt,1500);return}
    dc.id270=ticket.id;
    let retry=false,queue=Promise.resolve();
    function again(){
      if(retry)return;retry=true;
      try{dc.close()}catch{}
-     setTimeout(attempt,1200);
+     setTimeout(attempt,Math.min(60000,1200*Math.pow(2,Math.min(6,failures274++))));
    }
-   dc.on('close',again);dc.on('error',again);
+   dc.on('open',()=>{failures274=0});dc.on('close',again);dc.on('error',again);
    setTimeout(()=>{if(!dc.open)again()},8000);
    dc.on('data',raw=>{
      queue=queue.then(async()=>{
@@ -13205,7 +13275,7 @@ async function hangup230(dc,id){
   if(!m||m.id!==id||m.owner!==call||!_outgoingSession||m.closing||dc!==dataConn)return;
   m.closing=true;
   if(callerCopy?.id===id)finishCallerCopy();
-  if(m.backup)await Promise.race([m.backup,copySleep(15000)]);
+  if(active270?.id===id)await active270.saved273;
   if(message230!==m||call!==m.owner||leftPermanently||peerRefreshing)return;
   message230=null;
   await leaveSession(true);
@@ -13220,6 +13290,8 @@ function beginCallerCopy(f){
     if(!track?.enabled||track.readyState!=='live')return;
     const rec=new MediaRecorder(new MediaStream([track]),{audioBitsPerSecond:32000});
     const b={id:f.copyId,scope:voicemailScope(),started:performance.now(),rec,parts:[],track};
+    b.address273=f.address273;
+    b.saved273=new Promise(resolve=>b.commit273=resolve);
     b.delivered270=new Promise(resolve=>b.confirm270=resolve);
     active270=b;
     b.done=new Promise(resolve=>rec.onstop=()=>resolve(new Blob(b.parts,{type:rec.mimeType})));
@@ -13263,21 +13335,25 @@ async function finishBackup230(discard,hangingUp){
     if(discard||b.bad){b.failed=true;if(active270===b)active270=null;return;}
     const blob=await b.done;
     if(!blob.size||blob.size>copyLimit||b.bad)return;
-    const row={id:'out-'+b.id,station:copyScope(b.scope),ts:Date.now(),seconds,blob};
+    const row={id:'out-'+b.id,station:copyScope(b.scope),ts:Date.now(),seconds,blob,address273:b.address273};
     try{await _vmWriteStored(row);row.stored=true}catch(e){copyError(e)}
-    b.row270=row;
+    b.row270=row;b.commit273(!!row.stored);
     await b.queue;
     if(b.channel270?.open||b.exit270)return Promise.race([b.delivered270,copySleep(30000)]);
     const sent270=await deliverCopy(row,hangingUp,b);
     if(!sent270&&active270===b&&hangingUp)return Promise.race([b.delivered270,copySleep(18000)]);
     return sent270;
-  }catch(e){copyError(e)}
+  }catch(e){copyError(e)}finally{b.commit273(false)}
 }
 const copySleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function deliverCopy(row,hangingUp=false,stream=null,channel=dataConn){
   if(clearingOutbox258)return false;
   const dc=channel,id=row.id.slice(4);
-  if(!dc?.open||row.station!==copyScope(voicemailScope())||copyWaiters.has(id))return;
+  if(!dc?.open||row.station!==copyScope(dc.scope273||voicemailScope())||copyWaiters.has(id))return;
+  if(row.stored&&!stream){
+    const current=await _vmReadStored(row.station);
+    if(!current.some(record=>record.id===row.id)||copyWaiters.has(id)||!dc.open)return;
+  }
   const pending={dc,row};
   copyWaiters.set(id,pending);
   try{
@@ -13287,30 +13363,31 @@ async function deliverCopy(row,hangingUp=false,stream=null,channel=dataConn){
     const sent=stream?.dc===dc&&!stream.failed&&stream.sent===bytes.length?bytes.length:0;
     for(let i=sent;i<bytes.length;i+=8192){
       while((dc.dataChannel?.bufferedAmount||dc.bufferSize||0)>65536&&Date.now()<deadline)await copySleep(80);
-      if(Date.now()>deadline||row.station!==copyScope(voicemailScope()))return;
+      if(Date.now()>deadline||row.station!==copyScope(dc.scope273||voicemailScope()))return;
       const data=btoa(String.fromCharCode(...bytes.subarray(i,i+8192)));
       if(!copyPacket(dc,id,'part',{i,data,type:row.blob.type}))return;
     }
     if(!copyPacket(dc,id,'end',{size:bytes.length,hangingUp,seconds:row.seconds}))return;
     return await Promise.race([ack,copySleep(Math.max(0,deadline-Date.now())).then(()=>false)]);
-  }finally{copyWaiters.delete(id)}
+  }finally{copyWaiters.delete(id);outRefresh()}
 }
 async function retryCopies(){
   const scope=copyScope(voicemailScope());
   for(const row of await _vmReadStored(scope)){
     row.stored=true;
     if(row.held259&&!sfAutomatic())continue;
-    if(Date.now()-row.ts>86400000)await _vmDeleteStored([row],scope);
-    else await deliverCopy(row);
+    await deliverCopy(row);
   }
 }
 async function receiveCopy(dc,f){
-  if((dc!==dataConn&&dc.id270!==f.id)||!voicemailScope()||!/^[a-f0-9]{32}$/.test(f.id))return;
-  const {id,action}=f,scope=voicemailScope();
+  if((dc!==dataConn&&dc.id270!==f.id)||!(dc.scope273||voicemailScope())||!/^[a-f0-9]{32}$/.test(f.id))return;
+  const {id,action}=f,scope=dc.scope273||voicemailScope();
   if(action==='ack'||action==='discard'){
     const p=copyWaiters.get(id);
     if(p?.dc!==dc||p.row.station!==copyScope(scope))return;
+    if(action==='discard'){p.resolve(false);return}
     if(p.row.stored)await _vmDeleteStored([p.row],p.row.station);
+    outRefresh();
     if(dc.id270===id&&action==='ack')copyPacket(dc,id,'confirmed271');
     if(active270?.id===id){active270.confirm270(action==='ack');active270=null}
     p.resolve(action==='ack');return;
@@ -13424,7 +13501,8 @@ async function _startVoicemail(){
   const recordStream=new MediaStream([incoming]);
   const chunks=[],started=Date.now();
   const copyId=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
-  const ticket272={id:copyId,peer:connection.peer,scope:recordingScope,ts:started,sender240};
+  const address273='vm-'+Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join('');
+  const ticket272={id:copyId,peer:connection.peer,scope:recordingScope,ts:started,sender240,address273};
   if(RADIO.rememberCode){
     vmStarting=sequence;
     try{await ticketDB272(recordingScope,ticket272)}catch(e){copyError(e)}
@@ -13523,7 +13601,7 @@ async function _startVoicemail(){
   recorder.armStopWatchdog=armStopWatchdog;
   voicemailCameraPark=localStream?_setCameraActive(false,'voicemail recording').catch(e=>entry(e.message,'err')):Promise.resolve();
   _setOwnerLiveAvailable(true);
-  try { dcSend({ __control: 'voicemail', active: true, copyId, limit: RADIO.voicemailSeconds }); } catch(e) {}
+  try { dcSend({ __control: 'voicemail', active: true, copyId, address273, limit: RADIO.voicemailSeconds }); } catch(e) {}
   // A streamless WebRTC receiver may be recording even with no speaker source.
   // Use one playback element and the exact track selected by the recorder.
   try {
