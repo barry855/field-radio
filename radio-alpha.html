@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-31 13:24 UTC | ALPHA V.265 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-31 13:47 UTC | ALPHA V.267 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2761,7 +2761,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.265" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.267" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -4199,7 +4199,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '265'; // login screen shows generated version beside station label
+const VERSION = '267'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -12506,7 +12506,7 @@ async function writeFiles228(d){
     });
   }finally{db.close()}
 }
-// V.265 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.267 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -12700,7 +12700,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.265: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.267: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -13260,7 +13260,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.265. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.267. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -17325,7 +17325,31 @@ function _startRadioSpeech(text, lang, receivedAt) {
    setup.hidden=chat.hidden=true;
    panels();
  });
+ // A short phone tap dismisses Chat without stealing translation or control gestures.
+ let tap266;
+ chat.addEventListener('pointerdown',e=>{
+   tap266=e.isPrimary&&e.button===0?{x:e.clientX,y:e.clientY,time:e.timeStamp}:null;
+ },true);
+ chat.addEventListener('pointercancel',()=>{tap266=null},true);
+ chat.addEventListener('click',e=>{
+   const start=tap266;
+   tap266=null;
+   if(maxBtn.hidden||!start||e.defaultPrevented||!menu.hidden||window.getSelection()?.toString())return;
+   if(e.timeStamp-start.time>500||Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)return;
+   const target=e.target;
+   if(target.closest('button,a,input,select,label,textarea,img,video,audio,[role="button"],[contenteditable]'))return;
+   if(target!==chat&&target!==id('chatHead139')&&!target.closest('#chat'))return;
+   const bubble=target.closest('.bubble');
+   if(bubble){
+     const msg=bubble.querySelector('.msg-text');
+     if(!msg||bubble.dataset.orig&&bubble.dataset.orig!==(msg.innerText||msg.textContent))return;
+   }
+   videoPanels={setup:!setup.hidden,chat:true,tap267:true};
+   rememberChat(false);
+   show(chat,false);
+ });
  id('chat').addEventListener('radio-incoming',()=>{
+   if(videoPanels?.tap267)videoPanels=null;
    if(document.body.classList.contains('fs-controls-hidden')) _fsShowControls();
    if(_syslogVisible) exitSysLogView();
    chatOpen=true;
