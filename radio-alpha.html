@@ -1,5 +1,5 @@
 
-<!-- DEPLOY TIMESTAMP: 2026-12-31 13:47 UTC | ALPHA V.267 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-31 16:17 UTC | ALPHA V.270 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — ALPHA -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2761,7 +2761,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.267" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.270" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -4199,7 +4199,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '267'; // login screen shows generated version beside station label
+const VERSION = '270'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -5027,9 +5027,23 @@ function _markRefreshReload() {
 
 // If this page load is the result of a refresh, bypass login screen entirely
 // and auto-reconnect. sessionStorage survives reload; clear it immediately.
+// Only a browser reload may resume a ringing receiver. Never auto-login a reopened tab.
+const reloadKey269='ringing269.radio-alpha.html';
+let rescue270=null;
 let _loginTimeoutStarted = false;
 (function() {
   try {
+    const resume269=JSON.parse(sessionStorage.getItem(reloadKey269)||'null');
+    sessionStorage.removeItem(reloadKey269);
+    if(resume269 && performance.getEntriesByType('navigation')[0]?.type==='reload' &&
+       RADIO.rememberCode && !manual223 && !msgBox222.checked &&
+       Date.now()-resume269.time<RADIO.refreshLockSeconds*1000 &&
+       resume269.code && resume269.code===document.getElementById('sessionCode').value.trim().toUpperCase()){
+      if(resume269.ticket)rescue270=resume269.ticket;
+      sessionStorage.setItem('fieldRadioRefreshRole','answerer');
+      sessionStorage.setItem('fieldRadioRefreshing','1');
+      setTimeout(()=>entry('Resuming ringing answerer after browser reload','sys'),0);
+    }
     if (sessionStorage.getItem('fieldRadioRefreshing') === '1') {
       sessionStorage.removeItem('fieldRadioRefreshing');
       if (!RADIO.rememberCode) { sessionStorage.removeItem('fieldRadioRefreshRole'); return; }
@@ -8879,6 +8893,7 @@ function startPeer() { if(local223)return;
       entry('Refresh role lock: restoring Alpha as answerer', 'sys');
       _refreshResumeRole = null;
       _enterAnsweringMachineMode(true);
+      request270();
     }
     _armAnsweringModeTimer();
     if (_answeringMachineMode) {
@@ -8929,6 +8944,10 @@ function startPeer() { if(local223)return;
   registration.on('open',registrationReady);
 
   peer.on('connection', dc => {
+    if(dc.metadata?.rescue270){
+      if(peer===registration&&accept270(dc))return;
+      dc.close();return;
+    }
     if(!canRecoverSignal(registration)){dc.close();return}
     const remoteId = dc && dc.peer ? String(dc.peer) : '';
     if (!remoteId.startsWith('bravo-') || remoteId === MY_ID) {
@@ -9183,6 +9202,7 @@ function attachDataConn(dc) {
     clearTimeout(_dcWatchdog);   // DC opened — cancel the retry watchdog
     pendingDC = false;
     dataConn = dc;
+    dc.session268=Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
     entry('Chat channel open', 'ok');
     if (!linked && !_answeringMachineMode) {
       // The data channel alone is not a live call; keep the short probe timer
@@ -9235,17 +9255,35 @@ function attachDataConn(dc) {
       if (f.__control === 'voiceMail211') {receiveOrdered(dc,f);return}
       if (f.__control === 'vmCopy') {receiveCopy(dc,f).catch(copyError);return}
       if(dc===dataConn){
-        if(f.__control==='liveSession'||(f.__control==='answeringMode'&&!f.active))message230=null;
+        if(f.__control==='liveSession'||(f.__control==='answeringMode'&&!f.active)){
+          message230=null;if(call)call.ringing269=false;
+        }
         if(f.__control==='limit230'){hangup230(dc,f.copyId);return}
       }
       if(dc===dataConn && callerCopy){
         if(f.__control==='liveSession'||(f.__control==='answeringMode'&&!f.active))finishCallerCopy(true);
         else if(f.__control==='voicemailFailed'||(f.__control==='voicemail'&&!f.active))finishCallerCopy();
       }
-      if (f.__control === 'hello') { acceptStationHello(f, 'BRAVO'); return; }
+      if (f.__control === 'hello') { if(dc!==dataConn)return; acceptStationHello(f, 'BRAVO'); return; }
       if (f.__control === 'video') { _applyRemoteVideoControl(f.enabled, f.hasTrack !== false); return; }
       if (f.__control === 'recordingStatus') { if(dc===dataConn)liveRec224(f.recordStatus||f.status||'',false); rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); return; }
-      if (f.__control === 'leave') { rememberRemoteRecordingStatus(f.recordStatus || f.status || ''); if (!dataConn || dc === dataConn) handleRemoteLeave(); return; }
+      if (f.__control === 'leave' || f.__control === 'pageExit268') {
+        if(dc!==dataConn || !dc.open || !dc.outVersion || (dc.outVersion>=268 &&
+           (!dc.remote268 || dc.remote268!==f.session268 || !obj))){
+          entry('Ignored unconfirmed or obsolete departure signal','sys');return;
+        }
+        if(f.__control==='pageExit268'){
+          if(callerCopy&&f.recording270===callerCopy.id)callerCopy.exit270=true;
+          entry('Remote page exiting; waiting for transport closure','sys');
+          return;
+        }
+        if(dc.outVersion>=268 && !['manual','limit'].includes(f.reason268)){
+          entry('Ignored departure without a hang-up reason','sys');return;
+        }
+        entry('Remote departure: '+(dc.outVersion<268?'legacy station':f.reason268==='limit'?'voicemail limit':'Hang Up'),'sys');
+        rememberRemoteRecordingStatus(f.recordStatus || f.status || '');
+        handleRemoteLeave();return;
+      }
       // clearChat control intentionally not handled — CLEAR is local-only on each unit.
       if (f.__control === 'deleteMsg') { deleteBubble(f.ts, false); return; }
       if (f.__control === 'liveSession') {
@@ -9296,6 +9334,8 @@ function attachDataConn(dc) {
         return;
       }
       if (f.__control === 'ring') {
+        if(dc!==dataConn)return;
+        if(call&&_outgoingSession)call.ringing269=!!f.active;
         // Ringing is silent on the answering machine — the tone plays only here,
         // on the caller's end, while Bravo decides whether to answer or go to voicemail.
         if (f.active) {
@@ -9556,7 +9596,7 @@ function dcSend(payload) {
 }
 
 function sendStationHello() {
-  dcSend({ __control: 'hello', station: 'ALPHA', peerId: MY_ID, version: VERSION, sender240:RADIO.names[_VM_STATION] });
+  dcSend({ __control: 'hello', station: 'ALPHA', peerId: MY_ID, version: VERSION, session268:dataConn?.session268, sender240:RADIO.names[_VM_STATION] });
 }
 
 function acceptStationHello(frame, expectedStation) {
@@ -9570,6 +9610,7 @@ function acceptStationHello(frame, expectedStation) {
   }
   _remoteHelloOk = true;
   if(dataConn){
+    dataConn.remote268=frame.session268;
     dataConn.sender240=inboxSender240(frame.sender240);dataConn.outVersion=Number(frame.version)||1;dataConn.out213=dataConn.outVersion>=213;
     setTimeout(flushChatMessages,0);
   }
@@ -9578,7 +9619,7 @@ function acceptStationHello(frame, expectedStation) {
     setTimeout(()=>sfPump(),300);sfRefresh();
   }
   if(Number(frame.version)>=210)retryCopies().catch(copyError);
-  entry('Station hello confirmed: ' + expectedStation + (peerId ? ' [' + peerId + ']' : ''), 'sys');
+  entry('Station hello confirmed: ' + expectedStation + ' V.' + frame.version + (peerId ? ' [' + peerId + ']' : ''), 'sys');
   if (!linked && _iceReady && (_streamArrived || _noMediaMode)) markLinked();
   return true;
 }
@@ -9656,7 +9697,7 @@ function dcDecode(raw) {
 }
 
 let _dcWatchdog = null;
-function openDataConn() { if(local223)return; if(!peer||peer.destroyed||peer.disconnected)return;
+function openDataConn() { if(local223||active270?.exit270||leftPermanently)return; if(!peer||peer.destroyed||peer.disconnected)return;
   // Alpha is the receiver. Bravo owns data-channel creation so both peers do
   // not repeatedly collide while the media call is already connected.
   if (_answeringMachineMode) return;
@@ -10401,6 +10442,7 @@ async function leaveSession(limit230=false) { clearRec224(); if(local223)return 
   if(sfCapture)sfStop(true);
   if(leavingCopy||leftPermanently)return;
   leavingCopy=true;
+  const capture270=callerCopy;if(capture270)stopAudioWatchdog();
   const backup=limit230===true?null:callerCopy&&finishCallerCopy(false,true);
   queueUndoHistory.length=queueRedoHistory.length=0;
   saveChatQueue();
@@ -10436,10 +10478,10 @@ async function leaveSession(limit230=false) { clearRec224(); if(local223)return 
     notice.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:2147483647;background:#0a1520;color:white;padding:20px;text-align:center';
     notice.textContent='Call ended. Sending voicemail backup… Keep this tab open.';
     notice.className='backupNotice265';document.body.appendChild(notice);
-    const sent=await Promise.race([backup,copySleep(15000)]);
+    const sent=await Promise.race([backup,capture270.delivered270,copySleep(30000)]);
     copyResult=sent?'Voicemail backup delivered.':'Backup unconfirmed. Reconnect with the same shared code to retry.';
   }
-  try { dcSend({ __control: 'leave', recordStatus }); } catch(e) {}
+  try { dcSend({ __control: 'leave', recordStatus, session268:dataConn?.session268, reason268:limit230===true?'limit':'manual' }); } catch(e) {}
   _doLeave(limit230===true);
 }
 
@@ -10634,7 +10676,7 @@ function _doLeave(limit230=false) { clearRec224();
   },limit230);
 }
 
-function _restartCallerAfterHangup() {
+function _restartCallerAfterHangup(recover269=false) {
   _outgoingSession = false;
   stopRecordingStatusSync();
   linked = remotePeerLeft = _iceReady = _streamArrived = _remoteHelloOk = false;
@@ -10661,7 +10703,7 @@ function _restartCallerAfterHangup() {
   try { dc?.close(); } catch(e) {}
   clearTimeout(dropTimer);
   clearRemoteRecordingStatus();
-  entry('Answerer hung up — starting a fresh calling cycle', 'sys');
+  entry(recover269?'Answerer disconnected while ringing — retrying as caller':'Answerer hung up — starting a fresh calling cycle', 'sys');
   clearTimeout(_dcWatchdog);
   _answeringMachineMode = _waitingAfterRemoteLeave = _answeringMicSuppressed = false;
   _bravoRequestedLive = _bravoAnsweringAvailable = _liveTakeoverRequested = false;
@@ -10801,6 +10843,13 @@ function handleRemoteLeave() { clearRec224();
 }
 
 function onDrop() { clearRec224();
+  if(callerCopy&&(callerCopy.exit270||callerCopy.channel270?.open)&&!leftPermanently)return;
+  if(linked&&_outgoingSession&&call?.ringing269&&!leftPermanently&&!peerRefreshing&&!remotePeerLeft&&!callerCopy&&!local223){
+    _stopRemoteRingTone();_stopVoicemailPrompt();
+    stopQualityPolling();stopAudioWatchdog();
+    _restartCallerAfterHangup(true);
+    return;
+  }
   if(callerCopy)finishCallerCopy();
   _pendingCue = null;
   _stopVoicemailPrompt();
@@ -12506,7 +12555,7 @@ async function writeFiles228(d){
     });
   }finally{db.close()}
 }
-// V.267 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.270 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -12700,7 +12749,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.267: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.270: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -13260,13 +13309,70 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.267. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.270. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
 const copyError=e=>entry('Voicemail backup: '+e.message,'err');
+let active270=null;
+function accept270(dc){
+ const b=active270;
+ if(!b||b.failed||b.scope!==voicemailScope()||dc.metadata.rescue270!==b.id||local223)return false;
+ dc.id270=b.id;
+ dc.on('error',copyError);
+ dc.on('data',raw=>{
+   const f=dcDecode(raw)?.obj;
+   if(f?.__control==='vmCopy'&&f.id===b.id&&['ack','discard'].includes(f.action))receiveCopy(dc,f).catch(copyError);
+ });
+ async function send(){
+   if(active270!==b||!dc.open)return;
+   b.channel270=dc;b.exit270=true;
+   const pending=copyWaiters.get(b.id);
+   if(pending&&pending.dc!==dc)pending.resolve(null);
+   while(active270===b&&dc.open&&b.channel270===dc){
+     if(!b.row270||copyWaiters.has(b.id)){await copySleep(200);continue}
+     if(await deliverCopy(b.row270,true,null,dc))return;
+     await copySleep(800);
+   }
+ }
+ dc.on('open',()=>send().catch(copyError));
+ return true;
+}
+function request270(){
+ const ticket=rescue270;
+ if(!ticket||ticket.scope!==voicemailScope()||!ticket.peer||ticket.busy)return;
+ ticket.busy=true;
+ const until=ticket.ts+(RADIO.voicemailSeconds+60)*1000;
+ function attempt(){
+   if(ticket!==rescue270||ticket.scope!==voicemailScope()||leftPermanently||local223||Date.now()>until)return;
+   if(!peer?.open){setTimeout(attempt,1000);return}
+   let dc;
+   try{dc=peer.connect(ticket.peer,{reliable:true,serialization:'raw',metadata:{rescue270:ticket.id}})}
+   catch{setTimeout(attempt,1500);return}
+   dc.id270=ticket.id;
+   let retry=false,queue=Promise.resolve();
+   function again(){
+     if(retry)return;retry=true;
+     try{dc.close()}catch{}
+     setTimeout(attempt,1200);
+   }
+   dc.on('close',again);dc.on('error',again);
+   setTimeout(()=>{if(!dc.open)again()},8000);
+   dc.on('data',raw=>{
+     queue=queue.then(async()=>{
+       const f=dcDecode(raw)?.obj;
+       if(f?.__control!=='vmCopy'||f.id!==ticket.id||!['part','end'].includes(f.action))return;
+       await receiveCopy(dc,f);
+       if(f.action==='end'&&!rescue270)setTimeout(()=>dc.close(),28000);
+     }).catch(copyError);
+   });
+ }
+ attempt();
+}
+
+
 function copyPacket(dc,id,action,fields={}){
-  if(!dc?.open||dc!==dataConn)return false;
+  if(!dc?.open||(dc!==dataConn&&dc.id270!==id))return false;
   try{dc.send('J:'+JSON.stringify({__control:'vmCopy',id,action,...fields}));return true}
   catch(e){copyError(e);return false}
 }
@@ -13291,6 +13397,8 @@ function beginCallerCopy(f){
     if(!track?.enabled||track.readyState!=='live')return;
     const rec=new MediaRecorder(new MediaStream([track]),{audioBitsPerSecond:32000});
     const b={id:f.copyId,scope:voicemailScope(),started:performance.now(),rec,parts:[],track};
+    b.delivered270=new Promise(resolve=>b.confirm270=resolve);
+    active270=b;
     b.done=new Promise(resolve=>rec.onstop=()=>resolve(new Blob(b.parts,{type:rec.mimeType})));
     // Send small pieces while speaking. Keep the full local copy until durable acknowledgement.
     b.dc=dataConn;b.sent=0;b.queue=Promise.resolve();
@@ -13312,7 +13420,7 @@ function beginCallerCopy(f){
     rec.onerror=()=>{b.bad=true};
     rec.start(500);
     callerCopy=b;
-    b.timer=setTimeout(()=>finishCallerCopy(),Math.min(RADIO.voicemailSeconds,Number(f.limit)||RADIO.voicemailSeconds)*1000);
+    b.timer=setTimeout(()=>{if(b.exit270||b.channel270?.open)leaveSession();else finishCallerCopy()},Math.min(RADIO.voicemailSeconds,Number(f.limit)||RADIO.voicemailSeconds)*1000);
     entry('Recording local voicemail backup','sys');
   }catch(e){copyError(e)}
 }
@@ -13329,19 +13437,23 @@ async function finishBackup230(discard,hangingUp){
   const seconds=(performance.now()-b.started)/1000;
   try{
     if(b.rec.state!=='inactive')b.rec.stop();
-    if(discard||b.bad){b.failed=true;return;}
+    if(discard||b.bad){b.failed=true;if(active270===b)active270=null;return;}
     const blob=await b.done;
     if(!blob.size||blob.size>copyLimit||b.bad)return;
     const row={id:'out-'+b.id,station:copyScope(b.scope),ts:Date.now(),seconds,blob};
     try{await _vmWriteStored(row);row.stored=true}catch(e){copyError(e)}
+    b.row270=row;
     await b.queue;
-    return await deliverCopy(row,hangingUp,b);
+    if(b.channel270?.open||b.exit270)return Promise.race([b.delivered270,copySleep(30000)]);
+    const sent270=await deliverCopy(row,hangingUp,b);
+    if(!sent270&&active270===b&&hangingUp)return Promise.race([b.delivered270,copySleep(18000)]);
+    return sent270;
   }catch(e){copyError(e)}
 }
 const copySleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function deliverCopy(row,hangingUp=false,stream=null){
+async function deliverCopy(row,hangingUp=false,stream=null,channel=dataConn){
   if(clearingOutbox258)return false;
-  const dc=dataConn,id=row.id.slice(4);
+  const dc=channel,id=row.id.slice(4);
   if(!dc?.open||row.station!==copyScope(voicemailScope())||copyWaiters.has(id))return;
   const pending={dc,row};
   copyWaiters.set(id,pending);
@@ -13370,12 +13482,13 @@ async function retryCopies(){
   }
 }
 async function receiveCopy(dc,f){
-  if(dc!==dataConn||!voicemailScope()||!/^[a-f0-9]{32}$/.test(f.id))return;
+  if((dc!==dataConn&&dc.id270!==f.id)||!voicemailScope()||!/^[a-f0-9]{32}$/.test(f.id))return;
   const {id,action}=f,scope=voicemailScope();
   if(action==='ack'||action==='discard'){
     const p=copyWaiters.get(id);
     if(p?.dc!==dc||p.row.station!==copyScope(scope))return;
     if(p.row.stored)await _vmDeleteStored([p.row],p.row.station);
+    if(active270?.id===id){active270.confirm270(action==='ack');active270=null}
     p.resolve(action==='ack');return;
   }
   if(action==='part'&&f.i===0){
@@ -13408,7 +13521,8 @@ async function receiveCopy(dc,f){
   for(let i=0;i<65&&(_vmRec?.copyId===id||vmSaving);i++)await copySleep(100);
   const key='vm-'+id;
   const existing=(await _vmReadStored(scope)).find(x=>x.id===key);
-  if(!existing||existing.live||existing.recovered){
+  const ticket=rescue270?.id===id&&rescue270.scope===scope?rescue270:null;
+  if((!existing&&!ticket)||existing?.live||existing?.recovered){
     if(!vmSaving&&existing)copyPacket(dc,id,existing.recovered?'ack':'discard');
     return;
   }
@@ -13420,11 +13534,11 @@ async function receiveCopy(dc,f){
      decoded.duration>RADIO.voicemailSeconds+2||!Number.isFinite(f.seconds)||f.seconds<=0||decoded.duration+1.5<f.seconds){copyPacket(dc,id,'discard');return}
   if(scope!==voicemailScope())return;
   let replacement=blob;
-  if(existing.filename.endsWith('.mp3')){
+  if(existing?.filename.endsWith('.mp3')&&!ticket){
     try{replacement=await convertAudioToMp3(blob,b.type)}catch{}
   }
   const ext=/mpeg|mp3/i.test(replacement.type)?'mp3':/mp4/i.test(replacement.type)?'mp4':/ogg/i.test(replacement.type)?'ogg':'webm';
-  const filename=existing.filename.replace(/\.[^.]+$/,'.'+ext);
+  const filename=(existing?.filename||radioFileLabel+"-voicemail-"+new Date(ticket.ts).toISOString().replace(/[:.]/g,"-")+".webm").replace(/\.[^.]+$/,'.'+ext);
   const db=await _vmOpenDb();
   let updated=false;
   try{
@@ -13432,7 +13546,7 @@ async function receiveCopy(dc,f){
       const tx=db.transaction(_VM_DB_STORE,'readwrite'),store=tx.objectStore(_VM_DB_STORE);
       const read=store.get(key);
       read.onsuccess=()=>{
-        const row=read.result;
+        const row=read.result||(ticket&&{id:key,station:scope,ts:ticket.ts,copyId:id,sender240:ticket.sender240});
         if(!row||row.station!==scope||row.live||row.recovered)return;
         store.put({...row,blob:replacement,filename,recovered:true});updated=true;
       };
@@ -13449,9 +13563,12 @@ async function receiveCopy(dc,f){
       });
       URL.revokeObjectURL(old);_vmBoxRender();
     }
+    if(!item){mark226('v'+key,true);await readMailbox(scope)}
     entry('Voicemail restored from caller backup','ok');
   }
+  if(!updated&&!existing&&!(await _vmReadStored(scope)).some(r=>r.id===key&&r.recovered))return;
   copyPacket(dc,id,'ack');
+  if(ticket)rescue270=null;
   if(ending)setTimeout(endIfStillConnected,1800);
 }
 // Keep each recorder's buffers and save work local to its call.
@@ -13567,6 +13684,7 @@ async function _startVoicemail(){
     }catch(e){failure=e;recorder=null}
   }
   if(!recorder)throw failure||Error('No supported voicemail recorder');
+  recorder.ticket270={id:copyId,peer:connection.peer,scope:recordingScope,ts:started,sender240};
   recorder.started=started;recorder.copyId=copyId;_vmRec=recorder;_vmChunks=chunks;_vmActive=true;
   recorder.armStopWatchdog=armStopWatchdog;
   voicemailCameraPark=localStream?_setCameraActive(false,'voicemail recording').catch(e=>entry(e.message,'err')):Promise.resolve();
@@ -16044,11 +16162,15 @@ function _markDownloadInProgress() {
 }
 
 window.addEventListener('pagehide', (ev) => {
+  if(!ev.isTrusted)return;
   if (ev.persisted) return; // page is being cached (bfcache), not closing
   if (Date.now() < _downloadInProgressUntil) return;
   saveSpeechDraft();
   if (!leftPermanently && !peerRefreshing) {
-    try { dcSend({ __control: 'leave', recordStatus: getLoggedOutRecordingStatus() }); } catch(e) {}
+    if(RADIO.rememberCode&&!local223&&linked&&!_outgoingSession&&!_attended&&(_ringing||_vmActive)){
+      try{sessionStorage.setItem(reloadKey269,JSON.stringify({time:Date.now(),code:messageCode,ticket:_vmActive?_vmRec?.ticket270:null}))}catch{}
+    }
+    try { dcSend({ __control: 'pageExit268', recording270:_vmActive?_vmRec?.copyId:null, session268:dataConn?.session268 }); } catch(e) {}
   }
   const code = presenceCode || (MY_ID ? MY_ID.replace(/^alpha-/, '').replace(/-[0-9a-f]{4}$/, '') : '');
   if (code && !leftPermanently) presenceClear('alpha-' + code);
