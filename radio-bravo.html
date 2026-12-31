@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2026-12-31 11:33 UTC | BRAVO V.263 -->
+<!-- DEPLOY TIMESTAMP: 2026-12-31 13:24 UTC | BRAVO V.265 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2714,7 +2714,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.263" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.265" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3402,6 +3402,12 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #qualityDisplay{cursor:pointer;touch-action:manipulation}
 #qualityDisplay:focus-visible{outline:2px solid #81f4dd}
 #quality261{width:min(92vw,380px);box-sizing:border-box;overflow:auto;max-height:92dvh;background:#101d30;color:#edf6ff;border:1px solid #486786;border-radius:14px;padding:12px 18px;font:16px/1.4 system-ui;letter-spacing:normal;text-align:left}
+#quality261.phone264{position:fixed;inset:0;margin:auto;font-size:calc(16px * var(--q264));width:min(94vw,24em);padding:.7em 1em;border-radius:.9em;max-height:94dvh}
+#quality261.phone264 div{padding:.55em 0;gap:.4em}
+#quality261.phone264 div:first-child{padding-top:0}
+#quality261.phone264 button{font-size:1.35em;width:2em;height:2em;border-radius:.4em}
+#quality261.phone264 p{font-size:.875em;margin-top:.6em}
+@media(orientation:landscape){#quality261.phone264 div{padding:.23em 0}#quality261.phone264{padding:.4em 1em;width:min(92vw,29em)}}
 #quality261::backdrop{background:#020916bd}
 #quality261 div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #304763}
 #quality261 div:first-child{font-weight:700;padding-top:0}
@@ -3439,7 +3445,24 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #radio139.max262 #messages139 #chatHead139 #saveChatBtn{margin-left:auto!important}
 #radio139.max262 #messages139 #chatHead139{justify-content:flex-start!important}
 </style>
-</head>
+<style media="screen">.phone265 dialog:is(#speechDict,#queueReview,#storage257,#clear258,#media249,#vmPreview187){
+ zoom:var(--scale265);position:fixed;inset:0;margin:auto;box-sizing:border-box;
+ max-width:var(--width265);max-height:var(--height265);overflow:auto;overscroll-behavior:contain
+}
+.phone265 dialog:is(#media249,#vmPreview187)[open]{display:block}
+.phone265 :is(#list249,#vmList187){max-height:none;overflow:visible}
+.phone265 #helpPanel{align-items:center;padding:0}
+.phone265 #helpPanelInner{width:var(--width265);max-width:600px;max-height:var(--height265);box-sizing:border-box;overflow:auto}
+.phone265 #helpPanelRows{grid-template-columns:minmax(0,1fr)}
+.phone265 #helpPanel .help-btn-bar{flex-wrap:wrap}
+.phone265 :is(#audioUnlockBtn,#fsHint){max-width:var(--width265);white-space:normal;text-align:center}
+.phone265 .backupNotice265{font-size:calc(17px * var(--scale265));padding:5vmin!important}
+.phone265 .app-tooltip{font-size:calc(14px * var(--scale265));max-width:min(82vw,26em)}
+.phone265 #lightbox img{max-width:var(--width265);max-height:var(--height265)}
+.phone265 #helpPanel .help-btn-bar{position:sticky;top:0;background:white;z-index:1}
+.phone265 #helpPanel .help-name{white-space:normal;overflow-wrap:anywhere;flex:0 0 35%}
+.phone265 #helpPanel .help-desc{min-width:0;overflow-wrap:anywhere;font-size:15px}
+</style></head>
 <body>
 
 <div class="session-overlay" id="sessionOverlay">
@@ -4128,7 +4151,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '263'; // login screen shows generated version beside station label
+const VERSION = '265'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -9780,12 +9803,21 @@ function render261(){
  d.querySelector('#loss261').textContent=linked&&percent||'—';
  d.querySelector('#route261').textContent=linked?document.getElementById('routeLabel').textContent:'—';
 }
+function sizeQuality264(){
+ const d=document.getElementById('quality261');
+ if(!d)return;
+ const radio=document.getElementById('radio139');
+ const scale=Number(radio?.style.getPropertyValue('--phoneScale'))||1;
+ const phone=radio&&!document.getElementById('expand262').hidden&&!document.documentElement.classList.contains('is-pi');
+ d.classList.toggle('phone264',!!phone);
+ d.style.setProperty('--q264',phone?scale:1);
+}
 function openQuality261(){
  if(document.getElementById('quality261'))return;
  const d=document.createElement('dialog');d.id='quality261';d.setAttribute('aria-label','Connection quality');
  d.innerHTML='<div>Connection quality<button aria-label="Close connection quality">×</button></div><div>Call signal<strong></strong></div><div>Round-trip latency<b id="latency261"></b></div><div>Incoming audio loss<b id="loss261"></b></div><div>Route<b id="route261"></b></div><p>Updates every 3 seconds during calls. Bars reflect the call connection, not cellular reception. A dash means no measurement is available.</p>';
  d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();
- document.body.append(d);render261();d.showModal();
+ document.body.append(d);sizeQuality264();render261();d.showModal();
 }
 {
  const indicator=document.getElementById('qualityDisplay');
@@ -10242,7 +10274,7 @@ async function leaveSession(limit230=false) { clearRec224(); if(local223)return 
     const notice=document.createElement('div');
     notice.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:2147483647;background:#0a1520;color:white;padding:20px;text-align:center';
     notice.textContent='Call ended. Sending voicemail backup… Keep this tab open.';
-    document.body.appendChild(notice);
+    notice.className='backupNotice265';document.body.appendChild(notice);
     const sent=await Promise.race([backup,copySleep(15000)]);
     copyResult=sent?'Voicemail backup delivered.':'Backup unconfirmed. Reconnect with the same shared code to retry.';
   }
@@ -12256,7 +12288,7 @@ async function writeFiles228(d){
     });
   }finally{db.close()}
 }
-// V.263 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.265 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -12450,7 +12482,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.263: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.265: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -12985,7 +13017,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.263. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.265. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -16799,7 +16831,7 @@ function _startRadioSpeech(text, lang, receivedAt) {
  try{preferred263=localStorage.getItem(sizeKey263)==='1'}catch{}
  function check262(){
    maxBtn.hidden=!(phone262.matches||tallPhone.matches||sidePhone.matches);
-   const on=preferred263&&!maxBtn.hidden&&!chat.hidden;
+   sizeQuality264();const on=preferred263&&!maxBtn.hidden&&!chat.hidden;
    if(shell.classList.contains('max262')!==on)maximize262(on);
  }
  maximize262(false);
@@ -16921,6 +16953,14 @@ function _startRadioSpeech(text, lang, receivedAt) {
    const scale=tallPhone.matches ? innerWidth/390 : sidePhone.matches ? Math.max(innerHeight/390,innerWidth/900) : 1;
    shell.style.setProperty('--height139',Math.round(h)+'px');
    shell.style.setProperty('--phoneScale',scale);
+   const root265=document.documentElement;
+   const phone265=(phone262.matches||tallPhone.matches||sidePhone.matches)&&!root265.classList.contains('is-pi');
+   root265.classList.toggle('phone265',phone265);
+   if(phone265){
+     root265.style.setProperty('--scale265',scale);
+     root265.style.setProperty('--width265',Math.floor(innerWidth*.94/scale)+'px');
+     root265.style.setProperty('--height265',Math.floor(h*.92/scale)+'px');
+   }sizeQuality264();
    shell.style.setProperty('--phoneHeight',Math.floor(h/scale)+'px');
    const vmOverlay=id('vmPickerOverlay');
    if(vmOverlay){
