@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2027-01-01 17:24 UTC | BRAVO V.284 -->
+<!-- DEPLOY TIMESTAMP: 2027-01-01 21:04 UTC | BRAVO V.287 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2714,7 +2714,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.284" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.287" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -3445,7 +3445,7 @@ body.syslog-visible #radio139 #view139{display:none!important}
 #radio139.max262 #messages139 #chatHead139 #saveChatBtn{margin-left:auto!important}
 #radio139.max262 #messages139 #chatHead139{justify-content:flex-start!important}
 </style>
-<style media="screen">.phone265 dialog:is(#speechDict,#queueReview,#storage257,#clear258,#media249,#vmPreview187){
+<style media="screen">.phone265 dialog:is(#power286,#speechDict,#queueReview,#storage257,#clear258,#media249,#vmPreview187){
  zoom:var(--scale265);position:fixed;inset:0;margin:auto;box-sizing:border-box;
  max-width:var(--width265);max-height:var(--height265);overflow:auto;overscroll-behavior:contain
 }
@@ -3473,7 +3473,7 @@ body.syslog-visible #radio139 #view139{display:none!important}
   <div class="session-box">
     <span class="session-title" style="color:#00d4ff;text-shadow:0 0 20px rgba(0,212,255,0.5);">BRAVO <span class="session-version" data-login-version></span></span>
     <label>Shared Code:</label>
-    <input type="text" id="sessionCode" maxlength="8" placeholder="ENTER CODE" autocomplete="off">
+    <input type="text" id="sessionCode" maxlength="32" placeholder="ENTER CODE" autocomplete="off">
     <div class="code-strength" id="codeStrengthHint"></div>
     <div class="session-checks">
       <label class="session-check-item">
@@ -4155,7 +4155,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '284'; // login screen shows generated version beside station label
+const VERSION = '287'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -4240,7 +4240,7 @@ function updateCodeStrength(code) {
   let strength, label;
   if (code.length < 4 || isAllSame || isSequential || isShortDict) {
     strength = 'weak'; label = '⚠ Weak code';
-  } else if (code.length >= 6 && uniqueChars >= 4 && hasDigits && hasLetters) {
+  } else if (code.length >= 16 && uniqueChars >= 8 && hasDigits && hasLetters) {
     strength = 'strong'; label = '✓ Strong code';
   } else {
     strength = 'fair'; label = '~ Fair code';
@@ -4249,18 +4249,126 @@ function updateCodeStrength(code) {
   el.className = 'code-strength ' + strength;
 }
 
-function preRegister(code) {
-  if (_preRegistered && _preRegCode === code) return; // already done for this code
-  cancelPreRegister(); // tear down any prior pre-registration
-  _preRegCode = code;
-  MY_ID     = 'bravo-' + code + '-' + Math.random().toString(16).slice(2, 6);
-  REMOTE_ID = 'alpha-' + code;
-  entry('Pre-registering peer for code ' + code + '…', 'sys');
-  startPresencePolling(code); // write our presence & poll for Alpha
-  startPeer();                // register with PeerJS signalling server
-  _preRegistered = true;
+function makeGuard287(role){
+ const opposite=role==='alpha'?'bravo':'alpha',enc=new TextEncoder();
+ const hex=a=>Array.from(new Uint8Array(a),n=>n.toString(16).padStart(2,'0')).join('');
+ const nonce=()=>hex(crypto.getRandomValues(new Uint8Array(24)));
+ let cached,secret,cert,room,preparing;
+ function credentials(code){
+   if(!code)throw Error('Missing station code');
+   if(secret===code)return cached;
+   secret=code;
+   return cached=(async()=>{
+     const w=crypto.subtle;
+     const base=await w.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+     const key=await w.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode('field-radio-287:'+RADIO.firebaseURL)},base,{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+     const id=hex(await w.sign('HMAC',key,enc.encode('public room 287'))).slice(0,32);
+     return {key,id};
+   })();
+ }
+ async function prepare(code){
+   if(preparing)return false;
+   preparing=true;
+   try{
+     const c=await credentials(code);
+     cert=await RTCPeerConnection.generateCertificate({name:'ECDSA',namedCurve:'P-256',expires:2592000000});
+     room=c.id;
+     return !local223&&!msgBox222.checked&&presenceCode===code;
+   }catch{
+     alert('Secure station verification unavailable. Use HTTPS and a current browser.');
+     return false;
+   }finally{preparing=false}
+ }
+ function address(name){
+   if(!room||!['alpha','bravo'].includes(name))throw Error('Station not ready');
+   return name+'-'+room;
+ }
+ function valid(id,alias){
+   return typeof id==='string'&&new RegExp('^'+opposite+'-'+alias+'(?:-[a-f0-9]{1,4})?$').test(id);
+ }
+ function fp(description){
+   const values=[...new Set(Array.from((description?.sdp||'').matchAll(/^a=fingerprint:([^\r\n]+)/gm),m=>m[1].trim().toLowerCase()))];
+   if(values.length!==1||!/^sha-256 (?:[a-f0-9]{2}:){31}[a-f0-9]{2}$/.test(values[0]))throw Error('Unverified transport');
+   return values[0];
+ }
+ // Both endpoints prove possession on the actual DTLS channel. Bind the
+ // direction, roles, full IDs, recovery scope and both fresh challenges.
+ function verify(dc,owner,code,ready,failed=()=>{}){
+   const purpose=dc.metadata?.rescue270||'radio';
+   const mine=nonce(),local=owner.id,remote=dc.peer;
+   let opened=false,done=false,other,chain=Promise.resolve(),count=0;
+   const timeout=setTimeout(reject,10000);
+   function reject(){
+     if(done)return;
+     done=true;clearTimeout(timeout);
+     try{dc.close()}catch{}
+     failed();
+     entry('Station verification failed or timed out','err');
+   }
+   function start(){
+     if(done||opened)return;
+     opened=true;
+     try{dc.send('A287:'+mine)}catch{reject()}
+   }
+   dc.on('open',start);dc.on('close',reject);dc.on('error',reject);
+   dc.on('data',raw=>{
+     if(done)return;
+     if(++count>3||(raw?.size??raw?.byteLength??raw?.length??999)>128)return reject();
+     chain=chain.then(async()=>{
+       if(done)return;
+       const msg=raw instanceof Blob?await raw.text():typeof raw==='string'?raw:new TextDecoder().decode(raw);
+       if(!opened&&dc.open)start();
+       if(!opened||!dc.open||owner.destroyed)throw Error();
+       const {key,id}=await credentials(code);
+       const mailbox=purpose!=='radio'&&/^vm-[a-f0-9-]{36}$/.test(remote);
+       if(!mailbox&&!valid(remote,id))throw Error();
+       const pc=dc.peerConnection||dc._pc;
+       const here=fp(pc.localDescription),there=fp(pc.remoteDescription);
+       const input=(kind,reverse)=>{
+         const a=[role,local,mine,here],b=[opposite,remote,other,there];
+         return enc.encode(JSON.stringify(['radio287',kind,purpose,...(reverse?[b,a]:[a,b])]));
+       };
+       if(!other){
+         if(!/^A287:[a-f0-9]{48}$/.test(msg)||msg.slice(5)===mine)throw Error();
+         other=msg.slice(5);
+         const proof=await crypto.subtle.sign('HMAC',key,input('proof',false));
+         if(!done)dc.send('P287:'+hex(proof));
+         return;
+       }
+       if(!/^P287:[a-f0-9]{64}$/.test(msg)||!await crypto.subtle.verify('HMAC',key,Uint8Array.from(msg.slice(5).match(/../g),x=>parseInt(x,16)),input('proof',true)))throw Error();
+       if(done||!dc.open||owner.destroyed||owner.id!==local||dc.peer!==remote)return reject();
+       done=true;clearTimeout(timeout);
+       dc.verified287=there;
+       try{ready()}catch(e){dc.close();console.warn('Station setup failed',e)}
+     }).catch(reject);
+   });
+   if(dc.open)start();
+ }
+ function trusted(id){return !!(dataConn?.open&&dataConn.verified287&&dataConn.peer===id&&valid(id,room))}
+ function matches(c,offer=false){
+   if(!trusted(c.peer))return false;
+   try{
+     const d=(c.peerConnection||c._pc)?.remoteDescription||(offer&&c.options?._payload?.sdp);
+     return fp(d)===dataConn.verified287;
+   }catch{return false}
+ }
+ function incoming(c,owner){
+   if(!canRecoverSignal(owner)||linked||local223||!matches(c,true)){
+     c.close();entry('Declined unverified or busy media connection','sys');return false
+   }
+   return true
+ }
+ function wait(){
+   if(trusted(REMOTE_ID))return false;
+   if(dataConn?.open&&dataConn.peer!==REMOTE_ID&&!call){dataConn.close()}
+   if(!pendingDC&&!dataConn)openDataConn();
+   clearTimeout(retryTimer);
+   retryTimer=setTimeout(()=>{if(!linked&&!call&&!leftPermanently&&!local223)dial()},180);
+   return true;
+ }
+ return {prepare,address,verify,matches,incoming,wait,trusted,validTarget:id=>valid(id,room),get certificate(){return cert}};
 }
-
+const gate287=makeGuard287('bravo');
 function cancelPreRegister() {
   if (!_preRegistered) return;
   entry('Pre-registration cancelled (code changed)', 'sys');
@@ -4274,6 +4382,57 @@ function cancelPreRegister() {
   pendingDC = false;
 }
 
+function startup286(key){
+ const read=(k,d)=>{try{return localStorage.getItem(key+k)??d}catch{return d}};
+ let auto=read('auto','1')==='1',awake=read('awake','0')==='1',active=false,lock,pending=false,status;
+ const supported=!!navigator.wakeLock?.request;
+ const report=t=>{if(status)status.textContent=t};
+ const wanted=()=>active&&awake&&document.visibilityState==='visible';
+ async function sync(){
+   if(!supported)return report('Keep Awake requires a supported browser on a secure page.');
+   if(!wanted()){
+     const old=lock;lock=null;
+     if(old)old.release().catch(()=>{});
+     return report(awake?'Keep Awake paused.':'Keep Awake is off.');
+   }
+   if(lock||pending)return;
+   pending=true;report('Requesting screen wake lock…');
+   try{
+     const token=await navigator.wakeLock.request('screen');
+     if(!wanted()){await token.release();return}
+     lock=token;report('Screen wake lock active.');
+     token.addEventListener('release',()=>{
+       if(lock===token){lock=null;report('Device released the lock. Reopen Startup to retry.')}
+     });
+   }catch{report('Keep Awake unavailable. Check device power settings.')}
+   finally{pending=false}
+ }
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pagehide',()=>{const old=lock;lock=null;old?.release().catch(()=>{})});
+ window.addEventListener('pageshow',sync);
+ function bind(button){
+   const d=document.createElement('dialog');
+   d.id='power286';d.setAttribute('aria-labelledby','startupTitle286');
+   d.style.cssText='position:fixed;inset:0;margin:auto;background:#132237;color:white;border:1px solid #49627e;border-radius:12px;width:min(360px,90vw);max-height:var(--height265,90dvh);overflow:auto;padding:16px;box-sizing:border-box;font:16px/1.4 system-ui';
+   d.innerHTML='<form method="dialog"><button aria-label="Close startup settings" style="float:right;padding:6px 12px">×</button><strong id="startupTitle286">Startup &amp; power</strong></form><label><input id="awake286" type="checkbox"> Keep Awake</label><div role="status"></div><label><input id="auto286" type="checkbox"> Auto Start</label><div>Connect after the login countdown on open or reload. Message Only stays offline.</div><div role="alert"></div>';
+   document.body.append(d);status=d.querySelector('[role=status]');
+   for(const label of d.querySelectorAll('label'))label.style.cssText='display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-weight:bold';
+   for(const box of d.querySelectorAll('input')){
+     box.style.cssText='width:22px;height:22px;accent-color:#44dfbe';
+     const power=box.id==='awake286';
+     box.checked=power?awake:auto;
+     if(power&&!supported)box.disabled=true;
+     box.onchange=()=>{
+       if(power){awake=box.checked;sync()}else auto=box.checked;
+       try{localStorage.setItem(key+(power?'awake':'auto'),box.checked?'1':'0')}
+       catch{d.querySelector('[role=alert]').textContent='Setting applies to this page only.'}
+     }
+   }
+   button.onclick=()=>{sync();if(lock)report('Screen wake lock active.');d.showModal()};
+ }
+ return {bind,get auto(){return auto},run(on){active=on;sync()}};
+}
+const startup=startup286('bravo_startup286_');
 const msgBox222=document.getElementById('msgOnly222'),msgKey222='bravo_messageOnly222';
 let local223=false,manual223=false,writing223=0,priorView223,priorMic223;
 try{msgBox222.checked=localStorage.getItem(msgKey222)==='1'}catch{}
@@ -4299,7 +4458,7 @@ function openLocal223(code){
  presenceCode=code;
  try{if(RADIO.rememberCode)localStorage.setItem('bravo_last_code',code)}catch{}
  activateMessageStorage(code);restoreChatQueue(code);
- document.getElementById('sessionOverlay').style.display='none';
+ document.getElementById('sessionOverlay').style.display='none';startup.run(true);
  showLoginBox();
  chat.replaceChildren();
  priorView223=chatUnderlayMode;chatUnderlayMode='local';
@@ -4327,7 +4486,7 @@ async function localMic223(){
  finally{writing223--}
 }
 let ending231=false;
-function ended231(status,detail,done,automatic=false){
+function ended231(status,detail,done,automatic=false){startup.run(false);
  if(ending231)return;
  ending231=true;manual223=true;
  clearInterval(loginTimeoutInterval);clearInterval(_reconnectCountdownTimer);
@@ -4403,13 +4562,15 @@ async function startSession() {
     if (_mixCtx.state === 'suspended') _mixCtx.resume().catch(() => {});
   } catch(e) {}
   if(!await texts243.prepare(code))return;
+  if(!await gate287.prepare(code))return;
+  entry('Firebase station address: '+gate287.address(_VM_STATION.toLowerCase()),'sys');
   activateMessageStorage(code);
   restoreChatQueue(code);
   const usingPreReg = _preRegistered && _preRegCode === code;
   if (!usingPreReg) {
     // Normal path: assign IDs fresh (pre-registration didn't fire or used a different code)
-    MY_ID     = 'bravo-' + code + '-' + Math.random().toString(16).slice(2, 6);
-    REMOTE_ID = 'alpha-' + code;
+    MY_ID     = gate287.address('bravo') + '-' + Math.random().toString(16).slice(2, 6);
+    REMOTE_ID = gate287.address('alpha');
   }
   _preRegistered = false; _preRegCode = ''; // consumed
   // Keep writing our heartbeat for the whole session so Firebase shows us as online
@@ -4437,7 +4598,7 @@ async function startSession() {
   loginDisableAudioFlag = disAudChecked;
   entry('LOGIN: disableVideo=' + disVidChecked + ' disableAudio=' + disAudChecked + ' ' + _loginVersionLabel(), 'sys');
   clearInterval(loginTimeoutInterval);
-  document.getElementById('sessionOverlay').style.display = 'none';
+  document.getElementById('sessionOverlay').style.display = 'none';startup.run(true);
   showLoginBox();
   const _uln = document.getElementById('userLeftNotice'); if (_uln) _uln.classList.remove('visible');
   leftPermanently = false;
@@ -4519,7 +4680,7 @@ async function presenceWrite(myKey) { if(local223)return;
     const code = presenceCode || myKey.split('-').slice(1).join('-');
     const env  = await _encryptPresence(code, { ts: Date.now(), peerId: MY_ID, role: 'bravo' });
     if (leftPermanently) return;
-    await fetchPresence260(FB_URL + '/presence/' + myKey + '.json', {
+    await fetchPresence260(FB_URL + '/presence/' + gate287.address(myKey.split('-')[0]) + '.json', {
       method: 'PUT',
       body: JSON.stringify(env)
     });
@@ -4529,7 +4690,7 @@ async function presenceWrite(myKey) { if(local223)return;
 function presenceClear(myKey) { if(local223)return;
   try {
     if (!myKey) return;
-    fetch(FB_URL + '/presence/' + myKey + '.json', {
+    fetch(FB_URL + '/presence/' + gate287.address(myKey.split('-')[0]) + '.json', {
       method: 'DELETE',
       keepalive: true
     }).catch(() => {});
@@ -4538,7 +4699,7 @@ function presenceClear(myKey) { if(local223)return;
 
 async function presencePoll(partnerKey, myKey) { if(local223)return;
   try {
-    const res = await fetchPresence260(FB_URL + '/presence/' + partnerKey + '.json');
+    const res = await fetchPresence260(FB_URL + '/presence/' + gate287.address(partnerKey.split('-')[0]) + '.json');
     const env = await res.json();
     const code = presenceCode || myKey.split('-').slice(1).join('-');
     const data = env ? await _decryptPresence(code, env) : null;
@@ -4894,7 +5055,7 @@ function showReconnecting(secs) {
     }
   }, 1000);
 }
-function cancelReconnect() { reset281();
+function cancelReconnect() { startup.run(false); reset281();
   clearInterval(_reconnectCountdownTimer);
   document.getElementById('reconnectOverlay').classList.remove('active');
   document.getElementById('sessionOverlay').style.display = 'flex';
@@ -4909,7 +5070,7 @@ function showLoginBox() {
 // ── 10-second auto-login countdown ───────────────────────────
 let loginTimeoutInterval;
 let loginSecsLeft = RADIO.loginSeconds;
-function startLoginTimeout() { if(manual223||msgBox222.checked)return;
+function startLoginTimeout() { if(!startup.auto||manual223||msgBox222.checked)return;
   clearInterval(loginTimeoutInterval);  // prevent double-interval from stale saved HTML
   const login = document.getElementById('sessionOverlay');
   if (RADIO.loginSeconds <= 0 || !login || login.style.display === 'none') return;
@@ -4938,8 +5099,9 @@ try {
     history.replaceState(history.state,'',url.href);
   }
 } catch {}
-function _markRefreshReload() {
+function _markRefreshReload(userRequest) {
   try {
+    sessionStorage.setItem('explicit286/'+location.pathname,userRequest?'1':'0');
     sessionStorage.setItem('fieldRadioRefreshing', '1');
     sessionStorage.setItem('fieldRadioRefreshRole', _currentRefreshRole());
   } catch(e) {}
@@ -4976,7 +5138,7 @@ function forget272(t){
 }
 window.addEventListener('DOMContentLoaded',async()=>{
  const code=()=>document.getElementById('sessionCode').value.trim().toUpperCase();
- const idle=()=>RADIO.rememberCode&&!manual223&&!local223&&!msgBox222.checked&&!_loginTimeoutStarted&&!rescue270&&!messageCode&&code()&&document.getElementById('sessionOverlay').style.display!=='none';
+ const idle=()=>startup.auto&&RADIO.rememberCode&&!manual223&&!local223&&!msgBox222.checked&&!_loginTimeoutStarted&&!rescue270&&!messageCode&&code()&&document.getElementById('sessionOverlay').style.display!=='none';
  if(!idle())return;
  try{
    const scope=_VM_STATION+':'+code(),ticket=await ticketDB272(scope);
@@ -5011,7 +5173,7 @@ let _loginTimeoutStarted = false;
   try {
     const resume269=JSON.parse(sessionStorage.getItem(reloadKey269)||'null');
     if(!resume269?.ticket)sessionStorage.removeItem(reloadKey269);
-    if(resume269 && performance.getEntriesByType('navigation')[0]?.type==='reload' &&
+    if(startup.auto && resume269 && performance.getEntriesByType('navigation')[0]?.type==='reload' &&
        RADIO.rememberCode && !manual223 && !msgBox222.checked &&
        (resume269.ticket||Date.now()-resume269.time<RADIO.refreshLockSeconds*1000) &&
        resume269.code && resume269.code===document.getElementById('sessionCode').value.trim().toUpperCase()){
@@ -5025,7 +5187,9 @@ let _loginTimeoutStarted = false;
     if(resume269?.ticket&&!rescue270)sessionStorage.removeItem(reloadKey269);
     if (sessionStorage.getItem('fieldRadioRefreshing') === '1') {
       sessionStorage.removeItem('fieldRadioRefreshing');
-      if (!RADIO.rememberCode) { sessionStorage.removeItem('fieldRadioRefreshRole'); return; }
+      const explicit=sessionStorage.getItem('explicit286/'+location.pathname)==='1';
+      sessionStorage.removeItem('explicit286/'+location.pathname);
+      if ((!startup.auto&&!explicit)||manual223||msgBox222.checked||!RADIO.rememberCode) { sessionStorage.removeItem('fieldRadioRefreshRole'); return; }
       _refreshResumeRole = sessionStorage.getItem('fieldRadioRefreshRole') || null;
       sessionStorage.removeItem('fieldRadioRefreshRole');
       if (_refreshResumeRole === 'answerer') _refreshRoleLockUntil = Date.now() + RADIO.refreshLockSeconds * 1000;
@@ -8635,9 +8799,9 @@ function _refreshRemoteId(){
 }
 async function readRemote280(read) {
   try {
-    const _code = MY_ID ? MY_ID.replace(/^bravo-/, '').replace(/-[0-9a-f]{4}$/, '') : '';
+    const _code = messageCode;
     if (!_code) return;
-    const _r = await fetchPresence260(FB_URL + '/presence/alpha-' + _code + '.json?cb=' + Date.now(), { cache: 'no-store' });
+    const _r = await fetchPresence260(FB_URL + '/presence/' + gate287.address('alpha') + '.json?cb=' + Date.now(), { cache: 'no-store' });
     const _env = await _r.json();
     const _d = _env ? await _decryptPresence(_code, _env) : null;
     if(remoteRead280!==read||read.id!==MY_ID||read.owner!==peer)return;
@@ -8785,6 +8949,7 @@ function dial() { if(local223)return;
     startPeer();
     return;
   }
+  if(gate287.wait())return;
   entry('Calling Alpha…', 'info');
   stopQualityPolling();
   updateRouteLabel('Checking', radioText('Waiting for Alpha media connection'));
@@ -8797,7 +8962,7 @@ function dial() { if(local223)return;
     updateLocalVideoState();
     sendVideoState();
   }
-  const _cs = getCallStream({ video: 'standby', screening:!!interrupted281() });
+  const _cs = getCallStream({ video: 'standby', screening:true });
   const c = peer.call(REMOTE_ID, _cs);
   attachCall(c, true);
   checkOffer282();
@@ -8814,6 +8979,7 @@ function dial() { if(local223)return;
 }
 
 function _answerInboundAlphaCall(incoming, waitedMs) {
+  if(!gate287.matches(incoming,true)||leftPermanently||linked){incoming.close();return}
   waitedMs = waitedMs || 0;
   if (!localStream) {
     if (waitedMs === 0) entry('Inbound call received — waiting for receiver media', 'sys');
@@ -9096,7 +9262,7 @@ function startPeer() { if(local223)return;
   clearTimeout(signalRetry);signalRetry=null;
   peer = new Peer(MY_ID, {
     ...RADIO.peer,
-    config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 0 }
+    config: { certificates:[gate287.certificate], iceServers: ICE_SERVERS, iceCandidatePoolSize: 0 }
     // iceCandidatePoolSize: 0 — TURN servers are NOT contacted speculatively.
     // Relay candidates are only gathered after a direct path fails (see relay
     // escalation in attachCall), avoiding unnecessary TURN load on every dial.
@@ -9123,6 +9289,13 @@ function startPeer() { if(local223)return;
   });
 
   peer.on('connection', dc => {
+    if(!canRecoverSignal(registration)||local223||!messageCode||!gate287.validTarget(dc.peer)){dc.close();return}
+    gate287.verify(dc,registration,messageCode,()=>{
+      if(!canRecoverSignal(registration)||local223||(call&&call.peer!==dc.peer)){dc.close();return}
+      verifiedInbound287(dc);
+    });
+  });
+  function verifiedInbound287(dc){
     if(dc.metadata?.rescue270){
       if(peer===registration&&accept270(dc))return;
       dc.close();return;
@@ -9138,9 +9311,10 @@ function startPeer() { if(local223)return;
       entry('Inbound data channel from Alpha', 'sys');
     }
     attachDataConn(dc);
-  });
+  }
 
   peer.on('call', incoming => {
+    if(!gate287.incoming(incoming,registration))return;
     if(!canRecoverSignal(registration)){incoming.close();return}
     entry('Inbound call from Alpha', 'info');
     incoming._presenceConfirmed = true;
@@ -9168,7 +9342,7 @@ function startPeer() { if(local223)return;
       // Ghost session holds OUR id. Pick a new suffix and retry in 500ms.
       // presenceWrite will publish the new peerId so ALPHA dials correctly.
       const _code = MY_ID.replace(/^bravo-/, '').replace(/-[0-9a-f]{4}$/, '');
-      MY_ID = 'bravo-' + _code + '-' + Math.random().toString(16).slice(2, 6);
+      MY_ID = gate287.address('bravo') + '-' + Math.random().toString(16).slice(2, 6);
       entry('ID taken — retrying with new ID: ' + MY_ID, 'sys');
       _peerDestroyPending = true;
       const _stale = peer; peer = null;
@@ -9220,15 +9394,17 @@ function attachDataConn(dc) {
     }
     flushChatMessages();
   }
-  dc.on('open', onDcOpen);
+  if(!dc.verified287||!dc.open){dc.close();return}
   // Android/WebView fallback: 'open' sometimes fires before the handler is attached
-  if (dc.open) { setTimeout(onDcOpen, 0); }
+  onDcOpen();
   dc.on('data', async msg => {
+    if(dc!==dataConn||!dc.verified287||!dc.open)return;
     const receivedAt = performance.now();
     if (msg instanceof Blob) {
       try { msg = await msg.text(); }
       catch(e) { entry('Could not decode Blob chat packet: ' + e.message, 'err'); return; }
     }
+    if(dc!==dataConn||!dc.open)return;
     const decoded = dcDecode(msg);
     if (!decoded) return;
     const { text, obj } = decoded;
@@ -9609,7 +9785,7 @@ function dcSend(payload) {
   if(payload?.__control==='liveSession'||(payload?.__control==='answeringMode'&&payload.active===false))remember281();
 }
 
-// V.284: the two open pages remember their own half of an attended session.
+// V.287: the two open pages remember their own half of an attended session.
 // Never store this state in presence, browser storage or a new page.
 let live281=null;
 function reset281(){live281=null}
@@ -9644,7 +9820,7 @@ function checkOffer282(){
   if(!eligible()||original.checked282||original.retry282)return;
   original.checked282=true;
   setTimeout(()=>{
-    if(!eligible())return;
+    if(!eligible()||!gate287.trusted(original.peer))return;
     const pc=original.peerConnection||original._pc;
     if(!pc||pc.remoteDescription||pc.iceConnectionState!=='new'||pc.signalingState!=='have-local-offer')return;
     let replacement;
@@ -9685,7 +9861,7 @@ function sendStationHello() {
 function acceptStationHello(frame, expectedStation) {
   const remoteId = call && call.peer ? String(call.peer) : '';
   const peerId = frame && frame.peerId ? String(frame.peerId) : '';
-  if (!frame || frame.station !== expectedStation || (remoteId && peerId && peerId !== remoteId)) {
+  if (!frame || !gate287.trusted(peerId) || frame.station !== expectedStation || (remoteId && peerId && peerId !== remoteId)) {
     entry('Blocked station hello mismatch from ' + ((frame && frame.station) || 'unknown') + ' / ' + (peerId || 'no-peer'), 'err');
     if (call) { try { call.close(); } catch(e) {} }
     if (dataConn) { try { dataConn.close(); } catch(e) {} }
@@ -9790,7 +9966,11 @@ function openDataConn() { if(local223||active270?.exit270||leftPermanently)retur
   pendingDC = true;
   entry('Opening data channel to Alpha…', 'sys');
   const dc = peer.connect(REMOTE_ID, { reliable: true, serialization: 'raw' });
-  attachDataConn(dc);
+  const owner287=peer;
+  gate287.verify(dc,owner287,messageCode,()=>{
+    if(!canRecoverSignal(owner287)||local223||dataConn||dc.peer!==REMOTE_ID||!pendingDC){dc.close();return}
+    attachDataConn(dc);
+  },()=>{if(owner287===peer&&!dataConn)pendingDC=false});
   clearTimeout(_dcWatchdog);
   _dcWatchdog = setTimeout(() => {
     if (!dataConn && pendingDC) {
@@ -10114,6 +10294,7 @@ function sendVideoState() {
 }
 
 function markLinked() {
+  if(!call?.bound287||!gate287.matches(call))return;
   if (linked) return;
   if(interrupted281()&&(!dataConn?.open||!dataConn.remote268||dataConn.peer!==call?.peer))return;
   if (!_remoteHelloOk) {
@@ -10209,7 +10390,17 @@ function guardCall217(c){
 function attachCall(c, outgoing = false) {
   _outgoingSession = outgoing;
   call = c; guardCall217(c);
-  _remoteHelloOk = interrupted281()?!!(dataConn?.open&&dataConn.remote268&&dataConn.peer===c.peer):!!c._presenceConfirmed;
+  const signal287=c.peerConnection||c._pc;
+  if(signal287){
+    const validate=()=>{
+      if(call!==c||!signal287.remoteDescription||c.bound287)return;
+      if(!gate287.matches(c)){c.close();return}
+      c.bound287=true;
+    };
+    signal287.addEventListener('signalingstatechange',validate);
+    validate();
+  }
+  _remoteHelloOk = !!(gate287.trusted(c.peer)&&dataConn.remote268);
   if (_remoteHelloOk) entry('Station gate satisfied by confirmed inbound Alpha call', 'sys');
 
   // Safety net: hook ontrack directly in case PeerJS 'stream' event doesn't fire
@@ -10319,6 +10510,7 @@ function attachCall(c, outgoing = false) {
       entry('DIAG: signaling → ' + pc.signalingState, 'sys');
     });
     pc.addEventListener('track', ev => {
+      if(!gate287.matches(c))return;
       if(call!==c)return;
       entry('DIAG: track received kind=' + ev.track.kind, 'sys');
       // Diagnostic: detect if the incoming track is actually one of our own
@@ -10360,6 +10552,7 @@ function attachCall(c, outgoing = false) {
   else { setTimeout(_pcReady, 0); }
 
   c.on('stream', stream => {
+    if(!gate287.matches(c))return;
       if(call!==c)return;
     const remoteAudio = document.getElementById('remoteAudio');
     if (remoteAudio.srcObject !== stream) remoteAudio.srcObject = stream;
@@ -10582,7 +10775,7 @@ function formatLoggedOutRecordingText(status) {
     .replace(/\bVoicemail:\s*(?:recording|saving)\b/gi, 'Voicemail recorded');
 }
 
-function _doLeave(limit230=false) { clearRec224();clearRecovery271(rescue270);
+function _doLeave(limit230=false) { startup.run(false); clearRec224();clearRecovery271(rescue270);
   _stopRing();
   _stopVoicemail();
   const recordStatus = getLoggedOutRecordingStatus();
@@ -12491,7 +12684,7 @@ async function writeFiles228(d){
     });
   }finally{db.close()}
 }
-// V.284 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.287 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -12686,7 +12879,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.284: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.287: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -13222,7 +13415,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.284. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.287. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -13248,6 +13441,10 @@ function listen273(row,scope){
  owner.on('call',c=>c.close());
  owner.on('connection',dc=>{
    if(dc.metadata?.rescue270!==id||scope273()!==scope){dc.close();return}
+   gate287.verify(dc,owner,scope.slice(scope.indexOf(':')+1),()=>verifiedCopy287(dc));
+ });
+ function verifiedCopy287(dc){
+   if(dc.metadata?.rescue270!==id||scope273()!==scope){dc.close();return}
    dc.id270=id;dc.scope273=scope;
    dc.on('error',()=>dc.close());
    dc.on('data',raw=>{
@@ -13263,7 +13460,7 @@ function listen273(row,scope){
    }
    dc.on('open',()=>pump().catch(copyError));
    if(dc.open)pump().catch(copyError);
- });
+ }
 }
 let checking273=false;
 async function pending273(){
@@ -13311,7 +13508,7 @@ function accept270(dc){
      await copySleep(800);
    }
  }
- dc.on('open',()=>send().catch(copyError));
+ if(dc.open)send().catch(copyError);
  return true;
 }
 function endRecoveredClock276(ticket){
@@ -13331,7 +13528,11 @@ function request270(){
    let dc;
    // A fresh reload always checks the live caller first within the recording window.
    const withinLimit277=Date.now()<ticket.ts+1000*(ticket.limit276||RADIO.voicemailSeconds);
-   const target=(!ticket.address273||(withinLimit277&&attempts273++%2===0))?ticket.peer:ticket.address273;
+   let target=(!ticket.address273||(withinLimit277&&attempts273++%2===0))?ticket.peer:ticket.address273;
+   if(!/^vm-[a-f0-9-]{36}$/.test(target)&&!gate287.validTarget(target)){
+     if(!/^vm-[a-f0-9-]{36}$/.test(ticket.address273||''))return;
+     target=ticket.address273;
+   }
    try{dc=peer.connect(target,{reliable:true,serialization:'raw',metadata:{rescue270:ticket.id}})}
    catch{setTimeout(attempt,1500);return}
    dc.id270=ticket.id;
@@ -13341,9 +13542,10 @@ function request270(){
      try{dc.close()}catch{}
      setTimeout(attempt,Math.min(60000,1200*Math.pow(2,Math.min(6,failures274++))));
    }
-   dc.on('open',()=>{failures274=0});dc.on('close',again);dc.on('error',again);
+   gate287.verify(dc,peer,messageCode,()=>{failures274=0},again);dc.on('close',again);dc.on('error',again);
    setTimeout(()=>{if(!dc.open)again()},8000);
    dc.on('data',raw=>{
+     if(!dc.verified287||ticket!==rescue270||ticket.scope!==voicemailScope())return;
      queue=queue.then(async()=>{
        const f=dcDecode(raw)?.obj;
        if(f?.__control!=='vmCopy'||f.id!==ticket.id)return;
@@ -15000,6 +15202,7 @@ function _ensureMixContext() {
 }
 
 async function _setCallAudioTrack(track) {
+  if(!call?.bound287)return;
   try {
     // Only strip WebRTC-level audio processing when system-audio capture is
     // mixed in — that's the case where Chrome's AGC re-adaptation causes
@@ -15261,7 +15464,7 @@ async function reconnect228(remote){
     peerRefreshing=true;
     button.textContent='Reconnecting…';
     await copySleep(remote?100:500);
-    _markRefreshReload();
+    _markRefreshReload(!remote);
     if(web)location.replace(url.href);
     else location.reload();
   }catch(error){
@@ -15826,6 +16029,12 @@ function installQuietFilter284(ctx,source,target){
         this.k=[260,550,1100,2200,4300,7500].map(f=>1-Math.exp(-2*Math.PI*f/sampleRate));
         this.low=new Float64Array(6);
         this.power=new Float64Array(7);
+        // Gentle downward expansion relative to recent speech, never a mute.
+        this.level=0;
+        this.reference=0;
+        this.focus=1;
+        this.decay=Math.exp(-1/(sampleRate*3));
+        this.open=1-Math.exp(-1/(sampleRate*.00065));
         this.floor=new Float64Array(7).fill(1e-7);
         this.gain=new Float64Array(7).fill(1);
         this.attack=1-Math.exp(-1/(sampleRate*.002));
@@ -15849,7 +16058,15 @@ function installQuietFilter284(ctx,source,target){
             this.gain[j]+=(wanted-this.gain[j])*(wanted>this.gain[j]?this.attack:this.release);
             sum+=band*this.gain[j];
           }
-          y[i]=sum;
+          this.level+=(x[i]*x[i]-this.level)*this.attack;
+          this.reference=Math.min(.0016,Math.max(this.reference*this.decay,this.level));
+          // Back off on sustained louder sounds. Let consonants open the
+          // whole band quickly, then ease down through pauses.
+          const relative=this.level/(this.reference+1e-12);
+          const strength=Math.min(1,relative*11);
+          const desired=.55+.45*strength*(2-strength);
+          this.focus+=(desired-this.focus)*(desired>this.focus?this.open:this.release);
+          y[i]=sum*this.focus;
         }
         return true;
       }
@@ -16040,6 +16257,7 @@ function applyZoom(val, channel) {
 // Mix-aware: if the mix is active we leave the mix track in place and only
 // adjust _mixMicGain; we never blindly restore realAudioTrack over the mix.
 function applyMuteToSenders() {
+  if(!call?.bound287)return;
   try {
     const pc = call && (call.peerConnection || call._pc);
     const sender = pc && pc.getSenders().find(s => s.track && s.track.kind === 'audio');
@@ -17048,7 +17266,8 @@ function _startRadioSpeech(text, lang, receivedAt) {
  });
  review.addEventListener('close',()=>{id('queueRows').replaceChildren();flushChatMessages()});
  move(bar,'chatVideoViewBtn','miniChatBtn','fsChatBtn');
- const setup=make(stage,'aside','setup139','<div class="head139">Setup &amp; devices<button id="storageOpen257">Storage</button><button id="collapse139" aria-label="Close setup" title="Close setup">×</button></div>');
+ const setup=make(stage,'aside','setup139','<div class="head139">Setup<button id="startup286" style="font-size:13px;padding:4px 6px">Startup</button><button id="storageOpen257">Storage</button><button id="collapse139" aria-label="Close setup" title="Close setup">×</button></div>');
+ startup.bind(id('startup286'));
  id('storageOpen257').onclick=openStorage257;
  const devices=make(setup,'div','devices139');
  move(devices,'flipWrapChat','micInputSelect');
