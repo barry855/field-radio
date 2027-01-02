@@ -1,6 +1,6 @@
 
 
-<!-- DEPLOY TIMESTAMP: 2027-01-01 21:04 UTC | BRAVO V.287 -->
+<!-- DEPLOY TIMESTAMP: 2027-01-02 10:00 UTC | BRAVO V.291 -->
 <!DOCTYPE html>
 <!-- Field Radio v6 — BRAVO -->
 <html lang="en" translate="no"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -2714,7 +2714,7 @@ header.screening-call #ownerLiveBtn {
 #radio139 :is(button,select,input,textarea,.logo,.statusbar,.video-label,.gain-label,.gain-val,.sbr-label){font-family:inherit;letter-spacing:normal;text-shadow:none}
 #radio139 header{background:#111925;border:0;border-bottom:1px solid var(--rim);border-radius:0;display:flex;align-items:center;flex:0 0 auto!important;padding:11px 20px!important;gap:18px;min-height:60px;height:auto;max-height:none;flex-wrap:wrap;z-index:65}
 #radio139 .logo{font-size:19px;color:var(--accent)!important;overflow-wrap:anywhere;max-width:40%;white-space:normal;line-height:1.1}
-#radio139 .logo:before{content:"FIELD RADIO   /   V.287" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
+#radio139 .logo:before{content:"FIELD RADIO   /   V.291" attr(data-code-label);display:block;font-size:10px;color:var(--soft);font-weight:500;letter-spacing:1px;margin-bottom:4px}
 #radio139 .statusbar,#radio139 .header-right-btns{display:flex;align-items:center;flex:0 1 auto;gap:7px;min-width:0;width:auto;margin:0;flex-wrap:wrap}
 #radio139 .header-right-btns{margin-left:auto;justify-content:flex-end}
 #radio139 .statusbar>div:not(.user-left-notice){padding:6px 9px;border-radius:20px;background:#202d40;font-size:12px;letter-spacing:0;color:#c6d7eb}
@@ -4155,7 +4155,7 @@ for (const suffix of ['', 'Chat']) {
   if (slider) slider.value = RADIO.speakerPercent * 0.03;
   if (value) value.textContent = RADIO.speakerPercent + '%';
 }
-const VERSION = '287'; // login screen shows generated version beside station label
+const VERSION = '291'; // login screen shows generated version beside station label
 
 function _loginVersionLabel() {
   const match = String(VERSION).match(/^(\d+(?:\.\d+){0,2})/);
@@ -5203,8 +5203,10 @@ let _loginTimeoutStarted = false;
   } catch(e) {}
 })();
 
-// Auto-login countdown only runs after a refresh (code pre-filled from localStorage).
-// On a fresh open there is no code to auto-connect with, so don't start the timer.
+// Use the same automatic login path as Alpha, including a remembered workspace.
+if (!_loginTimeoutStarted && document.getElementById('sessionOverlay').style.display !== 'none') {
+  startLoginTimeout();
+}
 
 // 'input' + 'keyup' + 'change' — covers older Android WebViews where 'input' can be silent
 (function() {
@@ -5739,8 +5741,8 @@ function syncChatMiniOverlay() {
 }
 
 function clearLocalChatDisplayForTakeover() {
-  const chatEl = document.getElementById('chat');
-  if (chatEl) chatEl.innerHTML = '';
+  // A verified channel can deliver queued bubbles before the owner goes live.
+  _vmCountdownNoticeEl?.remove();
   _vmCountdownNoticeEl = null;
   ttsStopAll();
   morseStopAll();
@@ -6421,6 +6423,46 @@ function _toggleLock(wrap) {
   }
 }
 
+// One set of handlers for incoming, outgoing and restored messages.
+function bubble291(e){
+ const wrap=e.target.closest?.('[data-text291]');
+ return wrap&&chat.contains(wrap)?wrap:null;
+}
+chat.addEventListener('mouseover',e=>{
+ const wrap=bubble291(e);if(wrap&&!wrap.contains(e.relatedTarget))_peekOrig(wrap);
+});
+chat.addEventListener('mouseout',e=>{
+ const wrap=bubble291(e);if(wrap&&!wrap.contains(e.relatedTarget))_hidePeek(wrap);
+});
+chat.addEventListener('pointerdown',e=>{
+ const wrap=bubble291(e);if(wrap&&e.pointerType!=='mouse')_togglePeek(wrap);
+});
+chat.addEventListener('click',e=>{
+ const wrap=bubble291(e);if(!wrap)return;
+ if(e.target.closest('.bubble-delete-btn')){e.stopPropagation();deleteBubble(wrap.dataset.ts,true);return}
+ const copyBtn=e.target.closest('.bubble-copy-btn');
+ if(!copyBtn){_toggleLock(wrap);return}
+    e.stopPropagation();
+    const msgDiv = wrap.querySelector('.msg-text');
+    const origText = wrap.dataset.orig || '';
+    const translatedText = msgDiv ? (msgDiv.innerText || msgDiv.textContent) : '';
+    let toCopy = translatedText;
+    if (origText && origText !== translatedText) {
+      toCopy = translatedText + '\n[Original: ' + origText + ']';
+    }
+    navigator.clipboard.writeText(toCopy).then(() => {
+      copyBtn.textContent = '✓';
+      copyBtn.classList.add('copied');
+      setTimeout(() => { copyBtn.textContent = '+'; copyBtn.classList.remove('copied'); }, 1400);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = toCopy; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      copyBtn.textContent = '✓'; copyBtn.classList.add('copied');
+      setTimeout(() => { copyBtn.textContent = '+'; copyBtn.classList.remove('copied'); }, 1400);
+    });
+});
 function addBubble(text, mine, ts, save = true, restoredStatus = null, orig = null, isCw = false, sender240) {
   // Final rendering guard for Pi/PeerJS serialization variants. Signalling is
   // never user chat and must not be displayed or written into chat history.
@@ -6489,48 +6531,20 @@ function addBubble(text, mine, ts, save = true, restoredStatus = null, orig = nu
   copyBtn.className = 'bubble-copy-btn';
   copyBtn.title = 'Copy message (+ translation)';
   copyBtn.textContent = '+';
-  copyBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const msgDiv = wrap.querySelector('.msg-text');
-    const origText = wrap.dataset.orig || '';
-    const translatedText = msgDiv ? (msgDiv.innerText || msgDiv.textContent) : '';
-    let toCopy = translatedText;
-    if (origText && origText !== translatedText) {
-      toCopy = translatedText + '\n[Original: ' + origText + ']';
-    }
-    navigator.clipboard.writeText(toCopy).then(() => {
-      copyBtn.textContent = '✓';
-      copyBtn.classList.add('copied');
-      setTimeout(() => { copyBtn.textContent = '+'; copyBtn.classList.remove('copied'); }, 1400);
-    }).catch(() => {
-      const ta = document.createElement('textarea');
-      ta.value = toCopy; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
-      document.body.removeChild(ta);
-      copyBtn.textContent = '✓'; copyBtn.classList.add('copied');
-      setTimeout(() => { copyBtn.textContent = '+'; copyBtn.classList.remove('copied'); }, 1400);
-    });
-  });
   wrap.appendChild(copyBtn);
   // Delete (X) button — removes this bubble on both sides
   const delBtn = document.createElement('button');
   delBtn.className = 'bubble-delete-btn';
   delBtn.title = 'Delete message (for both sides)';
   delBtn.textContent = '✕';
-  delBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    deleteBubble(wrap.dataset.ts, true);
-  });
+
   wrap.appendChild(delBtn);
   wrap.appendChild(who);
   wrap.appendChild(msg);
   wrap.appendChild(origPeek);
   wrap.appendChild(time);
   // Show original text on hover (desktop) or tap (mobile); click to lock open for copying
-  wrap.addEventListener('mouseenter', () => _peekOrig(wrap));
-  wrap.addEventListener('mouseleave', () => _hidePeek(wrap));
-  wrap.addEventListener('click', () => _toggleLock(wrap));
-  wrap.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') _togglePeek(wrap); });
+  wrap.dataset.text291='1';
   chat.appendChild(wrap);
   if(!mine)observe226(wrap);
   if (!mine && save) chat.dispatchEvent(new Event('radio-incoming'));
@@ -8395,7 +8409,11 @@ function _saveCameraLabel(label) {
   try { localStorage.setItem('bravo_camera_label', label); } catch(e) {}
 }
 
+let previewEvents291;
 function attachAndStartLocalPreview(stream) {
+  previewEvents291?.abort();
+  previewEvents291=new AbortController();
+  const signal=previewEvents291.signal;
   const video = document.getElementById('localVideo');
   if (!video) return;
   video.muted = true;
@@ -8408,11 +8426,11 @@ function attachAndStartLocalPreview(stream) {
     if (attempt && attempt.catch) attempt.catch(() => {});
   };
   if (video.readyState >= 1) start();
-  else video.addEventListener('loadedmetadata', start, { once: true });
+  else video.addEventListener('loadedmetadata', start, { once: true, signal });
   requestAnimationFrame(start);
   setTimeout(start, 250);
   ['pointerdown', 'touchstart', 'keydown'].forEach(type =>
-    window.addEventListener(type, start, { once: true, passive: true })
+    window.addEventListener(type, start, { once: true, passive: true, signal })
   );
 }
 
@@ -8853,10 +8871,10 @@ async function readRemote280(read) {
         REMOTE_ID = _d.peerId;
         // If Alpha restarted while Bravo was calling its answering machine,
         // discard the obsolete negotiation; the role poll below redials now.
-        if (call && previousRemoteId) {
+        if (call && previousRemoteId && call.peer !== _d.peerId) {
           entry('ALPHA peer ID changed during connection - replacing stale call immediately', 'sys');
           try { call.off('close'); call.off('error'); call.close(); } catch(e) {}
-          call = null;
+          release291(call); call = null;
           if (dataConn) { try { dataConn.close(); } catch(e) {} dataConn = null; }
           pendingDC = false;
           clearTimeout(_dialWatchdogTimer); _dialWatchdogTimer = null;
@@ -8937,7 +8955,7 @@ function dial() { if(local223)return;
   }
   if (call) {
     try { call.off('close', onDrop); call.close(); } catch(e) {}
-    call = null;
+    release291(call); call = null;
   }
   // Rebuild peer before dialling if stale so ICE offer is always fresh
   const peerReady = peer && !peer.destroyed && peer.open;
@@ -9007,7 +9025,7 @@ function _answerInboundAlphaCall(incoming, waitedMs) {
   clearInterval(_alphaRolePollTimer); _alphaRolePollTimer = null;
   if (call) {
     try { call.off('close'); call.off('error'); call.close(); } catch(e) {}
-    call = null;
+    release291(call); call = null;
   }
   const wasLinked = linked;
   linked = false;
@@ -9073,7 +9091,7 @@ async function recoverMic260(owner,raw){
  try{
    await switchMicrophone(id,()=>call===owner&&localStream===stream&&micAllowed260()&&(_micRawTrack||realAudioTrack)===raw);
    if(call===owner&&micAllowed260()&&(_micRawTrack||realAudioTrack)?.readyState==='live'){
-     liveAudio229();entry('Microphone capture restored','ok');
+     liveAudio229();entry('Microphone capture restored','ok');note290('Microphone restored');
    }
  }finally{micBusy260=false}
 }
@@ -9166,7 +9184,7 @@ function supervise260(){
      try{dcSend({__control:'check260'})}catch{}
    }
    if(now-h.reply<25000||now-h.since<25000)return;
-   entry('Data channel stalled; keeping media and reopening data','sys');
+   note290('Stalled data channel detected');entry('Data channel stalled; keeping media and reopening data','sys');
    dataConn=null;pendingDC=false;h.dc=null;
    try{dc.close()}catch{}
  }else if(dc&&now-h.missing>15000){
@@ -9413,7 +9431,7 @@ function attachDataConn(dc) {
       if(f.__control==='check260'||f.__control==='reply260'){
         if(dc===dataConn&&dc.open){
           if(f.__control==='check260'){try{dcSend({__control:'reply260'})}catch{}}
-          else dc.pong260=performance.now();
+          else {dc.pong260=performance.now();if(dc.verified287)contact290()}
         }
         return;
       }
@@ -9642,6 +9660,8 @@ function attachDataConn(dc) {
     }
   });
   dc.on('close', () => {
+    clearTimeout(dc.timer289);
+    for(const pending of copyWaiters.values())if(pending.dc===dc)pending.resolve?.(false);
     if(textJob?.dc===dc)textJob.resolve(false);
     if(sfSending?.dc===dc){sfSending.resolve?.(false);sfSending.offset?.(-1)}
     dc.voiceScope=null;outRefresh();
@@ -9785,7 +9805,7 @@ function dcSend(payload) {
   if(payload?.__control==='liveSession'||(payload?.__control==='answeringMode'&&payload.active===false))remember281();
 }
 
-// V.287: the two open pages remember their own half of an attended session.
+// V.291: the two open pages remember their own half of an attended session.
 // Never store this state in presence, browser storage or a new page.
 let live281=null;
 function reset281(){live281=null}
@@ -10100,6 +10120,7 @@ function startQualityPolling(){
      const stats=await Promise.race([pc.getStats(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Stats timeout')),5000)})]);
      if(token!==generation261||owner!==call||!linked)return;
      mediaHealth260(pc,stats);
+     frames290(pc,stats);
      if(owner!==call||!linked)return;
      updateConnectionRoute(stats);updateQuality(...metrics261(stats));
    }catch{
@@ -10192,12 +10213,128 @@ function sizeQuality264(){
  d.classList.toggle('phone264',!!phone);
  d.style.setProperty('--q264',phone?scale:1);
 }
+const health290={events:[],peak:0,contact:0,key:'',next:0};
+function note290(text){
+ const events=health290.events;
+ events.unshift(new Date().toLocaleTimeString()+'  '+text);
+ events.length=Math.min(events.length,12);
+}
+function workspace290(){
+ const h=health290,key=_VM_STATION+'.lastContact290.'+messageCode;
+ if(key!==h.key){
+  h.key=key;h.contact=h.saved=0;h.events=[];
+  try{h.contact=Number(localStorage.getItem(key))||0}catch{}
+ }
+ return h;
+}
+function contact290(){
+ if(!messageCode)return;
+ const h=workspace290();h.contact=Date.now();
+ if(h.contact-h.saved>=30000){
+  try{localStorage.setItem(h.key,String(h.contact));h.saved=h.contact}catch{}
+ }
+}
+function wanted290(t){
+ return !!(enabled260()&&linked&&call&&t&&t.enabled&&!t._fieldRadioStandby&&
+  localStream?.getVideoTracks()[0]===t&&!screenSharing&&!_videoToggleBusy&&
+  !_shouldHideRemoteVideoForAnswering()&&!_vmActive&&!callerCopy&&!vmSaving);
+}
+// Monitor capture counters, not changes in image content or network throughput.
+function frames290(pc,stats){
+ const h=health290,t=localStream?.getVideoTracks()[0];
+ if(!call||pc!==(call.peerConnection||call._pc)||!wanted290(t))return;
+ let frames;
+ stats.forEach(r=>{
+  if(r.type==='media-source'&&r.kind==='video'&&r.trackIdentifier===t.id)frames=r.frames;
+ });
+ if(!Number.isFinite(frames))return;
+ const now=performance.now();
+ if(t!==h.source||frames!==h.frames||now-h.sample>12000||document.hidden)h.progress=now;
+ h.sample=now;h.source=t;h.frames=frames;
+}
+function stalled290(t){
+ const h=health290,now=performance.now();
+ return t?.readyState==='live'&&!document.hidden&&h.source===t&&now-h.sample<12000&&now-h.progress>=18000;
+}
+function inspect290(){
+ const h=workspace290(),now=performance.now(),mem=performance.memory;
+ if(mem)h.peak=Math.max(h.peak,mem.usedJSHeapSize);
+ const raw=_micRawTrack||realAudioTrack,t=localStream?.getVideoTracks()[0];
+ if(!enabled260()||!linked||!call){h.source=h.mic=h.camera=null;return}
+ if(!document.hidden&&micAllowed260()&&raw?.muted){
+   if(h.mic!==raw){h.mic=raw;h.silent=now}
+   if(now-h.silent>=15000&&!micBusy260&&Date.now()>=micNext260){
+    note290('Microphone input interrupted');
+    recoverMic260(call,raw).catch(()=>note290('Microphone retry failed'));
+   }
+ }else h.mic=null;
+ if(!wanted290(t)){h.source=h.camera=null;return}
+ if(h.camera!==t){h.camera=t;h.next=0;h.failed=0}
+ if(!(t.readyState==='ended'||(!document.hidden&&t.muted)||stalled290(t))){h.failed=0;return}
+ if(!h.failed)h.failed=now;
+ if(h.busy||now<h.next||(!stalled290(t)&&now-h.failed<10000))return;
+ h.busy=true;h.next=now+30000;
+ note290(stalled290(t)?'Camera frames stalled':'Camera interrupted');
+ _setCameraActive(true,'health290',false).then(ok=>note290(ok?'Camera restored':'Waiting for camera')).catch(()=>note290('Camera retry failed')).finally(()=>{h.busy=false});
+}
+let deviceTimer290;
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+ clearTimeout(deviceTimer290);
+ deviceTimer290=setTimeout(()=>{
+  if(!enabled260()||!linked)return;
+  note290('Device list changed');
+  health290.next=0;micNext260=0;
+  inspect290();if(call)audio260(call);
+ },1200);
+});
+function status290(){
+ const h=workspace290(),t=localStream?.getVideoTracks()[0],raw=_micRawTrack||realAudioTrack;
+ const mem=performance.memory,mb=n=>Math.round(n/1048576)+' MB';
+ const state=t=>!t?'Inactive':t.readyState==='ended'?'Disconnected':!t.enabled?'Off':t.muted?'Interrupted':'Active';
+ const pc=call?.peerConnection||call?._pc;
+ return {
+ 'Network':navigator.onLine===false?'Offline':!linked?'Idle':!dataConn?.verified287?'Connecting':!dataConn.pong260?'Checking':performance.now()-dataConn.pong260>20000?'Stale':'Responding',
+ 'Last peer reply':h.contact?new Date(h.contact).toLocaleString():'None yet',
+ 'Microphone':audioMuted||(typeof _answeringMicSuppressed!=='undefined'?_answeringMicSuppressed:_callerGreetingMicSuppressed)?'Muted':state(raw),
+ 'Camera':screenSharing?'Sharing screen':t?._fieldRadioStandby?'Off':t?.readyState==='ended'?'Disconnected':t?.enabled&&stalled290(t)?'Frozen':state(t),
+ 'Page uptime':Math.floor(performance.now()/60000)+' min',
+ 'JS heap / peak':mem?mb(mem.usedJSHeapSize)+' / '+mb(h.peak||mem.usedJSHeapSize):'Unavailable',
+ 'Media tracks in / out':(pc?.getReceivers().filter(r=>r.track?.readyState==='live').length||0)+' / '+(pc?.getSenders().filter(r=>r.track?.readyState==='live').length||0)
+ };
+}
+function draw290(){
+ const box=document.getElementById('health290');if(!box)return;
+ const values=status290();
+ for(const row of box.children)row.lastChild.textContent=values[row.firstChild.textContent];
+ document.getElementById('event290').textContent=health290.events[0]||'No recent recovery events';
+}
+function panel290(d){
+ const box=document.createElement('section');box.id='health290';
+ const title=document.createElement('h3');title.textContent='Station health';title.style.cssText='font-size:1em;margin:1em 0 0';
+ for(const key of Object.keys(status290())){
+  const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('b');
+  label.textContent=key;value.style.textAlign='right';row.append(label,value);box.append(row);
+ }
+ const p=document.createElement('p');p.id='event290';
+ const save=document.createElement('button');save.textContent='Save health report';save.style.cssText='width:100%;height:2.7em;font-size:1em;margin-top:.6em';
+ save.onclick=()=>{
+  const lines=['Field Radio V.291 • '+_VM_STATION,new Date().toISOString(),...Object.entries(status290()).map(([k,v])=>k+': '+v),
+   'Call signal: '+d.querySelector('strong').textContent,...['latency261','loss261','route261'].map(id=>d.querySelector('#'+id).parentNode.innerText.replace(/\s+/g,' ')),
+   'Recent events',...health290.events];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));
+  a.download=_VM_STATION+'-health-'+Date.now()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ };
+ d.append(title,box,p,save);
+}
+setInterval(()=>{try{inspect290();draw290()}catch(e){console.warn('Station health',e)}},3000);
+
+
 function openQuality261(){
  if(document.getElementById('quality261'))return;
  const d=document.createElement('dialog');d.id='quality261';d.setAttribute('aria-label','Connection quality');
  d.innerHTML='<div>Connection quality<button aria-label="Close connection quality">×</button></div><div>Call signal<strong></strong></div><div>Round-trip latency<b id="latency261"></b></div><div>Incoming audio loss<b id="loss261"></b></div><div>Route<b id="route261"></b></div><p>Updates every 3 seconds during calls. Bars reflect the call connection, not cellular reception. A dash means no measurement is available.</p>';
  d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();
- document.body.append(d);sizeQuality264();render261();d.showModal();
+ panel290(d);document.body.append(d);sizeQuality264();render261();d.showModal();
 }
 {
  const indicator=document.getElementById('qualityDisplay');
@@ -10387,7 +10524,17 @@ function guardCall217(c){
   setTimeout(check,150);
 }
 
+function release291(owner){
+ if(!owner)return;
+ owner.events291?.abort();
+ clearTimeout(owner._iceDropTimer);clearTimeout(owner._iceRelayTimer);
+ if(watched291?.owner===owner)unwatch291();
+}
 function attachCall(c, outgoing = false) {
+ release291(call);
+ const events=c.events291=new AbortController();
+ const listen291=(target,name,fn)=>target.addEventListener(name,fn,{signal:events.signal});
+ const remoteEnded291=()=>{if(call===c)updateRemoteVideoState(false,false)};
   _outgoingSession = outgoing;
   call = c; guardCall217(c);
   const signal287=c.peerConnection||c._pc;
@@ -10397,7 +10544,7 @@ function attachCall(c, outgoing = false) {
       if(!gate287.matches(c)){c.close();return}
       c.bound287=true;
     };
-    signal287.addEventListener('signalingstatechange',validate);
+    listen291(signal287,'signalingstatechange',validate);
     validate();
   }
   _remoteHelloOk = !!(gate287.trusted(c.peer)&&dataConn.remote268);
@@ -10410,17 +10557,17 @@ function attachCall(c, outgoing = false) {
     const pc = c.peerConnection || c._pc;
     if (!pc) { entry('DIAG: peerConnection not ready — retrying…', 'sys'); setTimeout(_pcReady, 200); return; }
     entry('DIAG: RTCPeerConnection obtained, signalingState=' + pc.signalingState, 'sys');
-    pc.addEventListener('icegatheringstatechange', () => {
+    listen291(pc,'icegatheringstatechange', () => {
       entry('DIAG: ICE gathering → ' + pc.iceGatheringState, 'sys');
     });
-    pc.addEventListener('icecandidate', ev => {
+    listen291(pc,'icecandidate', ev => {
       if (ev.candidate) {
         entry('DIAG: local candidate ' + ev.candidate.type + ' ' + ev.candidate.protocol, 'sys');
       } else {
         entry('DIAG: ICE gathering complete', 'sys');
       }
     });
-    pc.addEventListener('iceconnectionstatechange', () => {
+    listen291(pc,'iceconnectionstatechange', () => {
       if(call!==c)return;
       entry('DIAG: ICE → ' + pc.iceConnectionState, 'sys');
       if ((pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') && !linked) {
@@ -10458,7 +10605,7 @@ function attachCall(c, outgoing = false) {
       }
       checkMediaHealth();
     });
-    pc.addEventListener('connectionstatechange',checkMediaHealth);
+    listen291(pc,'connectionstatechange',checkMediaHealth);
     function checkMediaHealth(){
       if(call!==c||!linked||leftPermanently||peerRefreshing)return;
       const states=[pc.iceConnectionState,pc.connectionState];
@@ -10506,10 +10653,10 @@ function attachCall(c, outgoing = false) {
         }
       }
     }
-    pc.addEventListener('signalingstatechange', () => {
+    listen291(pc,'signalingstatechange', () => {
       entry('DIAG: signaling → ' + pc.signalingState, 'sys');
     });
-    pc.addEventListener('track', ev => {
+    listen291(pc,'track', ev => {
       if(!gate287.matches(c))return;
       if(call!==c)return;
       entry('DIAG: track received kind=' + ev.track.kind, 'sys');
@@ -10565,9 +10712,9 @@ function attachCall(c, outgoing = false) {
     document.getElementById('remoteWrap').classList.remove('waiting', 'stale');
     _applyRemoteStreamVideoState(stream);
     stream.getVideoTracks().forEach(track => {
-      track.addEventListener('mute', _handleRemoteVideoTrackMuted);
-      track.addEventListener('unmute', _handleRemoteVideoTrackUnmuted);
-      track.addEventListener('ended', () => updateRemoteVideoState(false, false));
+      listen291(track,'mute', _handleRemoteVideoTrackMuted);
+      listen291(track,'unmute', _handleRemoteVideoTrackUnmuted);
+      listen291(track,'ended', remoteEnded291);
     });
     scheduleRemoteAudioPlay();  // always call — not just on first link
     _streamArrived = true;
@@ -10948,7 +11095,7 @@ function handleRemoteLeave() { reset281(); clearRec224();
   clearTimeout(_idleProbeTimer); _idleProbeTimer = null;
   if (call) {
     try { call.off('close'); call.off('error'); call.close(); } catch(e) {}
-    call = null;
+    release291(call); call = null;
   }
   if (dataConn) { try { dataConn.close(); } catch(e) {} dataConn = null; }
   pendingDC = false;
@@ -10999,7 +11146,7 @@ function onDrop() {
   linked = false;
   if (!_keepingOfflinePreview() && !(recLocal && recLocal.state === 'recording')) _setCameraActive(false, 'live session');
   _iceReady = false; _streamArrived = false;
-  call = null;
+  release291(call); call = null;
   // Reset data channel state so it re-opens cleanly on reconnect
   if (dataConn) { try { dataConn.close(); } catch(e){} dataConn = null; }
   pendingDC = false;
@@ -11189,6 +11336,12 @@ async function _vmWriteStored(record) {
   });
 }
 
+// Preserve only a receipt when the user explicitly deletes a voicemail.
+function removeStored289(store,row){
+ if(/^vm-[a-f0-9]{32}$/.test(row.id)&&row.station===voicemailScope()){
+   store.put({id:row.id,station:'deleted289/'+row.station,deleted289:true});
+ }else store.delete(row.id);
+}
 async function _vmDeleteStored(items,scope){
   await Promise.all(items.map(item=>item.persistPromise));
   if(!items.some(item=>item.stored))return;
@@ -11204,7 +11357,7 @@ async function _vmDeleteStored(items,scope){
         read.onsuccess=()=>{
           if(!read.result)return;
           if(!scope||read.result.station!==scope){tx.abort();return}
-          store.delete(item.id);
+          removeStored289(store,read.result);
         };
       }
     });
@@ -11677,7 +11830,7 @@ async function workspace258(backup=false){
                req.onsuccess=()=>{
                  const r=req.result;
                  if(!r||r.station!==row.station||r.ts!==row.ts||r.delivered!==row.delivered||r.blob?.size!==row.blob?.size){tx.abort();return}
-                 store.delete(row.id);
+                 removeStored289(store,r);
                };
              }
            });
@@ -12684,7 +12837,7 @@ async function writeFiles228(d){
     });
   }finally{db.close()}
 }
-// V.287 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
+// V.291 voice outbox. Distinct storage scopes keep sent and pending messages out of the Inbox.
 const sfEl=id=>document.getElementById(id);
 const sfScope=()=>voicemailScope()&&'voice-out/'+voicemailScope();
 const sfAutomatic=()=>localStorage.getItem(sfScope()+'/auto')!=='off';
@@ -12879,7 +13032,7 @@ function sfSend(dc,id,action,fields={}){
   if(dc!==dataConn||!sfReady())throw Error('Connection interrupted');
   dc.send('J:'+JSON.stringify({__control:'voiceMail211',id,action,...fields}));
 }
-// V.287: share one pacing clock across background sends. Keep call controls and text immediate.
+// V.291: share one pacing clock across background sends. Keep call controls and text immediate.
 let transferPace=null;
 async function sampleTransfer(p,pc){
   const now=performance.now();
@@ -13415,7 +13568,7 @@ function _markAttended(event, suppressCamera) {
   }
 }
 
-// V.287. A mailbox-issued random ID binds a caller copy to exactly one recording.
+// V.291. A mailbox-issued random ID binds a caller copy to exactly one recording.
 let callerCopy=null, leavingCopy=false, copyResult='';
 const copyWaiters=new Map(), copyLimit=8*1024*1024;
 const copyScope=s=>'pending-voice/'+s;
@@ -13449,7 +13602,7 @@ function listen273(row,scope){
    dc.on('error',()=>dc.close());
    dc.on('data',raw=>{
      const f=dcDecode(raw)?.obj;
-     if(f?.__control!=='vmCopy'||f.id!==id||f.action!=='ack'||scope273()!==scope)return;
+     if(f?.__control!=='vmCopy'||f.id!==id||!['ack','discard'].includes(f.action)||scope273()!==scope)return;
      receiveCopy(dc,f).catch(copyError);
    });
    async function pump(){
@@ -13670,25 +13823,41 @@ async function deliverCopy(row,hangingUp=false,stream=null,channel=dataConn){
   try{
     const bytes=new Uint8Array(await row.blob.arrayBuffer());
     const ack=new Promise(resolve=>pending.resolve=resolve);
-    const deadline=Date.now()+12000;
+    let deadline=Date.now()+12000;
     const sent=stream?.dc===dc&&!stream.failed&&stream.sent===bytes.length?bytes.length:0;
     for(let i=sent;i<bytes.length;i+=8192){
       while((dc.dataChannel?.bufferedAmount||dc.bufferSize||0)>65536&&Date.now()<deadline)await copySleep(80);
       if(Date.now()>deadline||row.station!==copyScope(dc.scope273||voicemailScope()))return;
       const data=btoa(String.fromCharCode(...bytes.subarray(i,i+8192)));
       if(!copyPacket(dc,id,'part',{i,data,type:row.blob.type}))return;
+      deadline=Date.now()+12000;
     }
-    if(!copyPacket(dc,id,'end',{size:bytes.length,hangingUp,seconds:row.seconds}))return;
+    if(!copyPacket(dc,id,'end',{size:bytes.length,hangingUp,seconds:row.seconds,ts:row.ts,sender240:RADIO.names[_VM_STATION]}))return;
     return await Promise.race([ack,copySleep(Math.max(0,deadline-Date.now())).then(()=>false)]);
   }finally{copyWaiters.delete(id);outRefresh()}
 }
+// Two workers leave one receiver slot for the current recording.
 async function retryCopies(){
-  const scope=copyScope(voicemailScope());
-  for(const row of await _vmReadStored(scope)){
-    row.stored=true;
-    if(row.held259&&!sfAutomatic())continue;
-    await deliverCopy(row);
-  }
+  const dc=dataConn,scope=voicemailScope();
+  if(!scope||!dc?.verified287||!dc.open||!sfReady()||local223||leftPermanently)return;
+  if(dc.retry289)return dc.retry289;
+  clearTimeout(dc.timer289);
+  const active=()=>dataConn===dc&&dc.open&&voicemailScope()===scope&&!leftPermanently&&!local223&&!clearingOutbox258;
+  dc.retry289=(async()=>{
+    const rows=(await _vmReadStored(copyScope(scope))).filter(r=>!r.held259||sfAutomatic()).sort((a,b)=>a.ts-b.ts);
+    async function worker(){
+      while(active()&&rows.length){
+        const row=rows.shift();
+        row.stored=true;
+        try{await deliverCopy(row,false,null,dc)}catch(e){copyError(e)}
+      }
+    }
+    await Promise.all([worker(),worker()]);
+  })().finally(()=>{
+    dc.retry289=null;
+    if(active())dc.timer289=setTimeout(()=>retryCopies().catch(copyError),15000);
+  });
+  return dc.retry289;
 }
 async function receiveCopy(dc,f){
   if((dc!==dataConn&&dc.id270!==f.id)||!(dc.scope273||voicemailScope())||!/^[a-f0-9]{32}$/.test(f.id))return;
@@ -13734,10 +13903,13 @@ async function receiveCopy(dc,f){
   const key='vm-'+id;
   const existing=(await _vmReadStored(scope)).find(x=>x.id===key);
   const ticket=rescue270?.id===id&&rescue270.scope===scope?rescue270:null;
-  if((!existing&&!ticket)||existing?.live||existing?.recovered){
-    if(!vmSaving&&existing)copyPacket(dc,id,existing.recovered?'ack':'discard');
+  if(existing?.live||existing?.recovered){
+    // Go Live finalized this ID. Never overwrite the protected partial message.
+    copyPacket(dc,id,'ack');
     return;
   }
+  if(!dc.verified287||_vmRec?.copyId===id||vmSaving){copyPacket(dc,id,'discard');return}
+  const stamp289=ticket?.ts||(Number.isFinite(f.ts)&&f.ts>0&&f.ts<=Date.now()+60000?f.ts:Date.now());
   // Decode before replacing the receiver's fallback. Reject silence or truncated copies.
   const context=new OfflineAudioContext(1,1,16000);
   // Compare against capture time. The receiver may have recorded silence during a long disconnect.
@@ -13750,16 +13922,20 @@ async function receiveCopy(dc,f){
     try{replacement=await convertAudioToMp3(blob,b.type)}catch{}
   }
   const ext=/mpeg|mp3/i.test(replacement.type)?'mp3':/mp4/i.test(replacement.type)?'mp4':/ogg/i.test(replacement.type)?'ogg':'webm';
-  const filename=(existing?.filename||radioFileLabel+"-voicemail-"+new Date(ticket.ts).toISOString().replace(/[:.]/g,"-")+".webm").replace(/\.[^.]+$/,'.'+ext);
+  const filename=(existing?.filename||radioFileLabel+"-voicemail-"+new Date(stamp289).toISOString().replace(/[:.]/g,"-")+".webm").replace(/\.[^.]+$/,'.'+ext);
   const db=await _vmOpenDb();
-  let updated=false;
+  let updated=false,confirmed289=false;
   try{
     await new Promise((resolve,reject)=>{
       const tx=db.transaction(_VM_DB_STORE,'readwrite'),store=tx.objectStore(_VM_DB_STORE);
       const read=store.get(key);
       read.onsuccess=()=>{
-        const row=read.result||(ticket&&!ticket.fallback279&&{id:key,station:scope,ts:ticket.ts,copyId:id,sender240:ticket.sender240});
-        if(!row||row.station!==scope||row.live||row.recovered)return;
+        const previous=read.result;
+        if(previous?.deleted289&&previous.station==='deleted289/'+scope){confirmed289=true;return}
+        if(previous&&previous.station!==scope)return;
+        if(previous?.live||previous?.recovered){confirmed289=true;return}
+        if(!previous&&ticket?.fallback279)return;
+        const row=previous||{id:key,station:scope,ts:stamp289,copyId:id,sender240:ticket?.sender240||inboxSender240(dc.sender240||f.sender240)};
         store.put({...row,blob:replacement,filename,recovered:true});updated=true;
       };
       tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
@@ -13778,7 +13954,7 @@ async function receiveCopy(dc,f){
     if(!item){mark226('v'+key,true);await readMailbox(scope)}
     entry('Voicemail restored from caller backup','ok');
   }
-  if(!updated&&!existing&&!(await _vmReadStored(scope)).some(r=>r.id===key&&r.recovered))return;
+  if(!updated&&!confirmed289){copyPacket(dc,id,'discard');return}
   copyPacket(dc,id,'ack');
   if(ticket&&dc.id270!==id)clearRecovery271(ticket);
   if(!ticket&&updated)forget272({scope,id});
@@ -14883,7 +15059,13 @@ function _scheduleStartupCameraRecovery() {
 }
 
 let cameraRequest=0;
+let watched291=null;
+function unwatch291(){
+ if(watched291)watched291.track.removeEventListener('ended',watched291.ended);
+ watched291=null;
+}
 function watchLiveCamera(track,request,connection,attempt){
+  unwatch291();
   if(!track||track._fieldRadioStandby||!connection)return;
   const ended=()=>{
     const wanted=()=>request===cameraRequest&&linked&&call===connection&&!leftPermanently&&!peerRefreshing&&!screenSharing&&!_vmActive&&
@@ -14903,7 +15085,7 @@ function watchLiveCamera(track,request,connection,attempt){
     },600*(attempt+1));
   };
   if(track.readyState==='ended')ended();
-  else track.addEventListener('ended',ended,{once:true});
+  else {watched291={owner:connection,track,ended};track.addEventListener('ended',ended,{once:true})}
 }
 async function _setCameraActive(active, reason, preserveVideoOnUi = false, attempt=0) {
   if (active && call?.audioOnlyAnswer && reason === 'live session') return false;
@@ -14913,7 +15095,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false, attem
   const currentPreview = document.getElementById('localVideo');
   const currentHasFrame = !!(currentPreview && currentPreview.readyState >= 2 && currentPreview.videoWidth > 0 && currentPreview.videoHeight > 0);
   const previewOnly = !linked && reason === 'manual video on';
-  if (active && current && !current._fieldRadioStandby && current.readyState !== 'ended' && !current.muted && currentHasFrame) {
+  if (reason!=='health290' && active && current && !current._fieldRadioStandby && current.readyState !== 'ended' && !current.muted && currentHasFrame) {
     // An outgoing retry sends standby video until the call actually goes live.
     if (linked && reason === 'live session') {
       const pc = call && (call.peerConnection || call._pc);
@@ -14934,16 +15116,17 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false, attem
       const savedId = await _getSavedCameraDeviceId();
       const video = { facingMode: currentFacingMode || 'user', width: { ideal: RADIO.videoWidth }, height: { ideal: RADIO.videoHeight }, frameRate: { ideal: RADIO.cameraFPS }, aspectRatio: { ideal: 16/9 } };
       if (savedId) video.deviceId = { exact: savedId };
+      if(reason==='health290'&&current?.getSettings().deviceId)video.deviceId={exact:current.getSettings().deviceId};
       let cam;
       try { cam = await navigator.mediaDevices.getUserMedia({ video, audio: false }); }
-      catch(e) { delete video.deviceId; cam = await navigator.mediaDevices.getUserMedia({ video, audio: false }); }
+      catch(e) { if(reason==="health290")throw e;delete video.deviceId; cam = await navigator.mediaDevices.getUserMedia({ video, audio: false }); }
       if (leftPermanently) {
         cam.getTracks().forEach(t => { try { t.stop(); } catch(e) {} });
         return false;
       }
       replacement = cam.getVideoTracks()[0];
       await _forceAspectRatio169(replacement);
-      if(request!==cameraRequest||leftPermanently||(connection&&connection!==call)){
+      if(request!==cameraRequest||leftPermanently||(connection&&connection!==call)||(reason==="health290"&&!wanted290(current))){
         replacement.stop();return false;
       }
     } else {
@@ -14963,7 +15146,7 @@ async function _setCameraActive(active, reason, preserveVideoOnUi = false, attem
     }
     if (current && current !== replacement) localStream.removeTrack(current);
     if (!localStream.getVideoTracks().includes(replacement)) localStream.addTrack(replacement);
-    if(active&&linked)watchLiveCamera(replacement,request,connection,attempt);
+    if(active&&linked)watchLiveCamera(replacement,request,connection,attempt);else unwatch291();
     const localVideo = document.getElementById('localVideo');
     if (localVideo) {
       // Rebinding the same MediaStream object is a no-op in Pi Chromium.  Clear
@@ -15575,6 +15758,7 @@ let _flipCamDevices = []; // [{deviceId, label}]
 
 let _cameraMenuGeneration = 0;
 let _menuTrack;
+function menuEnded291(){_syncCameraMenus()}
 function _syncCameraMenus() {
   const track = localStream?.getVideoTracks()[0];
   const live = track && track.readyState !== 'ended' && !track._fieldRadioStandby && track !== screenTrack;
@@ -15591,9 +15775,10 @@ function _syncCameraMenus() {
     sel.disabled = flipping;
   });
   if (_menuTrack !== track) {
+    _menuTrack?.removeEventListener('ended',menuEnded291);
     _menuTrack = track;
     if (live) {
-      track.addEventListener('ended', () => { if (_menuTrack === track) _syncCameraMenus(); }, {once:true});
+      track.addEventListener('ended',menuEnded291,{once:true});
       initFlipCamUI(); // Permission may just have exposed device IDs and labels.
     }
   }
@@ -15973,7 +16158,13 @@ async function switchMicrophone(deviceId,stillNeeded260=null) {
 
 let _micGainCtx = null, _micGainNode = null, _micLimiterNode = null, _micGainDest = null, _micRawTrack = null, _micProcessedTrack = null;
 
+let quietNode291=null;
 function teardownMicGain() {
+  if(quietNode291){
+    quietNode291.onprocessorerror=null;
+    try{quietNode291.disconnect()}catch{}
+    quietNode291=null;
+  }
   // Stop the raw mic track that was swapped out by setupMicGainNode — without
   // this, the OS keeps the microphone open even after Leave is pressed, since
   // localStream's tracks no longer include the original capture track.
@@ -16078,6 +16269,7 @@ function installQuietFilter284(ctx,source,target){
     ctx.audioWorklet.addModule(url).then(()=>{
       if(ctx!==_micGainCtx||target!==_micGainNode||ctx.state==='closed')return;
       const node=new AudioWorkletNode(ctx,'quiet284',{channelCount:1,channelCountMode:'explicit',outputChannelCount:[1]});
+      quietNode291=node;
       node.onprocessorerror=()=>{node.disconnect();source.disconnect(node);source.connect(target)};
       source.connect(node);
       node.connect(target);
